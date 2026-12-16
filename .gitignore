@@ -1,0 +1,37 @@
+# Unity-generated files only
+/[Uu]nity[Pp]roject/[Ll]ibrary/
+/UnityProject/[Tt]emp/
+/UnityProject/[Oo]bj/
+/UnityProject/[Bb]uild*/
+/UnityProject/[Ll]ogs/
+/UnityProject/[Uu]ser[Ss]ettings/
+/UnityProject/[Mm]emoryCaptures/
+/UnityProject/[Rr]ecordings/
+/UnityProject/Assets/AddressableAssetsData/*/*.bin*
+/UnityProject/Assets/StreamingAssets/aa*
+/UnityProject/*.sln*
+/UnityProject/*.csproj
+/UnityProject/*.unitypackage
+/UnityProject/*.apk
+.vs/
+.idea/
+*.user
+*.suo
+*.pdb
+*.blend[0-9]*
+*.tmp
+*.log
+__pycache__/
+node_modules/
+Thumbs.db
+.DS_Store
+.env
+.env.*
+!.env.example
+/local/
+# Private workstation inventory and local installer records
+/docs/ENVIRONMENT_SETUP.md
+*.ulf
+*.pfx
+*.keystore
+*.pem
