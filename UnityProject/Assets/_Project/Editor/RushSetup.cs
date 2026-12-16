@@ -232,11 +232,5 @@ public static class RushSetup
         Unity.CodeEditor.CodeEditor.CurrentEditor.SyncAll();
         Debug.Log("STAR_RUSH Validation OK");
     }
-    public static void Windows()
-    {
-        Validate();
-        var report=BuildPipeline.BuildPlayer(Scenes.Select(FileFor).ToArray(),"Builds/Windows/StarRush.exe",BuildTarget.StandaloneWindows64,BuildOptions.None);
-        if(report.summary.result!=BuildResult.Succeeded)throw new Exception("Windows build failed");
-        Debug.Log("STAR_RUSH Win64 "+report.summary.totalSize+" bytes, "+report.summary.totalErrors+" errors");
-    }
+    public static void Windows() => PolishBuild.Windows();
 }

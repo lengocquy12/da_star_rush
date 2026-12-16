@@ -10,30 +10,7 @@ namespace StarRush
     public sealed class SmokeCapture : MonoBehaviour
     {
         public static bool Running { get; private set; }
-        static void Capture(string file)
-        {
-            // The OS swap chain is black in a headless player. Render the scene and its canvas together.
-            Camera cam = Camera.main;
-            Canvas canvas = FindFirstObjectByType<Canvas>();
-            var previous = RenderTexture.active;
-            var rt = RenderTexture.GetTemporary(1280,720,24,RenderTextureFormat.ARGB32);
-            cam.targetTexture=rt;
-            canvas.renderMode=RenderMode.ScreenSpaceCamera;
-            canvas.worldCamera=cam;
-            canvas.planeDistance=.5f;
-            Canvas.ForceUpdateCanvases();
-            cam.Render();
-            RenderTexture.active=rt;
-            var tex = new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
-            tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);
-            tex.Apply();
-            File.WriteAllBytes(Path.GetFullPath(file),tex.EncodeToPNG());
-            Destroy(tex);
-            canvas.renderMode=RenderMode.ScreenSpaceOverlay;
-            cam.targetTexture=null;
-            RenderTexture.active=previous;
-            RenderTexture.ReleaseTemporary(rt);
-        }
+        static void Capture(string file) => PolishProbe.Capture(file);
 
         IEnumerator Start()
         {

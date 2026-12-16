@@ -7,6 +7,9 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
@@ -131,6 +134,22 @@ public static class RushControlCheck
         InputSystem.QueueStateEvent(keyboard, new KeyboardState(keys));
     }
 
+    static void Click(string id)
+    {
+        Canvas.ForceUpdateCanvases();
+        var b=Object.FindObjectsByType<LeagueButton>(FindObjectsSortMode.None).First(btn=>btn.name==id);
+        var rect=(RectTransform)b.transform;
+        var p=new PointerEventData(EventSystem.current) {
+            position=RectTransformUtility.WorldToScreenPoint(null,rect.TransformPoint(rect.rect.center)),
+            button=PointerEventData.InputButton.Left
+        };
+        var hits=new List<RaycastResult>();
+        EventSystem.current.RaycastAll(p,hits);
+        Check(hits.Count>0 && hits[0].gameObject.GetComponentInParent<LeagueButton>()==b,"Hit test "+id);
+        ExecuteEvents.Execute(b.gameObject,p,ExecuteEvents.pointerDownHandler);
+        ExecuteEvents.Execute(b.gameObject,p,ExecuteEvents.pointerUpHandler);
+        ExecuteEvents.Execute(b.gameObject,p,ExecuteEvents.pointerClickHandler);
+    }
     static IEnumerator Test()
     {
         Debug.Log(Prefix + "BEGIN " + Application.unityVersion);
@@ -154,6 +173,21 @@ public static class RushControlCheck
         float until = Time.unscaledTime + .55f;
         while (Time.unscaledTime < until) yield return null;
         Check(SceneManager.GetActiveScene().name == "MainLobby", "Boot -> MainLobby");
+        int originalOutfit=LeagueUI.Outfit;
+        Click("Đổi màu trang phục Nova");
+        yield return null;
+        Check(LeagueUI.Previewing,"Preview opened");
+        Click("Hồng đào");
+        yield return null;
+        Check(LeagueUI.Outfit==1,"Pink preview");
+        Click("Đóng  /  Esc");
+        yield return null;
+        Check(LeagueUI.Outfit==originalOutfit && !LeagueUI.Blocked,"Cancel restores outfit");
+        Click("Cài đặt");
+        yield return null;
+        Check(LeagueUI.Blocked,"Settings opened");
+        Click("Đóng  /  Esc");
+        yield return null;
         Press(Key.Enter);
         yield return null;
         Press();
@@ -166,7 +200,7 @@ public static class RushControlCheck
         var pivot = runner.focus;
         var rig = pivot.GetComponent<ShoulderView>().rig;
         var cam = Camera.main;
-        Check(Mathf.Abs(cam.fieldOfView-65)<.1f && Mathf.Abs(rig.CameraDistance-3.85f)<.01f &&
+        Check(Mathf.Abs(cam.fieldOfView-63)<.1f && Mathf.Abs(rig.CameraDistance-3.42f)<.01f &&
             rig.CameraSide > .99f && rig.AvoidObstacles.Enabled, $"Start FOV={cam.fieldOfView:F1} distance={rig.CameraDistance:F2} side={rig.CameraSide:F2}");
         Press(Key.V);
         yield return null;
@@ -181,11 +215,11 @@ public static class RushControlCheck
             InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Right));
             yield return null;
         }
-        Check(Mathf.Abs(rig.CameraDistance-3.2f)<.01f, $"Right mouse distance={rig.CameraDistance:F2}m");
+        Check(Mathf.Abs(rig.CameraDistance-2.9f)<.01f, $"Right mouse distance={rig.CameraDistance:F2}m");
         InputSystem.QueueStateEvent(mouse, new MouseState());
         until = Time.unscaledTime + .65f;
         while (Time.unscaledTime < until) yield return null;
-        Check(Mathf.Abs(rig.CameraDistance-3.85f)<.01f, $"Released distance={rig.CameraDistance:F2}m");
+        Check(Mathf.Abs(rig.CameraDistance-3.42f)<.01f, $"Released distance={rig.CameraDistance:F2}m");
         // Stand a temporary test wall between the camera and its target.
         var wall = new GameObject("Play Mode camera test only");
         wall.transform.position = Vector3.Lerp(pivot.position, cam.transform.position, .55f);
@@ -200,7 +234,7 @@ public static class RushControlCheck
         until = Time.unscaledTime + .8f;
         while (Time.unscaledTime < until) yield return null;
         var range = Vector3.Distance(pivot.position,cam.transform.position);
-        Check(range>3.4f, $"Camera recovered to range={range:F2}m");
+        Check(range>3.2f, $"Camera recovered to range={range:F2}m");
         var start = runner.transform.position;
         until = Time.unscaledTime + .45f;
         while (Time.unscaledTime < until) { Press(Key.W,Key.LeftShift); yield return null; }
@@ -223,11 +257,33 @@ public static class RushControlCheck
         until = Time.unscaledTime + 1.25f;
         while (Time.unscaledTime < until) { peak = Mathf.Max(peak,runner.transform.position.y); yield return null; }
         Check(peak-baseY>.6f && Mathf.Abs(baseY-runner.transform.position.y)<.2f, $"Space jump={peak-baseY:F2}m, landed");
+        Press(Key.Q,Key.E);
+        yield return null;
+        Press();
+        yield return null;
+        Check(runner.QRemaining>12 && runner.ERemaining>8 && runner.Shield>.99f,"Q + E and shield");
+        foreach(Key key in new[]{Key.Tab,Key.F1}) {
+            Press(key);
+            yield return null;
+            Press();
+            yield return null;
+            Check(LeagueUI.Blocked,key+" opens panel");
+            Press(key);
+            yield return null;
+            Press();
+            yield return null;
+            Check(!LeagueUI.Blocked,key+" closes panel");
+        }
         Press(Key.Escape);
+        yield return null;
+        Press();
+        yield return null;
+        Check(LeagueUI.Blocked,"Esc opens pause");
+        Press(Key.L);
         yield return null;
         Press();
         until = Time.unscaledTime + 2;
         while (SceneManager.GetActiveScene().name == "GameplayTest" && Time.unscaledTime < until) yield return null;
-        Check(SceneManager.GetActiveScene().name == "MainLobby", "Esc -> MainLobby");
+        Check(SceneManager.GetActiveScene().name == "MainLobby", "Esc L -> MainLobby");
     }
 }
