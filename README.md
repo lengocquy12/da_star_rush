@@ -1,25 +1,26 @@
-# Star Rush Online • Phase 01
+# Star Rush Online • Windows v0.2
 
-Bản thử dành cho Windows x64, ngày 16/12/2026. Mục tiêu của bản này là duyệt hình ảnh và thử điều khiển Nova bằng camera qua vai trên sân Sky Park. Kế hoạch MVP tập trung vào Team Deathmatch 5v5 trên một sân.
+Bản luyện tập TPS một người trên Sky Park. Model 3D của Nova có 31 xương và 30 clip chuyển động. Sảnh và HUD chạy bằng Unity UI và TextMeshPro. Dữ liệu hồ sơ và bạn bè dùng để duyệt bố cục. Bản này chưa có phòng trực tuyến, đối thủ, chiến đấu hay giao dịch.
 
-[Xem Gallery](gallery.html) · [Thử giao diện](prototype/index.html) · [Sân tập HUD](prototype/index.html#hud) · [Kiểm tra điều khiển Unity](evidence/controls.txt)
+[Xem video 32 giây](evidence/Phase02/Nova-SkyPark.mp4) · [So sánh trước và sau cùng kết quả FPS](docs/PHASE_02.md) · [Ảnh sảnh](evidence/Phase02/Lobby-1080.png) · [Kiểm thử điều khiển](evidence/Phase02/Controls.txt)
+
+![Nova tại Sky Park trong bản Windows](evidence/Phase02/Spawn-1080.png)
 
 ## Chơi thử
 
-Chạy StarRush.exe trong thư mục Windows. Nếu dùng ZIP, giải nén cả gói rồi chạy EXE bên cạnh StarRush_Data. Các tệp build và ZIP nằm trên máy này, được loại khỏi Git.
+Trên máy phát triển, chạy **D:\AvatarStar\Builds\Windows\StarRush_Polish_v0.2\StarRush.exe**. Có thể giải nén toàn bộ gói cùng tên ở thư mục cha để chạy trên máy khác. Các bản EXE và ZIP nằm ngoài Git. Bản Phase 01 vẫn nằm trong `UnityProject/Builds/Windows`.
 
-1. Boot hiện ảnh đầu game trong khoảng 1,4 giây. Ở sảnh bấm **Enter** hoặc **CHIẾN ĐẤU** để vào sân.
-2. Dùng **WASD** để đi, **Shift trái** để chạy, **Space** để nhảy, **Ctrl trái** cùng một hướng để né. Thử đổi vai bằng **V**, rê chuột xoay camera và giữ chuột phải để nhìn gần.
-3. **Esc** từ sân trở về sảnh. Trong bản EXE, nhấn **Esc** ở sảnh để thoát. Trên máy dùng UHD 630, có thể mở ở 720p bằng lệnh PowerShell dưới đây.
+1. Ở sảnh, kéo chuột để xoay Nova, cuộn để thu phóng và bấm **Ngoại hình** để thử màu áo. Bấm **Vào sân** hoặc **Enter**.
+2. Dùng **WASD** để chạy, **Alt trái** để đi bộ, **Shift trái + W** để tăng tốc. **Space** nhảy, **Ctrl trái** né, **Q** tăng tốc ngắn và **E** tạo lá chắn.
+3. Di chuột để nhìn quanh, giữ chuột phải để nhìn gần và dùng **V** đổi vai. **Tab** mở bảng điểm, **F1** mở trợ giúp, **F3** bật thông số.
+4. **Esc** mở menu tạm dừng. Nhấn **L** trong menu này để về sảnh. Từ sảnh nhấn **Esc** rồi chọn **Thoát trò chơi**.
+
+Trên UHD 630, bắt đầu với mức **Vừa**. Lệnh này mở cửa sổ 720p.
 
 ```powershell
 Set-Location D:\AvatarStar
-& .\UnityProject\Builds\Windows\StarRush.exe -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -force-d3d11
+& .\Builds\Windows\StarRush_Polish_v0.2\StarRush.exe -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -force-d3d11
 ```
-
-![Sân tập từ chính Unity Player trên Windows](evidence/UnityPark.png)
-
-Sân, va chạm, nhảy, di chuyển và camera chạy trong Unity. Sảnh dùng một ảnh có vùng bấm. Ba nhân vật dùng hình cắt từ turnaround trên mặt phẳng. Pixie và Bolt là mốc quan sát tĩnh. Chưa có mesh nhân vật có rig, animation di chuyển, chiến đấu, bot, phòng thật, tiến trình tài khoản hay kết nối mạng. HUD trong bản Windows chỉ hiển thị chỉ dẫn sân tập. [Ảnh sảnh trong Player](evidence/UnityLobby.png) và [log lần chạy](evidence/unity-player.txt) ghi nhận đúng phạm vi này.
 
 ## Duyệt thiết kế
 
@@ -31,7 +32,7 @@ Sân, va chạm, nhảy, di chuyển và camera chạy trong Unity. Sảnh dùng
 | Ba nhân vật, bốn góc mỗi người | [Nova](Assets/_Project/Art/Characters/Nova.png) · [Pixie](Assets/_Project/Art/Characters/Pixie.png) · [Bolt](Assets/_Project/Art/Characters/Bolt.png) |
 | Nhận diện và hình ảnh | [Logo](Assets/_Project/Art/UI/Logo.png) · [Key visual](Assets/_Project/Art/UI/KeyVisual.png) · [31 hình gốc](Assets/_Project/Art/) · [Prompt và chuỗi tham chiếu Imagegen](design/IMAGEGEN.md) |
 | Sky Park | [Concept](Assets/_Project/Art/Environments/SkyPark.png) · [Mặt bằng](design/Blockouts/SkyPark.svg) · [Blender](design/Blockouts/SkyPark.blend) · [FBX](design/Blockouts/SkyPark.fbx) |
-| Bằng chứng kiểm tra | [Tổng quan ảnh](evidence/Contact.png) · [Kết quả Chrome](evidence/web.json) · [Blender](evidence/blender.json) · [Unity](evidence/unity-build.txt) · [Kiểm tra bàn giao](evidence/verification.txt) |
+| Bằng chứng kiểm tra | [Tổng quan ảnh](evidence/Contact.png) · [Kết quả Chrome](evidence/web.json) · [Blender](evidence/blender.json) · [Bản Windows v0.2](evidence/Phase02/Build.txt) · [Kiểm tra bàn giao](evidence/verification.txt) |
 
 Mở [màn tải](prototype/index.html#loading) hoặc [vào sảnh ngay](prototype/index.html) bằng Chrome trên PC. Thử chọn nhân vật, kéo đổi góc xem, lưu ngoại hình, xem kho, thử shop và vào phòng. Trong HUD dùng WASD hoặc mũi tên, Shift để chạy, Space để nhảy, Ctrl để né. Nhấp vào các ngôi sao, Q hút sao, E thử lá chắn và R nạp năng lượng. Tab xem bảng điểm. Chọn Cách chơi hoặc Esc để xem hướng dẫn. Khi cửa sổ hẹp có thêm cụm nút phía dưới. Đây là bản duyệt 2D với các khung chạy tách riêng trên nền tranh. Dữ liệu web chỉ để duyệt, kể cả tiền, tin nhắn và người chơi. Không cần nhập tài khoản thật hay chạy máy chủ. Các tranh Imagegen có thể khác nhau về chữ, chi tiết trang phục và tỷ lệ. Dùng turnaround, thiết kế UI và dữ liệu gốc để đối chiếu trước khi dựng model.
 
@@ -64,9 +65,9 @@ python tools/review.py
 python tools/verify_delivery.py
 ```
 
-Để kiểm tra phím và camera ngay trong Editor, mở riêng Boot đã lưu, chọn **Star Rush → Test controls** và để Game View nhận tiêu điểm. Bài thử dùng thiết bị ảo trong Play Mode và tự kết thúc. Có thể chạy bằng batchmode với `-executeMethod RushControlCheck.Batch` và bỏ cờ `-quit` để chờ hết vòng Play Mode. Xem [log thử nghiệm](evidence/controls.txt).
+Để kiểm tra phím và camera ngay trong Editor, mở riêng Boot đã lưu, chọn **Star Rush → Test controls** và để Game View nhận tiêu điểm. Bài thử dùng thiết bị ảo trong Play Mode và tự kết thúc. Có thể chạy bằng batchmode với `-executeMethod RushControlCheck.Batch` và bỏ cờ `-quit` để chờ hết vòng Play Mode. Xem [kết quả v0.2](evidence/Phase02/Controls.txt).
 
-Để kiểm tra scene độc lập, đóng phiên Editor của dự án trước khi dùng batchmode. Đổi RushSetup.Validate thành RushSetup.Windows khi cần tạo lại bản Mono trong Builds/Windows. Nếu đã sửa bản chạy, đóng Player trước khi build. ZIP là bản lưu của lần kiểm này và phải đóng gói lại sau khi cập nhật build.
+Để kiểm tra scene độc lập, đóng phiên Editor của dự án trước khi dùng batchmode. Chọn **Star Rush → Build Windows v0.2** trong Editor hoặc thay RushSetup.Validate bằng PolishBuild.Windows. Bộ dựng sẽ dừng nếu thư mục đích đã có EXE. Lệnh `python tools/package_windows.py` tạo hoặc kiểm lại ZIP và bỏ qua thư mục DoNotShip.
 
 ```powershell
 Set-Location D:\AvatarStar
@@ -75,4 +76,4 @@ $process = Start-Process -FilePath $editor -ArgumentList '-batchmode -nographics
 $process.ExitCode
 ```
 
-Các bước tạo ban đầu trong tools/setup_project.py, RushSetup.Prepare và CourtArt.Apply dành cho template trống. Dự án hiện tại đã có các scene và vật liệu. Dùng [mã kiểm thử](UnityProject/Assets/_Project/Editor/RushSetup.cs) khi chỉnh sửa tiếp. Ưu tiên tiếp theo là dựng Nova có rig trong Blender, thay hình cắt trong Unity, kiểm camera sát tường cùng tư thế chạy rồi mới thử hai client với máy chủ trận.
+Các công cụ tạo Phase 01 chỉ dùng trên template trống. Với bản này, mở thẳng ba scene đã lưu. Nguồn nhân vật gồm [Blender](design/Characters/Nova.blend), [FBX](design/Characters/Nova.fbx), [mã tạo mesh](tools/nova.py) và [mã tạo clip](tools/nova_motion.py). Xem [báo cáo kiểm thử v0.2](docs/PHASE_02.md) trước khi thay đổi tỷ lệ hoặc tốc độ.

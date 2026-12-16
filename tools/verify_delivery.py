@@ -68,7 +68,48 @@ if zip_path.exists():
 for path in ['prototype/court.js','prototype/game.js','prototype/data.js','design/gallery.js','design/catalog.js']:
     subprocess.run(['node','--check',str(base/path)],check=True)
 print('OK | 14 design documents and relative links | 31 PNG concepts | 57 unique gallery assets')
-print('OK | 6 Blender/FBX pairs | 2 Unity imports | 3 scenes | Unity metadata | scripts and data')
+print('OK | Phase 01, 6 Blender/FBX pairs | 2 Unity imports | 3 scenes | Unity metadata | scripts and data')
 print('OK | Editor scene flow | Play Mode input, shoulder camera, wall collision and movement logs')
 print('OK | Chrome 13 screens x 6 viewports | nonblank screenshots | MSBuild and LFS logs')
 if zip_path.exists():print('OK | Win64 archive matches',len(names),'files | SHA256',hashlib.sha256(zip_path.read_bytes()).hexdigest())
+# Phase 02 uses the original blockouts for physics and a separate skinned hero.
+qa=base/'evidence/Phase02'
+art=project/'Assets/_Project'
+nova=data('evidence/Phase02/Nova.json')
+assert len(nova['hierarchy'])==31 and len(nova['materials'])==6 and len(nova['takes'])==30
+assert (base/'design/Characters/Nova.fbx').read_bytes()==(art/'Art/Characters/Nova.fbx').read_bytes()
+assert (base/'design/Characters/Nova.blend').stat().st_size>100000
+assert (art/'Animations/Nova.controller').stat().st_size>1000
+assert (art/'Animations/Upper.mask').exists()
+assert (art/'Art/UI/Fonts/Nunito SDF.asset').stat().st_size>4000000
+for scene in ('MainLobby','GameplayTest'):
+    body=(art/f'Scenes/{scene}.unity').read_text(encoding='utf8')
+    for rel in ('LeagueUI/LeagueUI','Characters/NovaMotion'):
+        meta=(art/f'Scripts/{rel}.cs.meta').read_text()
+        assert re.search(r'guid: (\w+)',meta)[1] in body
+    assert 'm_Name: Screen\n' not in body
+    for width,height in ((1280,720),(1366,768),(1920,1080),(2560,1440)):
+        shot='Lobby' if scene=='MainLobby' else 'Spawn'
+        with Image.open(qa/f'{shot}-{height}.png') as im:
+            assert im.size==(width,height)
+            im.verify()
+for name in ['MSAA2','MSAA4','SMAA','FXAA','Low75','BeforeLobby','BeforeSpawn','Wall','Ramp90','Ramp174','ShoulderL']:
+    with Image.open(qa/f'{name}.png') as im:
+        assert im.size==(1280,720)
+        im.verify()
+assert (qa/'Nova-SkyPark.mp4').stat().st_size>1000000
+assert 'errors=0' in (qa/'Build.txt').read_text(encoding='utf8')
+assert '0 Error(s)' in (qa/'MSBuild.txt').read_text(encoding='utf8')
+assert len(set(x[2] for x in items if x[2].startswith('evidence/Phase02/')))==2
+assert 'STAR_RUSH_INPUT PASS' in (qa/'Controls.txt').read_text(encoding='utf8')
+motion=(qa/'Motion.txt').read_text(encoding='utf8')
+assert len(re.findall('PROBE dt=',motion))==24 and 'landed=True' in motion and 'orbit yaw=90' in motion
+perf=(qa/'Performance.txt').read_text(encoding='utf8')
+samples=re.findall(r'n=(\d+) renders=(\d+)',perf)
+assert len(samples)>=16 and all(int(n)>0 and n==renders for n,renders in samples)
+print('OK | Phase 02, skinned Nova with 31 bones and 30 clips, 4 output sizes, movement and rendered frame counts')
+release=base/'Builds/Windows/StarRush_Polish_v0.2.zip'
+if release.exists():
+    assert hashlib.sha256(release.read_bytes()).hexdigest() in (qa/'Package.txt').read_text()
+    print('OK | Phase 02 Win64 package matches the verified digest')
+

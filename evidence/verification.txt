@@ -1,0 +1,8 @@
+Star Rush delivery checks | 2026-12-16T17:12:45.2849171+07:00
+OK | 14 design documents and relative links | 31 PNG concepts | 57 unique gallery assets
+OK | Phase 01, 6 Blender/FBX pairs | 2 Unity imports | 3 scenes | Unity metadata | scripts and data
+OK | Editor scene flow | Play Mode input, shoulder camera, wall collision and movement logs
+OK | Chrome 13 screens x 6 viewports | nonblank screenshots | MSBuild and LFS logs
+OK | Win64 archive matches 181 files | SHA256 728ea23f7b4af57f58c778a76fc4c3d12756a55d2cb2b94f8099ae91a893ae98
+OK | Phase 02, skinned Nova with 31 bones and 30 clips, 4 output sizes, movement and rendered frame counts
+OK | Phase 02 Win64 package matches the verified digest

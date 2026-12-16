@@ -1,0 +1,43 @@
+[v02Medium720]
+RUSH quality=Medium scale=1 samples=2 shadows=20
+RUSH GPU=Intel(R) UHD Graphics 630 Direct3D11 display=1920 x 1080 @ 59.9400597979798Hz buffer=1280x720 dpi=96 mode=Windowed
+RUSH quality=Medium scale=1 samples=2 shadows=20
+PROBE PERF cap=30 part=0 duration=10.00 n=300 renders=300 fps=29.99 ms=33.35 p50=33.34 p95=33.68 p99=33.97 gpu=0.00 cpu=33.35 gc=0 alloc=-1 draws=76 mem=75892711
+PROBE PERF cap=30 part=1 duration=16.01 n=480 renders=480 fps=29.98 ms=33.35 p50=33.34 p95=33.63 p99=34.50 gpu=0.00 cpu=33.36 gc=0 alloc=-1 draws=79 mem=76106566
+PROBE PERF cap=60 part=0 duration=10.01 n=598 renders=598 fps=59.73 ms=16.74 p50=16.67 p95=17.09 p99=19.95 gpu=0.00 cpu=16.74 gc=0 alloc=-1 draws=76 mem=76120831
+PROBE PERF cap=60 part=1 duration=16.01 n=958 renders=958 fps=59.82 ms=16.72 p50=16.67 p95=17.00 p99=17.55 gpu=0.00 cpu=16.72 gc=0 alloc=-1 draws=78 mem=76281095
+PROBE PERF cap=120 part=0 duration=10.00 n=1192 renders=1192 fps=119.16 ms=8.39 p50=8.35 p95=8.96 p99=10.42 gpu=0.00 cpu=8.39 gc=0 alloc=-1 draws=76 mem=76335631
+PROBE PERF cap=120 part=1 duration=16.00 n=1893 renders=1893 fps=118.31 ms=8.45 p50=8.35 p95=9.11 p99=11.21 gpu=0.00 cpu=8.45 gc=0 alloc=-1 draws=74 mem=76419798
+PROBE finished perf
+[v02Low1080]
+RUSH quality=Medium scale=1 samples=2 shadows=20
+RUSH GPU=Intel(R) UHD Graphics 630 Direct3D11 display=1920 x 1080 @ 59.9400597979798Hz buffer=1920x1080 dpi=96 mode=Windowed
+RUSH quality=Low scale=0,88 samples=1 shadows=0
+PROBE PERF cap=60 part=0 duration=10.00 n=600 renders=600 fps=59.99 ms=16.67 p50=16.67 p95=16.86 p99=17.02 gpu=0.00 cpu=16.67 gc=0 alloc=-1 draws=64 mem=77405983
+PROBE PERF cap=60 part=1 duration=16.00 n=960 renders=960 fps=59.98 ms=16.67 p50=16.67 p95=17.00 p99=17.24 gpu=0.00 cpu=16.68 gc=0 alloc=-1 draws=66 mem=77532702
+PROBE finished low
+[v02Medium1080]
+RUSH quality=Medium scale=1 samples=2 shadows=20
+RUSH GPU=Intel(R) UHD Graphics 630 Direct3D11 display=1920 x 1080 @ 59.9400597979798Hz buffer=1920x1080 dpi=96 mode=Windowed
+RUSH quality=Medium scale=1 samples=2 shadows=20
+PROBE PERF cap=30 part=0 duration=10.00 n=300 renders=300 fps=30.00 ms=33.34 p50=33.33 p95=33.52 p99=33.69 gpu=0.00 cpu=33.34 gc=0 alloc=-1 draws=73 mem=75033095
+PROBE PERF cap=30 part=1 duration=16.01 n=480 renders=480 fps=29.99 ms=33.35 p50=33.34 p95=33.59 p99=33.82 gpu=0.00 cpu=33.35 gc=0 alloc=-1 draws=78 mem=75384710
+PROBE PERF cap=60 part=0 duration=10.00 n=600 renders=600 fps=59.97 ms=16.67 p50=16.66 p95=16.92 p99=17.10 gpu=0.00 cpu=16.68 gc=0 alloc=-1 draws=76 mem=75333983
+PROBE PERF cap=60 part=1 duration=16.01 n=956 renders=956 fps=59.71 ms=16.75 p50=16.69 p95=17.80 p99=19.34 gpu=0.00 cpu=16.75 gc=0 alloc=-1 draws=77 mem=75428159
+PROBE PERF cap=120 part=0 duration=10.00 n=758 renders=758 fps=75.77 ms=13.20 p50=13.06 p95=15.40 p99=16.67 gpu=0.00 cpu=13.20 gc=0 alloc=-1 draws=76 mem=75491527
+PROBE PERF cap=120 part=1 duration=16.00 n=1133 renders=1133 fps=70.79 ms=14.13 p50=13.06 p95=27.50 p99=33.58 gpu=0.00 cpu=14.14 gc=0 alloc=-1 draws=76 mem=75588215
+PROBE finished perf
+[v02High1080]
+RUSH quality=Medium scale=1 samples=2 shadows=20
+RUSH GPU=Intel(R) UHD Graphics 630 Direct3D11 display=1920 x 1080 @ 59.9400597979798Hz buffer=1920x1080 dpi=96 mode=Windowed
+RUSH quality=High scale=1 samples=4 shadows=38
+PROBE PERF cap=60 part=0 duration=10.02 n=323 renders=323 fps=32.23 ms=31.02 p50=31.01 p95=39.05 p99=42.13 gpu=0.00 cpu=30.90 gc=0 alloc=-1 draws=91 mem=86300470
+PROBE PERF cap=60 part=1 duration=16.01 n=428 renders=428 fps=26.73 ms=37.40 p50=33.83 p95=71.17 p99=85.52 gpu=0.00 cpu=37.32 gc=0 alloc=-1 draws=93 mem=86561318
+PROBE finished high
+[v02HighRetest]
+RUSH quality=Medium scale=1 samples=2 shadows=20
+RUSH GPU=Intel(R) UHD Graphics 630 Direct3D11 display=1920 x 1080 @ 59.9400597979798Hz buffer=1920x1080 dpi=96 mode=Windowed
+RUSH quality=High scale=1 samples=4 shadows=38
+PROBE PERF cap=60 part=0 duration=10.02 n=317 renders=317 fps=31.62 ms=31.62 p50=32.56 p95=36.42 p99=37.65 gpu=0.00 cpu=31.46 gc=0 alloc=-1 draws=91 mem=86281735
+PROBE PERF cap=60 part=1 duration=16.01 n=436 renders=436 fps=27.23 ms=36.72 p50=34.11 p95=69.28 p99=85.26 gpu=0.00 cpu=36.77 gc=0 alloc=-1 draws=94 mem=86441902
+PROBE finished high
