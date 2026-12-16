@@ -29,6 +29,7 @@ Thumbs.db
 .env.*
 !.env.example
 /local/
+/Builds/
 # Private workstation inventory and local installer records
 /docs/ENVIRONMENT_SETUP.md
 *.ulf

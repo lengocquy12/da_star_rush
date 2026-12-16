@@ -1,0 +1,233 @@
+// In the Editor, open a clean Boot scene and choose Star Rush > Test controls.
+// Devices live inside Unity only. Never send OS input or save the Play Mode scene.
+using System;
+using System.Collections;
+using StarRush;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
+
+[InitializeOnLoad]
+public static class RushControlCheck
+{
+    const string Token = "StarRush.Controls.Requested";
+    const string Prefix = "STAR_RUSH_INPUT ";
+    static Keyboard keyboard;
+    static Mouse mouse;
+    static InputSettings original, testSettings;
+    static bool wasBackground;
+    static HideFlags originalFlags;
+    static IEnumerator routine;
+    static double deadline;
+    static int frame;
+
+    // Batchmode must stay open until the last Play Mode update. Do not pass -quit.
+    public static void Batch()
+    {
+        if (!Application.isBatchMode) throw new InvalidOperationException("Use the menu in interactive mode.");
+        // Let editor startup and its search index initialization finish before the Play Mode reload.
+        deadline = EditorApplication.timeSinceStartup + 2;
+        EditorApplication.update += StartBatch;
+    }
+
+    static void StartBatch()
+    {
+        if (EditorApplication.timeSinceStartup < deadline || EditorApplication.isUpdating || EditorApplication.isCompiling) return;
+        EditorApplication.update -= StartBatch;
+        try {
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Boot.unity", OpenSceneMode.Single);
+            Run();
+        } catch (Exception ex) {
+            Debug.LogError(Prefix + "FAIL startup " + ex.Message);
+            EditorApplication.Exit(8);
+        }
+    }
+
+    static RushControlCheck()
+    {
+        EditorApplication.playModeStateChanged += Phase;
+    }
+
+    [MenuItem("Star Rush/Test controls")]
+    public static void Run()
+    {
+        var current = SceneManager.GetActiveScene();
+        if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling ||
+            SceneManager.sceneCount != 1 || current.isDirty || current.path != "Assets/_Project/Scenes/Boot.unity")
+            throw new InvalidOperationException("Open only the saved Boot scene in Edit Mode.");
+        SessionState.SetBool(Token, true);
+        EditorApplication.EnterPlaymode();
+    }
+
+    static void Phase(PlayModeStateChange change)
+    {
+        if (change == PlayModeStateChange.EnteredEditMode || change == PlayModeStateChange.ExitingPlayMode) {
+            SessionState.EraseBool(Token);
+            Cleanup();
+        }
+        if (change != PlayModeStateChange.EnteredPlayMode || !SessionState.GetBool(Token, false)) return;
+        SessionState.EraseBool(Token);
+        frame = -1;
+        deadline = EditorApplication.timeSinceStartup + 50;
+        routine = Test();
+        EditorApplication.update += Tick;
+    }
+
+    static void Cleanup()
+    {
+        EditorApplication.update -= Tick;
+        routine = null;
+        if (keyboard != null && keyboard.added) InputSystem.RemoveDevice(keyboard);
+        if (mouse != null && mouse.added) InputSystem.RemoveDevice(mouse);
+        keyboard = null;
+        mouse = null;
+        if (testSettings != null) {
+            if (original != null) {
+                InputSystem.settings = original;
+                original.hideFlags = originalFlags;
+                Object.DestroyImmediate(testSettings);
+            }
+            testSettings = null;
+            Application.runInBackground = wasBackground;
+        }
+    }
+
+    static void Tick()
+    {
+        if (!EditorApplication.isPlaying) { Cleanup(); return; }
+        int status = 0;
+        try {
+            if (EditorApplication.timeSinceStartup > deadline)
+                throw new TimeoutException("Timed out in " + SceneManager.GetActiveScene().name);
+            if (frame == Time.frameCount) return;
+            frame = Time.frameCount;
+            if (routine.MoveNext()) return;
+        } catch (Exception ex) {
+            Debug.LogError(Prefix + "FAIL " + ex.Message);
+            status = 7;
+        }
+        try { Cleanup(); }
+        catch (Exception ex) {
+            Debug.LogError(Prefix + "FAIL cleanup " + ex.Message);
+            status = 9;
+        }
+        if (status == 0) Debug.Log(Prefix + "PASS");
+        if (Application.isBatchMode) { EditorApplication.Exit(status); return; }
+        EditorApplication.ExitPlaymode();
+    }
+
+    static void Check(bool ok, string result)
+    {
+        if (!ok) throw new Exception(result);
+        Debug.Log(Prefix + result);
+    }
+    static void Press(params Key[] keys)
+    {
+        keyboard.MakeCurrent();
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState(keys));
+    }
+
+    static IEnumerator Test()
+    {
+        Debug.Log(Prefix + "BEGIN " + Application.unityVersion);
+        if (Application.isBatchMode) {
+            // A headless Editor has no focused Game View. Use a temporary settings
+            // copy to route the virtual device events through the player update.
+            wasBackground = Application.runInBackground;
+            Application.runInBackground = true;
+            original = InputSystem.settings;
+            originalFlags = original.hideFlags;
+            original.hideFlags |= HideFlags.DontUnloadUnusedAsset;
+            testSettings = Object.Instantiate(original);
+            testSettings.hideFlags = HideFlags.HideAndDontSave;
+            testSettings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            testSettings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            InputSystem.settings = testSettings;
+        }
+        keyboard = InputSystem.AddDevice<Keyboard>();
+        mouse = InputSystem.AddDevice<Mouse>();
+        while (SceneManager.GetActiveScene().name == "Boot") yield return null;
+        float until = Time.unscaledTime + .55f;
+        while (Time.unscaledTime < until) yield return null;
+        Check(SceneManager.GetActiveScene().name == "MainLobby", "Boot -> MainLobby");
+        Press(Key.Enter);
+        yield return null;
+        Press();
+        until = Time.unscaledTime + 2;
+        while (SceneManager.GetActiveScene().name == "MainLobby" && Time.unscaledTime < until) yield return null;
+        Check(SceneManager.GetActiveScene().name == "GameplayTest", "Enter -> GameplayTest");
+        until = Time.unscaledTime + .7f;
+        while (Time.unscaledTime < until) yield return null;
+        var runner = Object.FindFirstObjectByType<ParkRunner>();
+        var pivot = runner.focus;
+        var rig = pivot.GetComponent<ShoulderView>().rig;
+        var cam = Camera.main;
+        Check(Mathf.Abs(cam.fieldOfView-65)<.1f && Mathf.Abs(rig.CameraDistance-3.85f)<.01f &&
+            rig.CameraSide > .99f && rig.AvoidObstacles.Enabled, $"Start FOV={cam.fieldOfView:F1} distance={rig.CameraDistance:F2} side={rig.CameraSide:F2}");
+        Press(Key.V);
+        yield return null;
+        Press();
+        until = Time.unscaledTime + .55f;
+        while (Time.unscaledTime < until) yield return null;
+        var lateral = Vector3.Dot(cam.transform.position - pivot.position, pivot.right);
+        Check(rig.CameraSide < .01f && lateral < -.1f, $"V side={rig.CameraSide:F2} offset={lateral:F2}m");
+        until = Time.unscaledTime + .65f;
+        while (Time.unscaledTime < until) {
+            mouse.MakeCurrent();
+            InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Right));
+            yield return null;
+        }
+        Check(Mathf.Abs(rig.CameraDistance-3.2f)<.01f, $"Right mouse distance={rig.CameraDistance:F2}m");
+        InputSystem.QueueStateEvent(mouse, new MouseState());
+        until = Time.unscaledTime + .65f;
+        while (Time.unscaledTime < until) yield return null;
+        Check(Mathf.Abs(rig.CameraDistance-3.85f)<.01f, $"Released distance={rig.CameraDistance:F2}m");
+        // Stand a temporary test wall between the camera and its target.
+        var wall = new GameObject("Play Mode camera test only");
+        wall.transform.position = Vector3.Lerp(pivot.position, cam.transform.position, .55f);
+        wall.transform.rotation = pivot.rotation;
+        wall.AddComponent<BoxCollider>().size = new Vector3(5, 6, .25f);
+        Physics.SyncTransforms();
+        until = Time.unscaledTime + .65f;
+        while (Time.unscaledTime < until) yield return null;
+        float clearance = Vector3.Dot(cam.transform.position-wall.transform.position, wall.transform.forward);
+        Check(clearance>.125f && rig.CurrentObstacle != null, $"Camera stayed in front of wall, clearance from centre={clearance:F2}m");
+        Object.Destroy(wall);
+        until = Time.unscaledTime + .8f;
+        while (Time.unscaledTime < until) yield return null;
+        var range = Vector3.Distance(pivot.position,cam.transform.position);
+        Check(range>3.4f, $"Camera recovered to range={range:F2}m");
+        var start = runner.transform.position;
+        until = Time.unscaledTime + .45f;
+        while (Time.unscaledTime < until) { Press(Key.W,Key.LeftShift); yield return null; }
+        Press();
+        yield return null;
+        float distance = Vector3.Distance(start, runner.transform.position);
+        Check(distance>1.5f, $"Shift+W moved={distance:F2}m");
+        start = runner.transform.position;
+        Press(Key.W,Key.LeftCtrl);
+        yield return null;
+        Press();
+        until = Time.unscaledTime + .36f;
+        while (Time.unscaledTime < until) yield return null;
+        distance = Vector3.Distance(start, runner.transform.position);
+        Check(distance>1.2f, $"Ctrl+W dodge={distance:F2}m");
+        float baseY = runner.transform.position.y, peak = baseY;
+        Press(Key.Space);
+        yield return null;
+        Press();
+        until = Time.unscaledTime + 1.25f;
+        while (Time.unscaledTime < until) { peak = Mathf.Max(peak,runner.transform.position.y); yield return null; }
+        Check(peak-baseY>.6f && Mathf.Abs(baseY-runner.transform.position.y)<.2f, $"Space jump={peak-baseY:F2}m, landed");
+        Press(Key.Escape);
+        yield return null;
+        Press();
+        until = Time.unscaledTime + 2;
+        while (SceneManager.GetActiveScene().name == "GameplayTest" && Time.unscaledTime < until) yield return null;
+        Check(SceneManager.GetActiveScene().name == "MainLobby", "Esc -> MainLobby");
+    }
+}
