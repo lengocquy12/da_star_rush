@@ -1,0 +1,23 @@
+Unity 6000.3.30f1 -batchmode -nographics -executeMethod RushControlCheck.Batch
+Virtual Input System keyboard/mouse in Play Mode, local/ControlTest
+SHA256 matched 121/123 files under Assets/_Project with UnityProject, including all scripts, scenes and FBX.
+Only differences: Unity updated k_AssetPreviousVersion 12 -> 13 for RushMedium and RushHigh on fresh import.
+Loaded scene 'Assets/_Project/Scenes/Boot.unity'
+STAR_RUSH_INPUT BEGIN 6000.3.30f1
+Loaded scene 'Assets/_Project/Scenes/MainLobby.unity'
+STAR_RUSH_INPUT Boot -> MainLobby
+Loaded scene 'Assets/_Project/Scenes/GameplayTest.unity'
+STAR_RUSH_INPUT Enter -> GameplayTest
+STAR_RUSH_INPUT Start FOV=65,0 distance=3,85 side=1,00
+STAR_RUSH_INPUT V side=0,00 offset=-0,68m
+STAR_RUSH_INPUT Right mouse distance=3,20m
+STAR_RUSH_INPUT Released distance=3,85m
+STAR_RUSH_INPUT Camera stayed in front of wall, clearance from centre=0,27m
+STAR_RUSH_INPUT Camera recovered to range=3,98m
+STAR_RUSH_INPUT Shift+W moved=3,65m
+STAR_RUSH_INPUT Ctrl+W dodge=2,57m
+STAR_RUSH_INPUT Space jump=1,40m, landed
+Loaded scene 'Assets/_Project/Scenes/MainLobby.unity'
+STAR_RUSH_INPUT Esc -> MainLobby
+STAR_RUSH_INPUT PASS
+Exit code 0

@@ -1,0 +1,14 @@
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:08.10
+
+ControlTest.sln with RushControlCheck.cs / VS 2022 MSBuild Debug Any CPU
+  Assembly-CSharp -> D:\AvatarStar\local\ControlTest\Temp\bin\Debug\Assembly-CSharp.dll
+  Assembly-CSharp-Editor -> D:\AvatarStar\local\ControlTest\Temp\bin\Debug\Assembly-CSharp-Editor.dll
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Time Elapsed 00:00:10.60

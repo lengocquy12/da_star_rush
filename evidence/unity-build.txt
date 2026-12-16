@@ -1,0 +1,18 @@
+[Licensing::Module] Error: Access token is unavailable; failed to update
+STAR_RUSH Bumper (10.00, 0.68, -7.00) edge (0.96, 0.00, -0.28)
+STAR_RUSH Bumper (-10.00, 0.68, -7.00) edge (0.96, 0.00, 0.28)
+STAR_RUSH Bumper (10.00, 0.68, 7.00) edge (0.96, 0.00, 0.28)
+STAR_RUSH Bumper (-10.00, 0.68, 7.00) edge (0.96, 0.00, -0.28)
+STAR_RUSH URP RushLow renderScale=0,75 MSAA=1
+STAR_RUSH URP RushMedium renderScale=0,9 MSAA=2
+STAR_RUSH URP RushHigh renderScale=1 MSAA=4
+STAR_RUSH Scene OK Boot
+STAR_RUSH Scene OK MainLobby
+STAR_RUSH Scene OK GameplayTest
+STAR_RUSH Ground=Track
+STAR_RUSH Validation OK
+Curl error 35: Cert verify failed. Certificate could not be verified (either omitted or unsupported). UnityTls error code: 7
+STAR_RUSH Win64 145307224 bytes, 0 errors
+Exiting batchmode successfully now!
+STAR_RUSH Imported Art/Environments/SkyPark.fbx mesh count=127 bounds=Center: (0.00, 13.38, -0.10), Extents: (48.00, 16.88, 32.10)
+STAR_RUSH Imported Art/Props/LeagueBeacon.fbx mesh count=5 bounds=Center: (0.00, 0.74, 0.00), Extents: (0.62, 0.74, 0.62)

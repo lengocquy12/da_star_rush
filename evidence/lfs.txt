@@ -1,0 +1,4 @@
+OK design/Blockouts/LeagueBeacon.fbx 64908 130 bytes 592b172a5f1160b24b1c6ea212d1d7a97187b72f44d262bc11be500abc8df07c
+OK design/Blockouts/SkyPark.blend 123307 131 bytes 9a8325701e62e4734de364a6832c712e5bcead2c82f5ffa5be0f7bd9ec5d8079
+OK Assets/_Project/Art/Characters/Nova.png 1622723 132 bytes 2e917e13b550dbdaa0fd14cc0811e453178137efd9cc15bfacc6bb4866f99533
+LFS round trip: 3/3. Attribute checks: 5/5.

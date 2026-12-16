@@ -1,0 +1,30 @@
+{
+  "version": "4.5.18 LTS",
+  "background": true,
+  "models": {
+    "LeagueBeacon": {
+      "blend": 5,
+      "fbx": 5
+    },
+    "SkyPark": {
+      "blend": 127,
+      "fbx": 127
+    },
+    "ToyCity": {
+      "blend": 53,
+      "fbx": 53
+    },
+    "CandyFactory": {
+      "blend": 40,
+      "fbx": 40
+    },
+    "NeonHarbor": {
+      "blend": 42,
+      "fbx": 42
+    },
+    "CloudAcademy": {
+      "blend": 35,
+      "fbx": 35
+    }
+  }
+}

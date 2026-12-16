@@ -1,0 +1,10 @@
+Initialize engine version: 6000.3.30f1 (2fdaaa454674)
+Forcing GfxDevice: Direct3D 11
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: Intel(R) UHD Graphics 630 (ID=0x9bc5)
+    Driver:   31.0.101.1999
+STAR_RUSH Lobby loaded
+STAR_RUSH Player (-20.00, 0.08, -2.00) to (-14.33, 0.08, -2.00)
+STAR_RUSH Jump height=1,358946 landed=0,07999957
+STAR_RUSH Diagnostics (batch, idle) samples=120 frame_ms_p50=16,667 p95=16,6674 memory_B=58561079 draws=0

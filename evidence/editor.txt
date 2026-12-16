@@ -1,0 +1,14 @@
+2026-12-16 15:43 +07:00 | Unity CLI
+projectName UnityProject, 6000.3.30f1, D:\AvatarStar\UnityProject
+6000.3.30f1 x86_64 accepted
+2026-12-16 15:48-15:50 +07:00 | Unity CLI, Editor.log and Windows Get-NetUDPEndpoint
+UnityProject - Boot - Windows, Mac, Linux - Unity 6.3 LTS (6000.3.30f1) <DX11>
+Editor PID 5672, expected messaging UDP port 56674
+LocalPort OwningProcess
+56674     5672
+Loaded scene 'Assets/_Project/Scenes/Boot.unity'
+Loaded scene 'Assets/_Project/Scenes/MainLobby.unity'
+Loaded scene 'Assets/_Project/Scenes/GameplayTest.unity'
+Observed in Game View at 16:9: Play, lobby, click CHIẾN ĐẤU, GameplayTest, Stop, Boot.
+CLI --until-ready timed out waiting for its Pipeline server. Editor UI opened successfully.
+Visual Studio 2022 Professional running. No IDE debugger attachment tested.

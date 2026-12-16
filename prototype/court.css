@@ -1,0 +1,67 @@
+/* HUD practice, in 1920 x 1080 design units. */
+.inDrill main.hud{background:#57c8ff url(../Assets/_Project/Art/Environments/SkyParkCourt.png) center/cover}
+.inDrill main:before{background:linear-gradient(#041f5450,transparent 32% 74%,#0027647a)}
+#court{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.inDrill :is(.stats,.score,.radar,.guide,.feed,.cross){pointer-events:none}
+.practiceNav{right:36px;top:33px}
+.practiceNav .btn,.hudnav .btn{font-size:30px;padding:10px 24px;min-height:72px}
+.practiceNav .btn:last-child{background:linear-gradient(#ffed83,#ffba2b);color:#132c65}
+.practiceNav .btn:last-child svg{color:inherit}
+.inDrill .feed{top:130px;gap:10px}
+.inDrill .ammo{text-align:left;gap:8px;min-width:412px}
+.ammo small{color:#ffe476}
+.capacity{display:block;font:italic 900 39px/1.14 "Segoe UI",sans-serif}
+.abilities button{padding:5px 8px}
+.abilities .jumpBtn .ico{rotate:90deg}
+.guide,.drillScore{color:white;font-size:23px;background:#0a2960ed;border:2px solid #b0e5ff;padding:8px 18px;border-radius:26px;box-shadow:0 4px 12px #001e4c55}
+.guide{top:132px;left:50%;translate:-50% 0;gap:11px;white-space:nowrap}
+.guide strong{color:#ffe274}
+.drillScore{align-self:flex-start;font-size:29px;gap:8px;padding:6px 15px}
+.drillScore svg{stroke:#fff2ae;fill:#ffc230}
+.radarMap{position:relative}
+#pin{width:18px;height:18px;position:absolute;border-radius:50%;background:#ffd447;border:3px solid #fff;outline:4px solid #062f6e;translate:-50% -50%}
+.inDrill #toast{top:204px}
+.helpKeys{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.helpKeys p{background:#d5eaff;border-radius:16px;padding:12px}
+.helpKeys b{display:block;color:#124ba7}
+#pad{display:none}
+dialog{min-width:min(600px,92vw);max-width:min(770px,94vw);max-height:94vh;overflow:auto;border-radius:25px}
+.inDrill dialog{width:706px}
+dialog .btn.mini{flex:none;transform:none;transition:filter .12s}
+dialog .btn.mini:active{filter:brightness(.85)}
+@media(max-width:1000px),(max-height:705px){
+ .inDrill .practiceNav button,.inDrill .hudnav button{min-height:86px;font-size:33px}
+ .inDrill .abilities button{width:106px;height:97px}
+ .inDrill .abilities small{font-size:27px}
+ .inDrill .feed{display:none}
+ dialog .panel{padding:20px;gap:14px;font-size:18px}
+ dialog h2{font-size:25px}
+ dialog .btn,dialog .btn.gold{font-size:18px;padding:7px 12px;min-height:44px}
+ dialog small{font-size:15px}
+ dialog .row{gap:8px;flex-wrap:wrap}
+ dialog .poster{max-height:38vh}
+}
+@media(max-aspect-ratio:13/10){
+ .inDrill:before{background:linear-gradient(#102954e8,#0643a4bd 45%,#071a46f2),url(../Assets/_Project/Art/Environments/SkyParkCourt.png) center/cover;filter:blur(18px)}
+ .inDrill #game{box-shadow:0 0 0 4px #49cfff,0 0 0 10px #0c3784,0 10px 50px #051941}
+ .inDrill .guide{display:none}
+ #pad:not([hidden]){display:block;color:#fff;font-size:clamp(13px,2.1vw,19px)}
+ #pad .padTitle,#pad .keys{position:absolute;left:50%;translate:-50% 0;width:min(92vw,740px);display:flex;gap:14px;justify-content:space-between;align-items:center}
+ .padTitle{bottom:calc(50% + 28.125vw + min(3vh,34px))}
+ .padTitle h2{font-size:clamp(22px,4vw,43px);line-height:1.2}
+ .padTitle b{color:#ffdf56;font-size:.8em;letter-spacing:.09em}
+ .padTitle img{width:24%;height:auto}
+ .keys{top:calc(50% + 28.125vw + min(3vh,34px))}
+ .keys .btn{min-width:0;min-height:0;height:clamp(32px,6.3vw,60px);font-size:1.04em;padding:3px 10px 5px;border-radius:13px;touch-action:none;border-width:2px;gap:6px}
+ .keys .btn.held{background:#ffdc43;color:#17284a;translate:0 3px}
+ .keys .padMove{display:grid;grid-template-columns:repeat(3,clamp(40px,8vw,72px));gap:10px}
+ .keys [data-hold=KeyW]{grid-column:2}
+ .keys [data-hold=KeyA]{grid-column:1}
+ .keys .ico{width:1.65em;height:1.65em}
+ .keys [data-hold=KeyW] .ico{rotate:-90deg}
+ .keys [data-hold=KeyS] .ico{rotate:90deg}
+ .padActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;max-width:343px}
+ .keys p{font-size:.9em;max-width:150px}
+}
+@media(max-width:715px){.keys p{display:none}}
+@media(max-width:460px){.keys .btn{padding-inline:5px;font-size:12px}.padTitle p{font-size:11px}.keys .padMove{gap:7px}.padActions{gap:8px}}

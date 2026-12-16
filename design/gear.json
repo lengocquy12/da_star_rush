@@ -1,0 +1,90 @@
+[
+  {
+    "id": 0,
+    "name": "Pulse Blaster",
+    "power": 16,
+    "interval": 0.18,
+    "capacity": 24,
+    "recharge": 1.4,
+    "role": "Nhịp đều, dễ làm quen",
+    "tradeoff": "Thiếu sát thương tức thì",
+    "skin": "Lam băng"
+  },
+  {
+    "id": 1,
+    "name": "Bubble Cannon",
+    "power": 38,
+    "interval": 0.8,
+    "capacity": 6,
+    "recharge": 1.9,
+    "role": "Bong bóng nảy, phủ góc",
+    "tradeoff": "Bay chậm",
+    "skin": "Dâu soda"
+  },
+  {
+    "id": 2,
+    "name": "Star Launcher",
+    "power": 46,
+    "interval": 1.1,
+    "capacity": 4,
+    "recharge": 2.2,
+    "role": "Sao vỡ theo vùng",
+    "tradeoff": "Báo trước điểm rơi",
+    "skin": "Sao mật"
+  },
+  {
+    "id": 3,
+    "name": "Crystal Beam",
+    "power": 9,
+    "interval": 0.1,
+    "capacity": 30,
+    "recharge": 2,
+    "role": "Tích điểm khi giữ tâm",
+    "tradeoff": "Mất nhịp khi né",
+    "skin": "Thạch anh"
+  },
+  {
+    "id": 4,
+    "name": "Paint Blaster",
+    "power": 12,
+    "interval": 0.15,
+    "capacity": 26,
+    "recharge": 1.6,
+    "role": "Gắn dấu màu ngắn",
+    "tradeoff": "Tầm hiệu quả ngắn",
+    "skin": "Kiwi"
+  },
+  {
+    "id": 5,
+    "name": "Plasma Glove",
+    "power": 35,
+    "interval": 0.65,
+    "capacity": 5,
+    "recharge": 1.5,
+    "role": "Cú chạm năng lượng",
+    "tradeoff": "Phải áp sát",
+    "skin": "Cam điện"
+  },
+  {
+    "id": 6,
+    "name": "Energy Shield",
+    "power": 100,
+    "interval": 12,
+    "capacity": 1,
+    "recharge": 0,
+    "role": "Chắn 100 trong 3 giây",
+    "tradeoff": "Chỉ bảo vệ một hướng",
+    "skin": "Băng hà"
+  },
+  {
+    "id": 7,
+    "name": "Healing Drone",
+    "power": 8,
+    "interval": 15,
+    "capacity": 1,
+    "recharge": 0,
+    "role": "Hồi 8 HP/s trong 5 giây",
+    "tradeoff": "Có thể bị ngắt",
+    "skin": "Bạc hà"
+  }
+]
