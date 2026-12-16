@@ -1,0 +1,39 @@
+RUSH quality=Medium scale=1 samples=2 shadows=20
+RUSH GPU=Intel(R) UHD Graphics 630 Direct3D11 display=1920 x 1080 @ 59.9400597979798Hz buffer=1280x720 dpi=96 mode=Windowed
+RUSH quality=Medium scale=1 samples=2 shadows=20
+PROBE lobby
+PROBE spawn (-20.00, 0.04, -2.00) camera (-23.37, 2.05, -2.86) FOV 63 height=37,9% foot=(-19.98, 0.14, -1.86) IK=0,000 model=Nova (UnityEngine.AnimatorController)
+PROBE dt=1/30 axis=(0.00, 1.00) distance=4,995 v=5,50 ankleMax=0,011
+PROBE dt=1/30 axis=(1.00, 0.00) distance=4,995 v=5,50 ankleMax=0,001
+PROBE dt=1/30 axis=(0.00, -1.00) distance=4,995 v=5,50 ankleMax=0,006
+PROBE dt=1/30 axis=(-1.00, 0.00) distance=4,995 v=5,50 ankleMax=0,001
+PROBE dt=1/30 axis=(1.00, 1.00) distance=4,995 v=5,50 ankleMax=0,011
+PROBE dt=1/30 axis=(-1.00, 1.00) distance=4,995 v=5,50 ankleMax=0,011
+PROBE dt=1/30 axis=(1.00, -1.00) distance=4,995 v=5,50 ankleMax=0,005
+PROBE dt=1/30 axis=(-1.00, -1.00) distance=4,995 v=5,50 ankleMax=0,005
+PROBE dt=1/60 axis=(0.00, 1.00) distance=4,996 v=5,50 ankleMax=0,020
+PROBE dt=1/60 axis=(1.00, 0.00) distance=4,996 v=5,50 ankleMax=0,001
+PROBE dt=1/60 axis=(0.00, -1.00) distance=4,996 v=5,50 ankleMax=0,010
+PROBE dt=1/60 axis=(-1.00, 0.00) distance=4,996 v=5,50 ankleMax=0,001
+PROBE dt=1/60 axis=(1.00, 1.00) distance=4,996 v=5,50 ankleMax=0,012
+PROBE dt=1/60 axis=(-1.00, 1.00) distance=4,996 v=5,50 ankleMax=0,012
+PROBE dt=1/60 axis=(1.00, -1.00) distance=4,996 v=5,50 ankleMax=0,008
+PROBE dt=1/60 axis=(-1.00, -1.00) distance=4,996 v=5,50 ankleMax=0,008
+PROBE dt=1/120 axis=(0.00, 1.00) distance=4,996 v=5,50 ankleMax=0,026
+PROBE dt=1/120 axis=(1.00, 0.00) distance=4,996 v=5,50 ankleMax=0,002
+PROBE dt=1/120 axis=(0.00, -1.00) distance=4,996 v=5,50 ankleMax=0,022
+PROBE dt=1/120 axis=(-1.00, 0.00) distance=4,996 v=5,50 ankleMax=0,001
+PROBE dt=1/120 axis=(1.00, 1.00) distance=4,996 v=5,50 ankleMax=0,016
+PROBE dt=1/120 axis=(-1.00, 1.00) distance=4,996 v=5,50 ankleMax=0,016
+PROBE dt=1/120 axis=(1.00, -1.00) distance=4,996 v=5,50 ankleMax=0,013
+PROBE dt=1/120 axis=(-1.00, -1.00) distance=4,996 v=5,50 ankleMax=0,013
+PROBE jump height=1,400 landed=True drift=0,0000
+PROBE ramp 90 pos=(-24.16, 2.37, -22.00) grounded=True ankle=0,000
+PROBE ramp 174 pos=(-16.46, 4.04, -22.00) grounded=True ankle=0,000
+PROBE wall Deflector.003 (UnityEngine.MeshCollider) range=2,17
+PROBE stair/edge 98 (-15.98, 0.59, -2.00) grounded=True ankle=0,066
+PROBE stair/edge 112 (-15.40, 0.59, -2.00) grounded=True ankle=0,001
+PROBE stair/edge 121 (-15.02, 0.58, -2.00) grounded=True ankle=0,004
+PROBE stair/edge 175 (-12.77, 0.04, -2.00) grounded=True ankle=0,002
+PROBE orbit yaw=90 range=3,60
+PROBE finished motion

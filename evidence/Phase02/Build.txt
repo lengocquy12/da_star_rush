@@ -1,0 +1,9 @@
+STAR_RUSH URP RushLow renderScale=0,88 MSAA=1
+STAR_RUSH URP RushMedium renderScale=1 MSAA=2
+STAR_RUSH URP RushHigh renderScale=1 MSAA=4
+STAR_RUSH Scene OK Boot
+STAR_RUSH Scene OK MainLobby
+STAR_RUSH Scene OK GameplayTest
+STAR_RUSH Ground=Track
+STAR_RUSH Validation OK
+STAR_RUSH Win64 D:\AvatarStar\Builds/Windows/StarRush_Polish_v0.2/StarRush.exe bytes=155266719 errors=0

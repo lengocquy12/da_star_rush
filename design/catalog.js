@@ -7,14 +7,14 @@ const galleryItems = [
  ],
  [
   "Unity Win64",
-  "Sân tập 3D · Ảnh từ player",
-  "evidence/UnityPark.png",
+  "Sky Park · Unity v0.2",
+  "evidence/Phase02/Spawn-1080.png",
   "unitypark"
  ],
  [
   "Unity Win64",
-  "Sảnh · Ảnh từ player",
-  "evidence/UnityLobby.png",
+  "Sảnh Nova · Unity v0.2",
+  "evidence/Phase02/Lobby-1080.png",
   "unitylobby"
  ],
  [

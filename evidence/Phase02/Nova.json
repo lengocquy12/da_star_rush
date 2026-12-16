@@ -1,0 +1,227 @@
+{
+  "points": 23073,
+  "triangles": 43440,
+  "hierarchy": {
+    "Root": null,
+    "Hips": "Root",
+    "Spine": "Hips",
+    "Chest": "Spine",
+    "Neck": "Chest",
+    "Head": "Neck",
+    "Hair": "Head",
+    "Fringe": "Head",
+    "EyelidL": "Head",
+    "EyelidR": "Head",
+    "Scarf": "Chest",
+    "ScarfTip": "Scarf",
+    "Backpack": "Chest",
+    "WingL": "Backpack",
+    "WingR": "Backpack",
+    "ShoulderL": "Chest",
+    "UpperArmL": "ShoulderL",
+    "LowerArmL": "UpperArmL",
+    "HandL": "LowerArmL",
+    "ShoulderR": "Chest",
+    "UpperArmR": "ShoulderR",
+    "LowerArmR": "UpperArmR",
+    "HandR": "LowerArmR",
+    "UpperLegL": "Hips",
+    "LowerLegL": "UpperLegL",
+    "FootL": "LowerLegL",
+    "ToeL": "FootL",
+    "UpperLegR": "Hips",
+    "LowerLegR": "UpperLegR",
+    "FootR": "LowerLegR",
+    "ToeR": "FootR"
+  },
+  "materials": [
+    "NovaCloth_FFFFFF",
+    "NovaFace_FFFFFF",
+    "NovaArmor_FFFFFF",
+    "NovaGlow_FFFFFF",
+    "NovaHair_FFFFFF",
+    "NovaInk_FFFFFF"
+  ],
+  "takes": {
+    "Air": {
+      "seconds": 0.6,
+      "min_hip": 0.783,
+      "max_hip": 0.797,
+      "loop_error": 0.0
+    },
+    "Anticipation": {
+      "seconds": 0.1,
+      "min_hip": 0.676,
+      "max_hip": 0.824
+    },
+    "Dodge": {
+      "seconds": 0.4,
+      "min_hip": 0.579,
+      "max_hip": 0.804
+    },
+    "Fall": {
+      "seconds": 0.6,
+      "min_hip": 0.783,
+      "max_hip": 0.797,
+      "loop_error": 0.0
+    },
+    "Hit": {
+      "seconds": 0.3,
+      "min_hip": 0.764,
+      "max_hip": 0.822
+    },
+    "Idle": {
+      "seconds": 4.0,
+      "min_hip": 0.819,
+      "max_hip": 0.829,
+      "loop_error": 0.0
+    },
+    "IdleAlt": {
+      "seconds": 4.0,
+      "min_hip": 0.819,
+      "max_hip": 0.829,
+      "loop_error": 0.0
+    },
+    "Knockout": {
+      "seconds": 0.8,
+      "min_hip": 0.238,
+      "max_hip": 0.822
+    },
+    "Land": {
+      "seconds": 0.25,
+      "min_hip": 0.66,
+      "max_hip": 0.823
+    },
+    "Respawn": {
+      "seconds": 0.7,
+      "min_hip": 0.577,
+      "max_hip": 0.932
+    },
+    "RunB": {
+      "seconds": 0.4,
+      "min_hip": 0.741,
+      "max_hip": 0.792,
+      "loop_error": 0.0,
+      "max_support_ankle_error_mm_per_frame": 0.0003
+    },
+    "RunBL": {
+      "seconds": 0.4,
+      "min_hip": 0.734,
+      "max_hip": 0.785,
+      "loop_error": 0.0,
+      "max_support_ankle_error_mm_per_frame": 0.0002
+    },
+    "RunBR": {
+      "seconds": 0.4,
+      "min_hip": 0.734,
+      "max_hip": 0.785,
+      "loop_error": 0.0,
+      "max_support_ankle_error_mm_per_frame": 0.0003
+    },
+    "RunF": {
+      "seconds": 0.4,
+      "min_hip": 0.741,
+      "max_hip": 0.792,
+      "loop_error": 0.0,
+      "max_support_ankle_error_mm_per_frame": 0.0003
+    },
+    "RunFL": {
+      "seconds": 0.4,
+      "min_hip": 0.734,
+      "max_hip": 0.785,
+      "loop_error": 0.0,
+      "max_support_ankle_error_mm_per_frame": 0.0006
+    },
+    "RunFR": {
+      "seconds": 0.4,
+      "min_hip": 0.734,
+      "max_hip": 0.785,
+      "loop_error": 0.0,
+      "max_support_ankle_error_mm_per_frame": 0.0007
+    },
+    "RunL": {
+      "seconds": 0.4,
+      "min_hip": 0.732,
+      "max_hip": 0.783,
+      "loop_error": 0.0,
+      "max_support_ankle_error_mm_per_frame": 0.0005
+    },
+    "RunLand": {
+      "seconds": 0.2,
+      "min_hip": 0.66,
+      "max_hip": 0.823
+    },
+    "RunR": {
+      "seconds": 0.4,
+      "min_hip": 0.732,
+      "max_hip": 0.783,
+      "loop_error": 0.0,
+      "max_support_ankle_error_mm_per_frame": 0.0005
+    },
+    "Sprint": {
+      "seconds": 0.33333,
+      "min_hip": 0.741,
+      "max_hip": 0.794,
+      "loop_error": 0.0,
+      "max_support_ankle_error_mm_per_frame": 0.0003
+    },
+    "Start": {
+      "seconds": 0.2,
+      "min_hip": 0.729,
+      "max_hip": 0.826
+    },
+    "Stop": {
+      "seconds": 0.23333,
+      "min_hip": 0.728,
+      "max_hip": 0.826
+    },
+    "Takeoff": {
+      "seconds": 0.11667,
+      "min_hip": 0.676,
+      "max_hip": 0.878
+    },
+    "Turn180": {
+      "seconds": 0.45,
+      "min_hip": 0.767,
+      "max_hip": 0.826
+    },
+    "TurnL": {
+      "seconds": 0.31667,
+      "min_hip": 0.784,
+      "max_hip": 0.826
+    },
+    "TurnR": {
+      "seconds": 0.31667,
+      "min_hip": 0.784,
+      "max_hip": 0.826
+    },
+    "WalkB": {
+      "seconds": 0.6,
+      "min_hip": 0.764,
+      "max_hip": 0.794,
+      "loop_error": 0.0,
+      "max_support_ankle_error_mm_per_frame": 0.0003
+    },
+    "WalkF": {
+      "seconds": 0.6,
+      "min_hip": 0.764,
+      "max_hip": 0.794,
+      "loop_error": 0.0,
+      "max_support_ankle_error_mm_per_frame": 0.0005
+    },
+    "WalkL": {
+      "seconds": 0.6,
+      "min_hip": 0.764,
+      "max_hip": 0.794,
+      "loop_error": 0.0,
+      "max_support_ankle_error_mm_per_frame": 0.0003
+    },
+    "WalkR": {
+      "seconds": 0.6,
+      "min_hip": 0.764,
+      "max_hip": 0.794,
+      "loop_error": 0.0,
+      "max_support_ankle_error_mm_per_frame": 0.0003
+    }
+  }
+}

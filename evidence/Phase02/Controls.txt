@@ -1,0 +1,29 @@
+STAR_RUSH_INPUT BEGIN 6000.3.30f1
+STAR_RUSH_INPUT Boot -> MainLobby
+STAR_RUSH_INPUT Hit test Đổi màu trang phục Nova
+STAR_RUSH_INPUT Preview opened
+STAR_RUSH_INPUT Hit test Hồng đào
+STAR_RUSH_INPUT Pink preview
+STAR_RUSH_INPUT Hit test Đóng  /  Esc
+STAR_RUSH_INPUT Cancel restores outfit
+STAR_RUSH_INPUT Hit test Cài đặt
+STAR_RUSH_INPUT Settings opened
+STAR_RUSH_INPUT Hit test Đóng  /  Esc
+STAR_RUSH_INPUT Enter -> GameplayTest
+STAR_RUSH_INPUT Start FOV=63,0 distance=3,42 side=1,00
+STAR_RUSH_INPUT V side=0,00 offset=-0,86m
+STAR_RUSH_INPUT Right mouse distance=2,90m
+STAR_RUSH_INPUT Released distance=3,42m
+STAR_RUSH_INPUT Camera stayed in front of wall, clearance from centre=0,27m
+STAR_RUSH_INPUT Camera recovered to range=3,60m
+STAR_RUSH_INPUT Shift+W moved=2,56m
+STAR_RUSH_INPUT Ctrl+W dodge=3,95m
+STAR_RUSH_INPUT Space jump=1,40m, landed
+STAR_RUSH_INPUT Q + E and shield
+STAR_RUSH_INPUT Tab opens panel
+STAR_RUSH_INPUT Tab closes panel
+STAR_RUSH_INPUT F1 opens panel
+STAR_RUSH_INPUT F1 closes panel
+STAR_RUSH_INPUT Esc opens pause
+STAR_RUSH_INPUT Esc L -> MainLobby
+STAR_RUSH_INPUT PASS
