@@ -15,6 +15,10 @@ public static class NovaImport
     public const string Controller=A+"Animations/Nova.controller";
     public static void Prepare()
     {
+        // Initial import is for a fresh asset only. The production rig is versioned.
+        if(AssetDatabase.LoadMainAssetAtPath(Controller) || AssetDatabase.LoadMainAssetAtPath(Atlas)
+            || AssetDatabase.LoadMainAssetAtPath(A+"Animations/Upper.mask"))
+            throw new InvalidOperationException("Nova already has authored assets. Run RushSetup.Validate instead.");
         var importer=(ModelImporter)AssetImporter.GetAtPath(Model);
         importer.animationType=ModelImporterAnimationType.Generic;
         importer.avatarSetup=ModelImporterAvatarSetup.CreateFromThisModel;

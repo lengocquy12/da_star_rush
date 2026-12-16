@@ -6,7 +6,7 @@ Mỗi sân có một tranh định hướng, một mặt bằng SVG, một cản
 
 ![Công viên](../../Assets/_Project/Art/Environments/SkyPark.png)
 ![Mặt bằng](../../design/Blockouts/SkyPark.svg)
-[Khối 3D](../../design/Blockouts/SkyPark.png) · [Blender](../../design/Blockouts/SkyPark.blend) · [FBX](../../design/Blockouts/SkyPark.fbx)
+[Khối 3D](../../design/Blockouts/SkyPark.png) · [Blender](../../design/Blockouts/SkyPark.blend) · [FBX](../../UnityProject/Assets/_Project/Art/Environments/SkyPark.fbx)
 
 Công viên ngày khai mạc. Ánh sáng chéo trái ấm, mây trắng và xanh nhạt #E8F4FF, lan can #318BFF, điểm nhảy #54DFFF và #FFD447 trên ngôi sao. Tài sản chủ đạo gồm vòng quay 8 cabin, máng trượt màu cam, tượng sao, cổng cánh, quầy vé, cây khối tròn, đệm năng lượng, khinh khí cầu, robot chào khách, bảng hiệu và tháp pastel. Vòng quay và máng trượt làm mốc ngoài biên. Tàu bay chỉ chạy xa đường ngắm. Giảm chi tiết cabin ở xa, gộp trụ và hoa thành cụm instancing. Dùng skyline bake, không dựng cả thành phố ngoài sân.
 

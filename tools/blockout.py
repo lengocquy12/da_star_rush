@@ -4,7 +4,7 @@ from pathlib import Path
 from mathutils import Vector
 
 root=Path(__file__).resolve().parents[1]
-out=root/'design'/'Blockouts'
+out=root/'local'/'exports'/'Blockouts'
 out.mkdir(parents=True,exist_ok=True)
 bpy.context.preferences.filepaths.save_version=0
 palette={'ink':'17284a','floor':'e8f4ff','white':'ffffff','sun':'ffd447','sea':'318bff','mint':'45d99a','sky':'54dfff','berry':'ff5266','orange':'ff9048','pink':'ff619b','purple':'8454cb','wood':'975437','steel':'697aba'}

@@ -10,9 +10,13 @@ for name in ('LeagueBeacon','SkyPark','ToyCity','CandyFactory','NeonHarbor','Clo
     bpy.ops.wm.open_mainfile(filepath=str(out/(name+'.blend')),load_ui=False)
     n=sum(o.type=='MESH' for o in bpy.context.scene.objects)
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.fbx(filepath=str(out/(name+'.fbx')))
+    destinations={'LeagueBeacon':'Props', 'SkyPark':'Environments'}
+    fbx_dir=(root/'UnityProject/Assets/_Project/Art'/destinations[name] if name in destinations else out)
+    bpy.ops.import_scene.fbx(filepath=str(fbx_dir/(name+'.fbx')))
     fb=sum(o.type=='MESH' for o in bpy.context.scene.objects)
     assert fb==n and fb>0,(name,n,fb)
     pairs[name]=dict(blend=n,fbx=fb)
     print('ROUNDTRIP',name,n,fb)
-(root/'evidence/blender.json').write_text(json.dumps(dict(version=bpy.app.version_string,background=bpy.app.background,models=pairs),indent=2),encoding='utf8')
+results=root/'TestResults/Blender'
+results.mkdir(parents=True,exist_ok=True)
+(results/'Blockouts.json').write_text(json.dumps(dict(version=bpy.app.version_string,background=bpy.app.background,models=pairs),indent=2),encoding='utf8')

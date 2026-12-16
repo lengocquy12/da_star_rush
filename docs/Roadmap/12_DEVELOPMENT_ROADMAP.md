@@ -4,7 +4,7 @@ Các khoảng thời gian là ước lượng cho một nhóm nhỏ có thể l�
 
 | Mốc | Thời lượng giả thuyết | Người phụ trách và công việc | Điều kiện ra |
 |---|---|---|---|
-| 01 · định hướng | Phiên hiện tại | Director, art, UX, client. Khóa ngôn ngữ hình ảnh, nguyên tắc PvP, blockout, thử điều hướng và môi trường máy | Gallery, ảnh web, project, báo cáo build và giới hạn rõ ràng |
+| 01 · định hướng | Phiên hiện tại | Director, art, UX, client. Khóa ngôn ngữ hình ảnh, nguyên tắc PvP, blockout, thử điều hướng và môi trường máy | Concept, nguồn Blender, dự án Unity và báo cáo build |
 | 02 · cảm giác điều khiển | 2 tuần | Gameplay + tech art. Dựng Nova mesh rig thật, Blend Tree, thay hình cắt. Hoàn thiện camera đổi vai, grounded, dốc, đệm, khớp tay, phản hồi Pulse | 5 người thử phím, video qua 3 tuyến, lỗi camera và profile máy yếu. Hai bên cổng đều thoát được |
 | 03 · kiểm chứng mạng | 2 tuần | Network + gameplay. Cố định tick, tách motor khỏi presentation, đối chiếu ba stack, thử một máy chủ và 2 rồi 10 client | So sánh cùng trace đầu vào, chọn stack bằng ADR và số liệu, đo sửa sai khi nhảy và RTT 80 ms |
 | 04 · vòng trận | 3 tuần | Client + network + QA. 5v5, tính điểm, hồi sinh, hết giờ, hòa, mất kết nối và xác nhận tác động | Hai đội hoàn thành 20 cặp trận đổi bên, kết quả khớp, không nhân đôi điểm hay phần thưởng |

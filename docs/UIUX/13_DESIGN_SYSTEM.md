@@ -23,4 +23,4 @@ Không dùng màu áo để quyết định đội. Không đặt chữ trắng 
 - Nút bo 14–22 px, cạnh dưới sâu 5–8 px, mảng chéo hướng tới bên phải. Hành động phụ trắng viền lam, nguy hiểm có mô tả. Icon tự vẽ viewBox 24, nét 2–2,4, bo đầu nét. Ô đồ có thumbnail lớn, tem hiếm bằng chữ, dấu dùng hiện tại và khung chọn riêng.
 - Hover nâng 3 px / 120 ms, nhấn lún 3 px / 70 ms, chọn đổi nền và dấu, bận khóa bấm lặp, mất hiệu lực giảm tương phản và có lý do. Chuyển màn 180 ms dịch tối đa 16 px. Tắt chuyển động tôn trọng giảm chuyển động. Không dùng emoji.
 - Khi modal mở, giữ tiêu điểm trong modal, Esc hủy, hoàn trả focus. Không auto-confirm mua. Tooltip tránh vùng tâm. Hủy tìm trận phải luôn có thể truy cập. Chat chặn phím game khi đang nhập.
-- Chuẩn bàn giao tách nền PNG, nhân vật RGBA, icon SVG, chữ trực tiếp, khung co giãn 9-slice. Bản nháp minh họa UI trong gallery có thể khác số liệu. Luật trận và dòng chữ chính thức theo dữ liệu và bản tương tác.
+- Chuẩn bàn giao tách nền PNG, nhân vật RGBA, icon SVG, chữ trực tiếp, khung co giãn 9-slice. Tranh minh họa UI có thể khác số liệu. Luật trận và dòng chữ chính thức theo dữ liệu và bản tương tác.

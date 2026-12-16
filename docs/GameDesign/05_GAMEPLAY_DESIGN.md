@@ -9,10 +9,10 @@
 | WASD, chuột | Di chuyển theo hướng nhìn, chỉnh yaw/pitch | Unity |
 | Shift, Space, Ctrl trái | Chạy, nhảy, né theo hướng đang giữ | Unity |
 | Chuột phải, V | Thu camera, đổi vai | Unity |
-| Chuột trái, R | Tấn công năng lượng, nạp | Minh họa số lượng và phản hồi trên HUD web |
-| Q, E | Hai kỹ năng theo người chơi | Hồi chiêu mẫu của Nova trên web |
+| Chuột trái, R | Tấn công năng lượng, nạp | Chưa có trong sân luyện tập |
+| Q, E | Hai kỹ năng theo người chơi | Tăng tốc ngắn và lá chắn của Nova, có hồi chiêu |
 | 1–3 | Đổi ô trang bị, khóa chéo 0,25 giây | Dự kiến |
-| Tab, Enter, Esc | Điểm, chat, menu | Web. Enter từ lobby Unity vào sân, Esc về sảnh |
+| Tab, Enter, Esc | Điểm, chat, menu | Tab bật bảng điểm, Enter từ sảnh vào sân, Esc mở menu, L về sảnh |
 
 Đề xuất Input Actions tách Gameplay, UI, Chat. Khi nhập chat khóa action map gameplay. Cho phép rebind, phát hiện phím trùng, lưu profile theo thiết bị, chỉnh độ nhạy ngắm độc lập và khôi phục mặc định. Mức thử chạy 5,4 m/s, sprint 8,1, né 14 m/s × 0,18 s, hồi 4 s, không miễn sát thương. Nhảy 8,4 m/s, gravity 24 m/s², cao lý thuyết 1,47 m, đệm dùng 16 m/s để lên cầu. Khi bị hạ dừng input, phát KO, sau 3 s đưa về cổng. Miễn sát thương 1,2 s bị hủy khi tấn công hoặc rời vùng.
 
@@ -34,7 +34,7 @@ Ba vận động viên đều 100 HP + 50 khiên, không nhân sát thương the
 
 ## Thiết bị thể thao giả lập
 
-![Tám thiết bị](../../Assets/_Project/Art/Equipment/Gear.png)
+![Tám thiết bị](../../UnityProject/Assets/_Project/Art/Equipment/Gear.png)
 
 [Dữ liệu gốc](../../design/gear.json) chứa giá trị, giới hạn, nhịp giây, năng lượng, nạp, vai trò và skin. Với 6 món đầu, power là sát thương mỗi nhịp, 2 món cuối lần lượt là lượng chắn và HP/s, interval là thời gian hồi với hỗ trợ. Chỉ dùng thông số trò chơi. Quy ước cạn bình ngắt đòn, nạp đầy sau recharge, hủy nạp khi né. Với Pulse, 10 nhịp đủ vượt 150, thời gian nếu trúng liên tục từ nhịp đầu đến nhịp thứ mười là 1,62 s. So khớp thực chiến bằng log theo cự ly.
 

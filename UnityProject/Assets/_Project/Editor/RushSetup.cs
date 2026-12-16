@@ -1,236 +1,181 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.UI;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;
-using UnityEngine.SceneManagement;
-using UnityEngine.Rendering.Universal;
-using UnityEditor;
-using UnityEditor.SceneManagement;
-using UnityEditor.Build.Reporting;
-using UnityEditor.Events;
-using Unity.Cinemachine;
 using StarRush;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
+/// Read-only verification shared by CI and the Windows build. No provisioning.
 public static class RushSetup
 {
-    const string A = "Assets/_Project/";
-    static readonly string[] Scenes = {"Boot","MainLobby","GameplayTest"};
-    static string FileFor(string scene) => A+"Scenes/"+scene+".unity";
-    static T Load<T>(string path) where T : Object
+    const string Root = "Assets/_Project/";
+    internal static string[] ScenePaths => new[] {"Boot", "MainLobby", "GameplayTest"}
+        .Select(id => Root + "Scenes/" + id + ".unity").ToArray();
+
+    public static void Prepare() => Validate();
+    public static void Windows() => PolishBuild.Windows();
+
+    static void Require(bool ok, string description)
     {
-        var obj = AssetDatabase.LoadAssetAtPath<T>(A+path);
-        if (!obj) throw new InvalidOperationException("Missing "+path);
-        return obj;
-    }
-    static Camera Begin()
-    {
-        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
-        var go=new GameObject("Main Camera",typeof(Camera),typeof(AudioListener),typeof(UniversalAdditionalCameraData));
-        go.tag="MainCamera";
-        Camera cam=go.GetComponent<Camera>();
-        cam.clearFlags=CameraClearFlags.SolidColor;
-        cam.backgroundColor=new Color(.35f,.78f,1);
-        cam.nearClipPlane=.075f;
-        cam.farClipPlane=160;
-        return cam;
-    }
-    static Transform CanvasRoot()
-    {
-        var o=new GameObject("Screen",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
-        o.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
-        var scaler=o.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution=new Vector2(1920,1080);
-        scaler.matchWidthOrHeight=.5f;
-        new GameObject("UI input",typeof(EventSystem),typeof(InputSystemUIInputModule));
-        return o.transform;
-    }
-    static T UI<T>(Transform parent,string name,Vector2 min,Vector2 max) where T:Graphic
-    {
-        var go=new GameObject(name,typeof(RectTransform));
-        var r=(RectTransform)go.transform;
-        r.SetParent(parent,false);
-        r.anchorMin=min; r.anchorMax=max;
-        r.offsetMin=r.offsetMax=Vector2.zero;
-        var item=go.AddComponent<T>();item.raycastTarget=false;
-        return item;
-    }
-    static void Caption(Transform parent,string label,Vector2 min,Vector2 max,int size)
-    {
-        var bg=UI<Image>(parent,"Band",min,max);
-        bg.color=new Color(.045f,.11f,.28f,.88f);
-        var text=UI<Text>(bg.transform,label,Vector2.zero,Vector2.one);
-        text.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");text.fontSize=size;
-        text.fontStyle=FontStyle.Bold;text.text=label;text.alignment=TextAnchor.MiddleCenter;
-    }
-    static void Save(string name)
-    {
-        if(!EditorSceneManager.SaveScene(SceneManager.GetActiveScene(),FileFor(name)))throw new Exception("Could not save "+name);
-    }
-    static void Front(bool boot)
-    {
-        var cam=Begin();
-        Transform screen=CanvasRoot();
-        string image=boot?"KeyVisual":"MainLobby";
-        var img=UI<RawImage>(screen,image,Vector2.zero,Vector2.one);
-        img.texture=Load<Texture2D>("Art/UI/"+image+".png");
-        var flow=cam.gameObject.AddComponent<LeagueFlow>();flow.title=boot;
-        if (boot) {
-            new GameObject("Build review").AddComponent<SmokeCapture>();
-            var logo=UI<RawImage>(screen,"League logo",new Vector2(.035f,.55f),new Vector2(.445f,.915f));
-            logo.texture=Load<Texture2D>("Art/UI/Logo.png");
-        } else {
-            var target=UI<Image>(screen,"Enter Sky Park",new Vector2(.69f,.14f),new Vector2(.998f,.32f));
-            target.raycastTarget=true;target.color=Color.clear;
-            UnityEventTools.AddPersistentListener(target.gameObject.AddComponent<Button>().onClick,flow.EnterPark);
-            Caption(screen,"OFFLINE    /    ENTER   ·   SKY PARK     /    ESC   ·   EXIT",new Vector2(.32f,.127f),new Vector2(.68f,.19f),22);
-        }
-        Save(boot?"Boot":"MainLobby");
+        if (!ok) throw new InvalidOperationException(description);
     }
 
-    static Material GetMaterial(string name, string shader)
+    static T Load<T>(string path) where T : Object
     {
-        string path=A+"Materials/"+name+".mat";
-        var m=AssetDatabase.LoadAssetAtPath<Material>(path);
-        if(m==null) {m=new Material(Shader.Find("Universal Render Pipeline/"+shader));AssetDatabase.CreateAsset(m,path);}
-        EditorUtility.SetDirty(m);
-        return m;
+        var obj = AssetDatabase.LoadAssetAtPath<T>(path);
+        Require(obj, "Unresolved " + typeof(T).Name + " " + path);
+        return obj;
     }
-    static Transform Cutout(string who,int pose,Vector3 where,Transform viewer)
+
+    static void References(Object owner, string path)
     {
-        var q=GameObject.CreatePrimitive(PrimitiveType.Quad);
-        Object.DestroyImmediate(q.GetComponent<MeshCollider>());
-        q.name=who+" · concept";
-        q.transform.position=where;
-        q.transform.localScale=new Vector3(.85f,1.7f,1);
-        var m=GetMaterial(who,"Unlit");
-        m.SetTexture("_BaseMap",Load<Texture2D>("Art/Characters/"+who+".png"));
-        m.SetTextureScale("_BaseMap",new Vector2(.247f,1));
-        m.SetTextureOffset("_BaseMap",new Vector2(.25f*pose+.0015f,0));
-        m.SetFloat("_AlphaClip",1); m.SetFloat("_Cutoff",.5f);
-        m.EnableKeyword("_ALPHATEST_ON");m.SetFloat("_Cull",0);m.renderQueue=2450;
-        q.GetComponent<Renderer>().sharedMaterial=m;
-        if(viewer!=null)q.AddComponent<Standee>().viewer=viewer;
-        return q.transform;
-    }
-    static GameObject Place(string path)
-    {
-        var model=Load<GameObject>(path);
-        var instance=(GameObject)PrefabUtility.InstantiatePrefab(model);
-        var parts=instance.GetComponentsInChildren<MeshRenderer>();
-        var bounds=parts[0].bounds;
-        foreach(var r in parts) {
-            bounds.Encapsulate(r.bounds);
-            string label=r.name.Split('.')[0];
-            string hex=label switch {
-                "Island" or "Wheel" or "DecorFinish" => "318BFF",
-                "Gate" or "Spawn" => r.bounds.center.x<0?"318BFF":"FF5266",
-                "Fountain" or "Star" or "DecorCab" or "Halo"=>"FFD447",
-                "Pillar" or "Slide" or "Base" or "Underpass"=>"FF9048",
-                "JumpPad" or "Top"=>"54DFFF","DecorTree"=>"45D99A",
-                "Cover" or "Bumper" or "Kiosk" or "HighBumper" or "Deflector"=>"355696",
-                _=>"D2ECFF"
-            };
-            var m=GetMaterial("Court_"+hex,"Simple Lit");
-            ColorUtility.TryParseHtmlString("#"+hex,out var c);
-            m.SetColor("_BaseColor",c);m.SetFloat("_Smoothness",.06f);
-            r.sharedMaterial=m;
-            if(label!="Wheel"&&label!="Spoke"&&label!="DecorCab"&&label!="Slide")
-                r.gameObject.AddComponent<MeshCollider>();
+        using var src = new SerializedObject(owner);
+        var prop = src.GetIterator();
+        while (prop.Next(true))
+        {
+            if (prop.propertyType != SerializedPropertyType.ObjectReference) continue;
+            if (!prop.objectReferenceValue && prop.objectReferenceInstanceIDValue != 0)
+                throw new InvalidOperationException($"Missing reference {path}/{owner.name} {prop.propertyPath}");
         }
-        Debug.Log("STAR_RUSH Imported "+path+" mesh count="+parts.Length+" bounds="+bounds);
-        if(path.Contains("SkyPark") && (bounds.size.x<94||bounds.size.x>99))throw new Exception("Check export units");
-        if(path.Contains("Beacon") && parts.Length!=5)throw new Exception("Incomplete beacon");
-        return instance;
     }
-    static void Park()
+
+    static void Hierarchy(GameObject root, string where)
     {
-        var cam=Begin();
-        cam.gameObject.AddComponent<CinemachineBrain>();
-        var sun=new GameObject("Afternoon").AddComponent<Light>();
-        sun.type=LightType.Directional;sun.intensity=1.15f;sun.shadows=LightShadows.Soft;
-        sun.transform.rotation=Quaternion.Euler(52,-35,0);
-        RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight=new Color(.69f,.76f,.87f);
-        Place("Art/Environments/SkyPark.fbx");
-        Place("Art/Props/LeagueBeacon.fbx").transform.position=new Vector3(-21,0,4);
-        var root=new GameObject("Nova · movement test");
-        root.layer=2;
-        root.transform.position=new Vector3(-20,.15f,-2);
-        var motor=root.AddComponent<CharacterController>();
-        motor.height=1.7f;motor.center=Vector3.up*.85f;motor.radius=.34f;motor.stepOffset=.32f;
-        var runner=root.AddComponent<ParkRunner>();
-        var pivot=new GameObject("Shoulder pivot").transform;
-        pivot.SetParent(root.transform,false);pivot.localPosition=Vector3.up*1.23f;
-        pivot.rotation=Quaternion.Euler(9,90,0); runner.focus=pivot;
-        var cm=new GameObject("Rush TPS").AddComponent<CinemachineCamera>();
-        cm.Follow=pivot;
-        cm.Lens.FieldOfView=65;cm.Lens.NearClipPlane=.075f;cm.Lens.FarClipPlane=160;
-        var rig=cm.gameObject.AddComponent<CinemachineThirdPersonFollow>();
-        rig.ShoulderOffset=new Vector3(.68f,.33f,0);rig.VerticalArmLength=.08f;rig.CameraSide=1;
-        rig.CameraDistance=3.85f;rig.Damping=new Vector3(.08f,.1f,.08f);
-        rig.AvoidObstacles.Enabled=true;rig.AvoidObstacles.CollisionFilter=1;rig.AvoidObstacles.CameraRadius=.14f;
-        rig.AvoidObstacles.IgnoreTag="";
-        var view=pivot.gameObject.AddComponent<ShoulderView>();view.rig=rig;
-        view.facing=Cutout("Nova",3,root.transform.position+Vector3.up*.86f,null);
-        view.facing.SetParent(root.transform,true);
-        view.facing.rotation=Quaternion.Euler(0,90,0);
-        Cutout("Pixie",0,new Vector3(-7,.87f,-3.8f),cam.transform);
-        Cutout("Bolt",1,new Vector3(-6,.87f,4.2f),cam.transform);
-        var hud=CanvasRoot();
-        Caption(hud,"SKY PARK     /     OFFLINE",new Vector2(.391f,.91f),new Vector2(.609f,.975f),27);
-        Caption(hud,"WASD   Move     SHIFT   Sprint     CTRL   Dodge     SPACE   Jump     V   Shoulder     ESC   Lobby",new Vector2(.18f,.023f),new Vector2(.82f,.078f),23);
-        var aim=UI<Text>(hud,"Aim",new Vector2(.46f,.46f),new Vector2(.54f,.54f));
-        aim.text="+";aim.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");aim.fontSize=46;aim.alignment=TextAnchor.MiddleCenter;
-        aim.gameObject.AddComponent<Outline>().effectColor=new Color(.06f,.14f,.28f);
-        Save("GameplayTest");
-    }
-    public static void Prepare()
-    {
-        // Only invoked explicitly during initial provisioning.
-        foreach (var name in Scenes) if(File.Exists(FileFor(name)))throw new Exception("Preserve existing scene "+name);
-        foreach(string f in AssetDatabase.FindAssets("t:Texture2D",new[]{A+"Art"})) {
-            string path=AssetDatabase.GUIDToAssetPath(f);
-            var imp=AssetImporter.GetAtPath(path) as TextureImporter;
-            if(imp==null)continue;
-            imp.npotScale=TextureImporterNPOTScale.None;imp.alphaIsTransparency=true;
-            imp.mipmapEnabled=path.Contains("Characters/");imp.maxTextureSize=2048;
-            imp.textureCompression=TextureImporterCompression.Compressed;imp.SaveAndReimport();
+        foreach (var t in root.GetComponentsInChildren<Transform>(true))
+        {
+            Require(!PrefabUtility.IsPrefabAssetMissing(t.gameObject), "Missing prefab " + t.name);
+            Require(GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject)==0,
+                "Missing script " + where + " " + t.name);
+            foreach (var c in t.GetComponents<Component>())
+            {
+                Require(c, "Null component " + t.name);
+                References(c, where);
+                if (c is Renderer renderer)
+                    foreach (var m in renderer.sharedMaterials)
+                        Require(m && m.shader && m.shader.name!="Hidden/InternalErrorShader", "Material " + t.name);
+            }
         }
-        Front(true);Front(false);Park();
-        EditorBuildSettings.scenes=Scenes.Select(s=>new EditorBuildSettingsScene(FileFor(s),true)).ToArray();
-        AssetDatabase.SaveAssets();
-        Validate();
     }
+
+    static void Animation()
+    {
+        var model = Load<GameObject>(NovaImport.Model);
+        var skin = model.GetComponentInChildren<SkinnedMeshRenderer>();
+        var avatar = model.GetComponent<Animator>();
+        Require(avatar && avatar.avatar && avatar.avatar.isValid && skin && skin.sharedMesh &&
+            skin.bones.Length==31 && skin.bones.All(b=>b) && skin.sharedMaterials.Length==6, "Nova import / skin");
+        foreach (string id in new[]{"Hips","Spine","Chest","Neck","Head","HandL","HandR","FootL","FootR","ToeL","ToeR"})
+            Require(skin.bones.Any(b=>b.name==id), "Missing bone "+id);
+        var expected = ("Idle IdleAlt WalkF WalkB WalkL WalkR RunF RunB RunL RunR RunFL RunFR RunBL RunBR Sprint "+
+            "Start Stop TurnL TurnR Turn180 Anticipation Takeoff Air Fall Land RunLand Dodge Hit Knockout Respawn").Split(' ');
+        var clips = AssetDatabase.LoadAllAssetsAtPath(NovaImport.Model).OfType<AnimationClip>()
+            .Where(c=>!c.name.StartsWith("__preview__")).ToArray();
+        var ctrl = Load<AnimatorController>(NovaImport.Controller);
+        Require(clips.Length==expected.Length && clips.All(c=>c.length>0 && !c.empty)
+            && new HashSet<string>(clips.Select(c=>c.name)).SetEquals(expected), "Invalid Nova clips");
+        Require(clips.All(c=>ctrl.animationClips.Contains(c)), "Animator omits an FBX clip");
+        var layers=ctrl.layers;
+        Require(layers.Length>=2 && layers[1].avatarMask && layers[1].avatarMask.transformCount>0, "Upper layer mask");
+        foreach (var layer in layers)
+            foreach (var child in layer.stateMachine.states)
+                Require(child.state && child.state.motion, "Missing animation state motion");
+        var tree=layers[0].stateMachine.states.First(s=>s.state.name=="Locomotion").state.motion as BlendTree;
+        Require(tree && tree.blendType==BlendTreeType.FreeformDirectional2D && tree.children.Length==14 &&
+            tree.children.All(c=>c.motion) && tree.blendParameter=="MoveX" && tree.blendParameterY=="MoveY","Locomotion tree");
+        foreach (string id in "MoveX MoveY Speed IsGrounded IsSprinting IsJumping IsFalling IsDodging TurnAngle VerticalVelocity Cadence".Split(' '))
+            Require(ctrl.parameters.Any(p=>p.name==id),"Missing animator parameter "+id);
+        Debug.Log("STAR_RUSH Nova 31 bones, 6 slots, 30 clips, 14 blend children, upper mask OK");
+    }
+
+    static void Art()
+    {
+        int textures=0, mats=0, shaders=0;
+        foreach (string p in AssetDatabase.GetAllAssetPaths().Where(p=>p.StartsWith(Root)))
+        {
+            switch (Path.GetExtension(p).ToLowerInvariant())
+            {
+                case ".shader":
+                    var shader=Load<Shader>(p);
+                    Require(!ShaderUtil.ShaderHasError(shader), "Shader failed " + p);
+                    shaders++; break;
+                case ".mat":
+                    var mat=Load<Material>(p);
+                    Require(mat.shader && mat.shader.name!="Hidden/InternalErrorShader","Shader missing "+p);
+                    References(mat,p);
+                    mats++; break;
+                case ".png":
+                    var tex=Load<Texture2D>(p);
+                    Require(tex.width>0 && tex.height>0,"Texture "+p);
+                    textures++; break;
+                case ".fbx":
+                    Require(Load<GameObject>(p).GetComponentsInChildren<Renderer>(true).Length>0, "No mesh "+p);
+                    break;
+                case ".prefab": Hierarchy(Load<GameObject>(p),p); break;
+            }
+        }
+        Debug.Log($"STAR_RUSH Assets OK textures={textures} materials={mats} shaders={shaders}");
+    }
+
+    static void Inspect(string path)
+    {
+        var scene=EditorSceneManager.OpenScene(path,OpenSceneMode.Single);
+        Require(scene.isLoaded && Camera.main && Object.FindFirstObjectByType<EventSystem>(), "Scene incomplete "+path);
+        foreach(var go in scene.GetRootGameObjects()) Hierarchy(go,path);
+        if (scene.name=="Boot") {
+            Require(Object.FindFirstObjectByType<LeagueFlow>()?.title==true && Object.FindFirstObjectByType<SmokeCapture>(), "Boot flow");
+        } else {
+            var ui=Object.FindFirstObjectByType<LeagueUI>();
+            Require(ui && ui.font && ui.font.atlasTexture && ui.logo && ui.portrait && ui.gear && ui.banner && ui.pixie && ui.bolt,"UI assets "+path);
+            Require("Đường đua luyện tập".All(ch=>ui.font.HasCharacter(ch)), "Font coverage");
+            var actor=Object.FindFirstObjectByType<NovaMotion>();
+            Require(actor && actor.rig && actor.rig.runtimeAnimatorController==Load<AnimatorController>(NovaImport.Controller)
+                && actor.rig.avatar && actor.spine && actor.feet.Length==2 && actor.feet.All(t=>t), "Animated Nova "+path);
+            if(scene.name=="MainLobby") {
+                var studio=Object.FindFirstObjectByType<LeagueStudio>();
+                Require(studio && actor.studio && studio.model==actor.transform && studio.backdrop && studio.pip && studio.lens, "Studio references");
+            } else {
+                var park=Object.FindFirstObjectByType<ParkRunner>();
+                var art=Object.FindFirstObjectByType<SkyParkArt>();
+                Require(park && park.body==actor && !actor.studio && park.focus && park.focus.GetComponent<ShoulderView>().rig
+                    && art && art.parkShader && GameObject.Find("SkyPark") && GameObject.Find("LeagueBeacon"),"Gameplay bindings");
+                Physics.SyncTransforms();
+                Require(Physics.Raycast(park.transform.position+Vector3.up,Vector3.down,out var hit,2,1),"No ground at spawn");
+                Debug.Log("STAR_RUSH Ground="+hit.collider.name);
+            }
+        }
+        Debug.Log("STAR_RUSH Scene OK "+scene.name);
+    }
+
+    [MenuItem("Star Rush/Validate Windows")]
     public static void Validate()
     {
-        if(!QualitySettings.names.SequenceEqual(new[]{"Low","Medium","High"}))throw new Exception("Quality tiers");
-        for(int i=0;i<3;i++){
+        Require(!EditorApplication.isPlayingOrWillChangePlaymode, "Exit play mode before validation");
+        var setup=EditorSceneManager.GetSceneManagerSetup();
+        for(int i=0;i<SceneManager.sceneCount;i++) {
+            var s=SceneManager.GetSceneAt(i);
+            Require(!s.isDirty && (Application.isBatchMode || s.path.Length>0), "Save open scenes before validation");
+        }
+        Require(EditorBuildSettings.scenes.Where(s=>s.enabled).Select(s=>s.path).SequenceEqual(ScenePaths),"Build scene order");
+        Require(QualitySettings.names.SequenceEqual(new[]{"Low","Medium","High"}),"Quality tiers");
+        for(int i=0;i<3;i++) {
             var pipe=QualitySettings.GetRenderPipelineAssetAt(i) as UniversalRenderPipelineAsset;
-            if(!pipe)throw new Exception("Missing URP tier "+i);
-            Debug.Log("STAR_RUSH URP "+pipe.name+" renderScale="+pipe.renderScale+" MSAA="+pipe.msaaSampleCount);
+            Require(pipe && Mathf.Approximately(pipe.renderScale,i==0?.88f:1f) && pipe.msaaSampleCount==(1<<i),"URP tier "+i);
         }
-        foreach(string name in Scenes){
-            var scene=EditorSceneManager.OpenScene(FileFor(name),OpenSceneMode.Single);
-            if(!scene.isLoaded||Camera.main==null)throw new Exception("Cannot load "+name);
-            foreach(var obj in scene.GetRootGameObjects())
-                foreach(var t in obj.GetComponentsInChildren<Transform>(true))
-                    if(GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject)>0)throw new Exception("Missing script "+t.name);
-            Debug.Log("STAR_RUSH Scene OK "+name);
+        Animation();
+        Art();
+        try {
+            foreach(string path in ScenePaths) Inspect(path);
+        } finally {
+            if(setup.Length>0 && setup.All(s=>!string.IsNullOrEmpty(s.path))) EditorSceneManager.RestoreSceneManagerSetup(setup);
+            else EditorSceneManager.OpenScene(ScenePaths[0]);
         }
-        var park=GameObject.FindFirstObjectByType<ParkRunner>();
-        if(park==null || !park.focus.GetComponent<ShoulderView>().rig)throw new Exception("Movement rig not connected");
-        Physics.SyncTransforms();
-        if(!Physics.Raycast(park.transform.position+Vector3.up,Vector3.down,out var hit,2,1))throw new Exception("No ground at start");
-        Debug.Log("STAR_RUSH Ground="+hit.collider.name);
-        EditorSceneManager.OpenScene(FileFor("Boot"));
-        Unity.CodeEditor.CodeEditor.CurrentEditor.SyncAll();
-        Debug.Log("STAR_RUSH Validation OK");
+        Debug.Log("STAR_RUSH Validation OK, missing scripts=0 missing references=0");
     }
-    public static void Windows() => PolishBuild.Windows();
 }

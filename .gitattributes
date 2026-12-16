@@ -1,6 +1,5 @@
 * text=auto
 *.md text eol=lf
-*.js text eol=lf
 *.cs text eol=lf
 *.ps1 text eol=crlf
 *.meta text eol=lf
@@ -10,8 +9,6 @@
 *.asset text eol=lf
 *.json text eol=lf
 *.py text eol=lf
-*.html text eol=lf
-*.css text eol=lf
 *.txt text eol=lf
 *.svg text eol=lf
 *.[fF][bB][xX] filter=lfs diff=lfs merge=lfs -text
@@ -39,5 +36,5 @@
 *.controller text eol=lf
 *.mask text eol=lf
 *.shader text eol=lf
-*unito[[:space:]]SDF.asset filter=lfs diff=lfs merge=lfs -text
+Nunito[[:space:]]SDF.asset filter=lfs diff=lfs merge=lfs -text
 LiberationSans[[:space:]]SDF.asset filter=lfs diff=lfs merge=lfs -text

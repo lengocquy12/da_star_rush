@@ -4,7 +4,7 @@ Bốn góc trong từng ảnh đọc từ trái sang phải là 3/4, chính di�
 
 ## Nova · Vanguard
 
-![Bốn góc Nova](../../Assets/_Project/Art/Characters/Nova.png)
+![Bốn góc Nova](../../UnityProject/Assets/_Project/Art/Characters/Nova.png)
 
 Từng chạy tiếp sức ở bến phà. Luôn quay lại đón đồng đội cuối cùng. Khối tam giác mở ở vai, một lọn tóc cyan chỉ hướng và đuôi khăn lệch đối trọng hai cánh balô. Màu tóc #18234F, áo #F5FAFF / #318BFF, khăn #FFD447. Mắt xanh mở lớn khi bất ngờ, nụ cười lộ răng, lông mày hạ khi tập trung.
 
@@ -12,7 +12,7 @@ Khi nghỉ nhấc tai nghe, khi tăng tốc vung tay thấp, Q chạm ngôi sao 
 
 ## Pixie · Runner
 
-![Bốn góc Pixie](../../Assets/_Project/Art/Characters/Pixie.png)
+![Bốn góc Pixie](../../UnityProject/Assets/_Project/Art/Characters/Pixie.png)
 
 Người giao thư đua với Pip qua mái phố. Hai chỏm tóc hồng cong ra ngoài và đế giày tròn dày tạo hai cặp dấu ngoặc. Màu #FF4794, #8130BA, #69F5DB, #302150. Nụ cười lệch, nháy mắt trái, phồng má khi thua.
 
@@ -20,7 +20,7 @@ Idle đổi chân, sprint hạ vai, Q kéo vệt đế giày, E bật gối, vic
 
 ## Bolt · Guardian
 
-![Bốn góc Bolt](../../Assets/_Project/Art/Characters/Bolt.png)
+![Bốn góc Bolt](../../UnityProject/Assets/_Project/Art/Characters/Bolt.png)
 
 Thợ trạm phà chăm sóc robot bị lạc. Vai bo như hai nửa quả cầu, chân trụ rộng, hai ăng-ten nhô lên từ balô biết cười. Màu #FFC92F, #FF802E, #50576A, #65E8FB. Da nâu ấm, lông mày dày, vui thì mắt cong và màn hình robot cười theo.
 

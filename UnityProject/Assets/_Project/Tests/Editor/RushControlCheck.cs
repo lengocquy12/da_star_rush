@@ -173,6 +173,9 @@ public static class RushControlCheck
         float until = Time.unscaledTime + .55f;
         while (Time.unscaledTime < until) yield return null;
         Check(SceneManager.GetActiveScene().name == "MainLobby", "Boot -> MainLobby");
+        var studio=Object.FindFirstObjectByType<LeagueStudio>();
+        Check(studio && studio.model && studio.model.GetComponent<NovaMotion>().rig.isInitialized,
+            "MainLobby animated Nova");
         int originalOutfit=LeagueUI.Outfit;
         Click("Đổi màu trang phục Nova");
         yield return null;
@@ -197,6 +200,11 @@ public static class RushControlCheck
         until = Time.unscaledTime + .7f;
         while (Time.unscaledTime < until) yield return null;
         var runner = Object.FindFirstObjectByType<ParkRunner>();
+        Check(runner && runner.body && runner.body.rig.isInitialized,"GameplayTest animated Nova");
+        foreach (string id in new[]{"Match HUD","Team scores","Match time","Skills and energy","Crosshair","Training gear"})
+            Check(GameObject.Find(id)!=null,"HUD "+id);
+        Check(Object.FindObjectsByType<TMPro.TextMeshProUGUI>(FindObjectsSortMode.None)
+            .Any(t=>t.text=="NOVA" && t.font && t.isActiveAndEnabled),"HUD live labels");
         var pivot = runner.focus;
         var rig = pivot.GetComponent<ShoulderView>().rig;
         var cam = Camera.main;

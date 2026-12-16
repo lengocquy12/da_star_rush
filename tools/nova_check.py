@@ -8,14 +8,19 @@ from mathutils import Vector
 BASE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASE / "tools"))
 from nova_motion import FRAMES, DIRECTIONS
-from nova import SLOTS, CHECK, OUT, studio, look
+from nova import SLOTS, CHECK, studio, look
 
 
 def inspect():
+    bpy.ops.wm.open_mainfile(filepath=str(BASE/"design/Characters/Nova.blend"), load_ui=False)
+    original, = [o for o in bpy.context.scene.objects if o.type == 'ARMATURE']
+    assert len(original.data.bones) == 31
+    assert set(FRAMES) == {a.name.split('|')[-1] for a in bpy.data.actions}
+    assert all(not o.data.validate() for o in bpy.context.scene.objects if o.type == 'MESH')
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.fps = 60
-    bpy.ops.import_scene.fbx(filepath=str(OUT/"Nova.fbx"), colors_type="SRGB", anim_offset=0.)
+    bpy.ops.import_scene.fbx(filepath=str(BASE/"UnityProject/Assets/_Project/Art/Characters/Nova.fbx"), colors_type="SRGB", anim_offset=0.)
     mesh, = [o for o in scene.objects if o.type=="MESH"]
     rig, = [o for o in scene.objects if o.type=="ARMATURE"]
     actions = {a.name.split("|")[-1]:a for a in bpy.data.actions}

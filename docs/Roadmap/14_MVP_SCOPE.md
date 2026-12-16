@@ -8,10 +8,10 @@ Một client Windows x64 vào phòng 10 người, chọn Nova / Pixie / Bolt, ch
 
 | Đầu ra | Bằng chứng Phase 01 | Chênh lệch so với MVP |
 |---|---|---|
-| Hình ảnh | [Gallery](../../gallery.html), [prompt](../../design/IMAGEGEN.md), [toàn bộ](../../evidence/Contact.png) | Hình cắt và tranh cần thay bằng model, rig, material, VFX, âm thanh thật |
-| Lobby, HUD, màn phụ | [HTML](../../prototype/index.html) và [kết quả test](../../evidence/web.json) | Dữ liệu minh họa. Client mới dùng lobby dạng ảnh có điểm vào sân. Cần UI runtime đủ luồng trận |
-| Bản đồ | [Sky Park](../../design/Blockouts/SkyPark.blend), [FBX](../../design/Blockouts/SkyPark.fbx), [top-down](../../design/Blockouts/SkyPark.svg) | Cần thay blockout, chỉnh va chạm, đánh giá đường chạy và spawn bằng 10 người |
-| Client | [Scene](../../UnityProject/Assets/_Project/Scenes/GameplayTest.unity), [ảnh player](../../evidence/UnityPark.png) | Chỉ di chuyển offline. Chưa có chiến đấu, nhịp hồi sinh, skill, KO hay AI |
+| Hình ảnh | [Concept](../../Assets/_Project/Art/), [prompt](../../design/IMAGEGEN.md), [Nova](../../design/Characters/Nova.blend) | Còn cần model các nhân vật khác, VFX và âm thanh |
+| Sảnh và HUD | [Ảnh Unity](../../evidence/Phase02/Lobby-1080.png) và [điều khiển](../../evidence/Phase02/Controls.txt) | Hồ sơ và bạn bè chỉ là dữ liệu mẫu |
+| Bản đồ | [Sky Park](../../design/Blockouts/SkyPark.blend), [FBX](../../UnityProject/Assets/_Project/Art/Environments/SkyPark.fbx), [top-down](../../design/Blockouts/SkyPark.svg) | Cần thay blockout, chỉnh va chạm, đánh giá đường chạy và spawn bằng 10 người |
+| Client | [Scene](../../UnityProject/Assets/_Project/Scenes/GameplayTest.unity), [ảnh player](../../evidence/Phase02/Spawn-1080.png) | Sân luyện tập cục bộ, chưa có chiến đấu hoặc AI |
 | Online | [Thiết kế](../Architecture/09_TECHNICAL_ARCHITECTURE.md) | Chưa chọn thư viện qua benchmark, chưa kết nối người chơi hay dịch vụ |
 | Tối ưu | [Ngân sách](../Performance/11_PERFORMANCE_BUDGET.md) | Chưa có mẫu 10 người hoặc chứng nhận FPS |
 | Công cụ | [Thiết lập máy](../../README.md#development) | Theo ghi chú xác minh và giới hạn ở báo cáo |

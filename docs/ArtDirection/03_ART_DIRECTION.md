@@ -1,6 +1,6 @@
 # Hướng mỹ thuật · Chuyến bay đầu mùa
 
-![Biểu trưng](../../Assets/_Project/Art/UI/Logo.png)
+![Biểu trưng](../../UnityProject/Assets/_Project/Art/UI/Logo.png)
 
 ## Hình ảnh nhận diện
 

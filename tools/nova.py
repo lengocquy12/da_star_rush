@@ -12,8 +12,8 @@ import bpy
 from mathutils import Vector as V, Quaternion as Q
 
 BASE = Path(__file__).resolve().parents[1]
-OUT = BASE / "design/Characters"
-CHECK = BASE / "local/nova"
+OUT = BASE / "local/exports/Characters"
+CHECK = BASE / "TestResults/Blender/Nova"
 OPTIONS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 sys.path.insert(0, str(BASE / "tools"))
 X, Y, Z = V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1))

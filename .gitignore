@@ -2,7 +2,8 @@
 /[Uu]nity[Pp]roject/[Ll]ibrary/
 /UnityProject/[Tt]emp/
 /UnityProject/[Oo]bj/
-/UnityProject/[Bb]uild*/
+/UnityProject/[Bb]uild/
+/UnityProject/[Bb]uilds/
 /UnityProject/[Ll]ogs/
 /UnityProject/[Uu]ser[Ss]ettings/
 /UnityProject/[Mm]emoryCaptures/
@@ -22,7 +23,6 @@
 *.tmp
 *.log
 __pycache__/
-node_modules/
 Thumbs.db
 .DS_Store
 .env
@@ -30,6 +30,19 @@ Thumbs.db
 !.env.example
 /local/
 /Builds/
+/TestResults/
+/UnityProject/TestResults/
+/UnityProject/[Aa]rtifacts/
+/UnityProject/[Ee]xported[Oo]bj/
+/UnityProject/.utmp/
+/UnityProject/*.pidb
+/UnityProject/*.booproj
+/UnityProject/*.opendb
+/UnityProject/*.VC.db
+/UnityProject/*.DotSettings.user
+/UnityProject/sysinfo.txt
+/.pytest_cache/
+*.py[cod]
 # Private workstation inventory and local installer records
 /docs/ENVIRONMENT_SETUP.md
 *.ulf
