@@ -73,11 +73,38 @@ public static partial class LeagueChecks
             Check(!a.Target.Alive && a.Momentum==100,"rain");
         }
     }
+    static void Brawler(int gender)
+    {
+        foreach(int hz in new[]{30,60,120}) {
+            var a=Make(Bolt,gender);var b=Dummy();var c=Dummy();float dt=1f/hz;
+            a.Field=new[]{a,c,b};b.Point=Vector3.forward*6;c.Point=Vector3.forward*10;
+            a.Cast(0);
+            for(int i=0;i<hz;i++)a.Point+=a.RushStep(dt,20);
+            Near(a.Point.z,5.24f,"first foe");Near(b.HP,4970,"dash");
+            a.Cast(1);a.Armor=61;Check(b.Launch==.5f,"lift");
+            a.Field=new[]{b,b};
+            for(int i=0;i<hz*3/2;i++) {a.Attack(true,false,false,dt);a.Tick(dt);}
+            Near(a.TotalDealt,157,"combo");Near(a.Armor,70,"armor cap");
+            a.Reset();a.Point=Vector3.zero;a.Cast(0);a.Point+=a.RushStep(.3f,2);
+            Near(a.Point.z,2,"wall");
+            a.Attack(false,true,false,dt);a.Receive(20,a.Point+Vector3.forward);Near(a.Armor,60,"front");
+            a.Receive(20,a.Point+Vector3.back);Near(a.Armor,40,"rear");
+            for(int j=1;j<hz*4;j++)a.Attack(false,true,false,dt);
+            Near(a.Stamina,0,"exhaust");a.Attack(false,true,false,dt);Check(!a.Block,"block ends");
+            a.Reset();a.Field=new[]{b};b.Point=Vector3.forward;a.Grounded=false;
+            a.Attack(true,false,false,dt);a.Grounded=true;a.Tick(dt);
+            Near(a.TotalDealt,25,"landing");
+            Wait(a,86);a.Cast(3);a.Receive(40,Vector3.forward);
+            Near(a.Temporary,30,"temp");Near(a.Armor,70,"base");Near(a.Speed(true),8.51f,"F sprint");
+            Wait(a,7.1f);Near(a.Temporary,0,"expired");
+        }
+    }
     public static void Run()
     {
         passed=0;
         for(int sex=0;sex<=1;sex++) {
             Shooter(sex);
+            Brawler(sex);
             Archer(sex);
         }
         Debug.Log("LEAGUE PASS checks="+passed);

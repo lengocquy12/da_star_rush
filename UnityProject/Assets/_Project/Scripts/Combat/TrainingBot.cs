@@ -70,7 +70,8 @@ namespace StarRush
             size=Mathf.MoveTowards(size,hide?0:1,dt*(hide?4.6f:3.4f));
             float wave=Mathf.Sin(age*2.8f);
             float side=Kind==RobotKind.Slider?Mathf.Sin(age*1.14f)*2.22f:0;
-            var pos=Home+Vector3.up*(.086f*wave)+Vector3.forward*side;
+            Unit.Tick(dt);
+            var pos=Home+Vector3.up*(Unit.Launch*(.5f-Unit.Launch)*12)+Vector3.up*(.086f*wave)+Vector3.forward*side;
             var direction=Vector3.ProjectOnPlane(camera.position-pos,Vector3.up).normalized;
             float kick=Mathf.Sin(react/.23f*Mathf.PI);
             var rot=Quaternion.LookRotation(direction)*Quaternion.Euler(-13*kick,0,4*wave+kick*12);

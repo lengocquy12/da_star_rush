@@ -6,6 +6,7 @@ namespace StarRush
     // Experimental numbers are deliberately separate from the approved class data.
     public static class TrialRules
     {
+        public const float Landing=3;
         public const float PixieBlast=15;
         public const float TraceLimit=96;
         public const float NovaExtra=.10f; // additional speed when passive and ultimate overlap
@@ -40,7 +41,7 @@ namespace StarRush
         public bool Ultimate=>Clock[3].Active;
         public float Rate=>6*(1+(Ultimate?.2f:0)+(Tempo>0?(Ultimate?TrialRules.NovaExtra:.10f):0));
         public float Speed(bool sprint)=> (sprint?Def.Sprint:Def.Run)*SpeedFactor;
-        public float SpeedFactor=>Id==Hero.Nova && Clock[0].Active?1.24f:1;
+        public float SpeedFactor=>Id==Hero.Bolt && Ultimate?1.15f:Id==Hero.Nova && Clock[0].Active?1.24f:1;
         public Fighter(Hero hero,int team=0,AbilityController clock=null,float hp=0,float armor=-1)
         {
             Team=team;Def=ClassDefinition.Get((int)hero);
@@ -55,6 +56,7 @@ namespace StarRush
             if(!newRound)Clock[3].Remaining=pending;
             else {Clock.ClearUses();Attempts=Contacts=Kills=0;TotalDealt=EffectiveHeal=Controlled=0;}
             HP=MaxHP;Armor=MaxArmor;Shield=Temporary=Tempo=PassiveCD=Delay=Reload=Notice=0;
+            Impulse=GroundWave=Launch=0;Block=Smash=exhausted=false;StopPunch();
             Momentum=DrawTime=RayTime=Storm=AirDash=BurstTime=FromRain=FromRail=FromSpeed=stopped=0;
             DoubleJump=Drawing=bowBlock=false;
             Target=null;Stamina=100;Streak=0;Ammo=30;
@@ -63,11 +65,14 @@ namespace StarRush
         public void Tick(float dt)
         {
             if(!Alive || dt<=0)return;
+            GroundWave=Down(GroundWave,dt);
+            if(Launch>0){Controlled+=Mathf.Min(dt,Launch);Launch=Down(Launch,dt);}
             if(Id==Hero.Pixie)PixieTick(dt);
             Clock.Tick(dt);Notice=Down(Notice,dt);
             Delay=Mathf.Max(-dt,Delay-dt);
             PassiveCD=Down(PassiveCD,dt);Tempo=Down(Tempo,dt);
             if(Reload>0 && (Reload=Down(Reload,dt))==0)Ammo=30;
+            if(Id==Hero.Bolt)PunchTick(dt);
             if(!Clock[1].Active)Shield=0;
         }
         public bool Reject(string why)
@@ -77,9 +82,11 @@ namespace StarRush
         public bool Cast(int slot,bool grounded=true)
         {
             if(!Alive || !Active || (uint)slot>3)return false;
+            if(Launch>0)return Reject("Đang bị hất tung");
             if(Id==Hero.Pixie && slot==0 && (grounded || DoubleJump))return Reject("Q cần ở trên không");
             if(!Clock.Request((Ability)slot,slot!=2 || grounded))return Reject("Đang hồi chiêu");
             Notice=0;
+            if(Id==Hero.Bolt)StartBolt(slot);
             if(Id==Hero.Pixie)CastPixie(slot);
             if(Id==Hero.Nova) {
                 if(slot==0)Stamina=100;
@@ -91,6 +98,7 @@ namespace StarRush
         public float Receive(float amount,Vector3 from,Fighter owner=null)
         {
             if(!Alive || !Active || amount<=0)return 0;
+            if(Block && Vector3.Dot(from-Point,Forward)>0)amount*=.5f;
             float before=HP+Armor+Shield+Temporary;
             if(Shield>0) {
                 Clock.Protect(from);
@@ -106,7 +114,8 @@ namespace StarRush
             if(!Alive) {
                 float pending=Clock[3].Remaining;
                 Clock.Reset(false);Clock[3].Remaining=pending;
-                Reload=Tempo=0;
+                Reload=Tempo=Storm=RayTime=Impulse=GroundWave=AirDash=BurstTime=0;
+                Drawing=Block=Smash=false;StopPunch();
             }
             Hurt?.Invoke(owner);
             return before-HP-Armor-Shield-Temporary;
@@ -129,6 +138,8 @@ namespace StarRush
         public void Attack(bool held,bool aim,bool cancel,float dt)
         {
             if(!Alive || !Active)return;
+            if(Launch>0)return;
+            if(Id==Hero.Bolt){Fist(held,aim,cancel,dt);return;}
             if(Id==Hero.Pixie){Bow(held,cancel,dt);return;}
             if(cancel && Ammo<30 && !Ultimate && Reload==0) {Reload=1.6f;return;}
             if(!held || Reload>0 || Delay>.00002f)return;

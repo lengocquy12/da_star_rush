@@ -10,6 +10,7 @@ namespace StarRush
         Vector3 emitter,endpoint;
         public static EquipmentDefinition Loadout(Hero id)
         {
+            if(id==Hero.Bolt)return new("Titan Fist","Glove",100,24,.5f,1,2.5f,new(0,0,.105f),Yellow,Cue.Glove);
             if(id==Hero.Pixie)return new("Starbow","Starbow",100,24,.35f,1.2f,TrialRules.TraceLimit,new(0,0,.25f),new Color(1,.14f,.56f),Cue.Bubble);
             return EquipmentDefinition.Kit[0];
         }
@@ -21,6 +22,9 @@ namespace StarRush
                 pool.Floor(transform.position+Vector3.up*.12f,.84f,.06f,Yellow,t*3,.81f);
                 pool.Star(transform.position+Vector3.up*1.98f,.155f,Yellow,t*3,true);
             }
+            if(u.GroundWave>0)pool.Floor(transform.position+Vector3.up*.12f,(1-u.GroundWave/.45f)*3.5f,.125f,Yellow,t);
+            if(u.Block)pool.Hoop(u.Point+u.Forward*.4f,transform.right,Vector3.up,.59f,.072f,Yellow,t,.87f);
+            if(u.Swing>0)pool.Stroke(u.Point+u.Forward*.55f,u.Point+u.Forward*1.58f,.055f,Yellow);
             if(u.Id!=Hero.Pixie)return;
             if(u.RayTime>0) {
                 Vector3 a=u.RayStart-Vector3.up*.89f,b=u.RayEnd-Vector3.up*.89f;
@@ -83,17 +87,19 @@ namespace StarRush
         }
         void ShowShot(Fighter target)
         {
-            Origin=emitter;Impact=endpoint;
+            Origin=emitter;Impact=Unit.Id==Hero.Bolt?Unit.Point+Unit.Forward*.95f:endpoint;
             Flash=.122f;Shots++;
             animationRig.Recoil(.85f);
             GameAudioManager.Current.Play(Spec.Sound,.5f,Unit.Ultimate?1.25f:Unit.Tempo>0?1.14f:1);
             runner.Fx.Pool.Burst(Origin,4,Spec.Tint,.38f);
             runner.Fx.Pool.Burst(Impact,target!=null?10:4,target!=null?Yellow:Spec.Tint,.7f);
+            if(Unit.Id==Hero.Bolt){Hits=Unit.Contacts;return;}
             if(target!=null)Hits++;
             else Round.Shot(null,false);
         }
         void ShowDamage(Fighter target,float damage,bool cleared)
         {
+            if(Unit.Id==Hero.Bolt)Hits=Unit.Contacts;
             LastDamage=damage;LastRange=Vector3.Distance(Unit.Point,target.Point);ReportLeft=1.2f;
             Hit=.19f;
             if(cleared)Completed++;

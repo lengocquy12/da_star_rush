@@ -119,7 +119,7 @@ namespace StarRush
             }
             if(Waiting) {axis=Vector2.zero;fast=jump=dodge=false;}
             if (jump) buffer=bufferTime;
-            if (dodge) UseSkill(2);
+            if (dodge && Unit.Launch<=0) UseSkill(2);
             var previous=transform.position;
             intent=Quaternion.Euler(0,focus.eulerAngles.y,0)*Vector3.ClampMagnitude(new Vector3(axis.x,0,axis.y),1);
             if(Energy<=.01f) winded=true;
@@ -131,12 +131,13 @@ namespace StarRush
             var count=Mathf.Max(1,Mathf.CeilToInt(dt*90-.0001f));
             for (int i=0;i<count;i++) Integrate(intent*target,dt/count);
             Velocity=Vector3.ProjectOnPlane((transform.position-previous)/dt,Vector3.up);
+            Unit.Grounded=grounded;
             Unit.Point=transform.position+Vector3.up;Unit.Forward=Quaternion.Euler(0,focus.eulerAngles.y,0)*Vector3.forward;
             if(!Waiting) {
                 if(Unit.Id==Hero.Pixie)Unit.Skate(Velocity.magnitude,grounded,dt);
                 Unit.Tick(dt);
             }
-            Energy=Mathf.Clamp01(Energy+dt*(running && Velocity.sqrMagnitude>1 ? -.082f : .14f));
+            if(!Unit.Block)Energy=Mathf.Clamp01(Energy+dt*(running && Velocity.sqrMagnitude>1 ? -.082f : .14f));
             body.Drive(Velocity,vertical,grounded,running,compress>0,dodgeTime>0,focus.eulerAngles.y,rotationTime,dt,rush ? AbilityDefinition.RushFactor : 1);
             if (transform.position.y < -6 || Mathf.Abs(transform.position.x)>48 || Mathf.Abs(transform.position.z)>32) Revive();
         }
@@ -178,6 +179,13 @@ namespace StarRush
                 horizontal=Vector3.Lerp(horizontal,dash*12,Mathf.SmoothStep(0,1,dodgeTime/.15f));
                 dodgeTime-=dt;
             }
+            if(Unit.Impulse>0) {
+                float wall=Physics.SphereCast(transform.position+Vector3.up,.31f,Unit.Force,out var stop,1,1,QueryTriggerInteraction.Ignore)
+                    ?Mathf.Max(0,stop.distance-.025f):float.PositiveInfinity;
+                horizontal=Unit.RushStep(dt,wall)/dt;
+                velocity=Vector3.zero;
+            }
+            if(Unit.Launch>0){horizontal=Vector3.zero;vertical=24*(Unit.Launch-.25f);grounded=false;}
             if(Unit.Id==Hero.Pixie && dodgeTime<=0) {
                 if(Unit.AirDash>0) horizontal=Unit.DashDir*10;
                 else if(Unit.OnRail(transform.position+Vector3.up)) {

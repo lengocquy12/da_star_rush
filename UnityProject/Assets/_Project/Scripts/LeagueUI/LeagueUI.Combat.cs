@@ -87,7 +87,11 @@ namespace StarRush
                 gearName.text=gear.Spec.Title;
             }
             var unit=runner.Unit;
-            if(unit.Id==Hero.Pixie) {
+            if(unit.Id==Hero.Bolt) {
+                ammo.SetText("Chuỗi    {0} / 3",unit.Punch);
+                chargeBar.Set(unit.Stamina/100);
+                actionHint.text=unit.Block?"Đang đỡ   /   Giảm 50% phía trước":"Giữ trái đấm   /   Phải đỡ";
+            } else if(unit.Id==Hero.Pixie) {
                 ammo.SetText("Đà    {0} / 100",Mathf.Floor(unit.Momentum));
                 chargeBar.Set(unit.Drawing?unit.Charge:unit.Momentum*.01f);
                 actionHint.text=unit.Drawing?"Thả để bắn    /    R hủy":"Giữ chuột trái để kéo cung";

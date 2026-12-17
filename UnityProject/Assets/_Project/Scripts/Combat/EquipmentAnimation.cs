@@ -6,7 +6,7 @@ namespace StarRush
     // Offsets are measured in metres from the right shoulder and the wrist joints.
     public sealed class EquipmentAnimation
     {
-        readonly Transform shoulder,elbow,hand,root;
+        readonly Transform leftShoulder,shoulder,elbow,hand,root;
         readonly ParkRunner runner;
         float kick,skill,landing,pose;
         public Transform Grip {get;}
@@ -15,6 +15,7 @@ namespace StarRush
             runner=actor;
             root=actor.body.transform;
             foreach(var t in actor.body.rig.GetComponentsInChildren<Transform>()) {
+                if(t.name=="UpperArmL")leftShoulder=t;
                 if(t.name=="UpperArmR")shoulder=t;
                 if(t.name=="LowerArmR")elbow=t;
                 if(t.name=="HandR")hand=t;
@@ -71,6 +72,15 @@ namespace StarRush
             float lower=(1-focus)*(.059f+.029f*sprint)+.067f*tuck+landing*.11f;
             var wrist=shoulder.position+right*(.073f+tuck*.10f)+forward*(.296f-.105f*tuck-kick*.05f)
                     +up*(-.093f-lower+bounce+skill*.065f);
+            if(runner.Unit.Id==Hero.Bolt) {
+                var f=runner.Unit;
+                wrist=shoulder.position+forward*(.195f+.146f*Mathf.Clamp01(f.Swing*12))+
+                      right*(f.Block?-.065f:.08f)+up*(f.Block?.138f:-.112f+.036f*cadence);
+                if(f.Block || f.Punch==2) {
+                    var left=leftShoulder;
+                    if(left)left.rotation=Quaternion.AngleAxis(f.Block?-58:-23,root.right)*left.rotation;
+                }
+            }
             wrist=Vector3.Lerp(hand.position,wrist,pose);
             var a=elbow.position-shoulder.position;
             var b=hand.position-elbow.position;

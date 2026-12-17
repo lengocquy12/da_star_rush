@@ -85,6 +85,7 @@ namespace StarRush
             primary=Loadout(Unit.Id);
             animationRig=new EquipmentAnimation(runner);
             for(int i=0;i<models.Length;i++)models[i]=art.Model(i==0?primary.Model:EquipmentDefinition.Kit[i].Model,animationRig.Grip);
+            if(Unit.Id==Hero.Bolt)models[0].localScale=Vector3.one*.001f;
             Bots=new TrainingBot[runner.Source?0:5];
             for(int i=0;i<Bots.Length;i++)Bots[i]=new TrainingBot(art,eye.transform);
             Round=new TrainingRound(runner,this);
@@ -236,7 +237,7 @@ namespace StarRush
                 pool.Stroke(source,end,.055f,Fade(Coral,shock*2.8f));
                 pool.Stroke(source,end,.019f,Fade(Ice,shock*2));
             }
-            if(Flash>0) {
+            if(Flash>0 && Unit.Id!=Hero.Bolt) {
                 float f=Flash/.135f;
                 var c=Spec.Tint;
                 if(Slot!=0) {
