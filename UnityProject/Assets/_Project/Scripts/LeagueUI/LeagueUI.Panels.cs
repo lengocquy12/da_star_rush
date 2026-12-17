@@ -129,7 +129,7 @@ namespace StarRush
         {
             oldOutfit = Outfit;
             var p = Window("Ngoại hình", S.Shirt, 498, 668, 1360);
-            Label(p, "NOVA", 36, 111, 425, 50, 36, Gold, Left, true);
+            Label(p, LeagueRoster.Profile.Id.ToString().ToUpperInvariant(), 36, 111, 425, 50, 36, Gold, Left, true);
             Label(p, "Chọn màu trang phục", 37, 158, 413, 41, 25, Ice, Left);
             var colors = new[] { C(0x318BFF), Pink, C(0x13C8A0) };
             var choices = new LeagueButton[3];
@@ -159,7 +159,7 @@ namespace StarRush
                 oldOutfit = Outfit;
                 LocalProfile.SetInt("League.Outfit", Outfit);
                 Back();
-                Notify("Nova   /   Đã lưu màu " + OutfitNames[Outfit].ToLowerInvariant());
+                Notify(LeagueRoster.Profile.Id+"   /   Đã lưu màu " + OutfitNames[Outfit].ToLowerInvariant());
             }, "Lưu trên máy này", S.Check, 28);
         }
 
@@ -171,7 +171,7 @@ namespace StarRush
             Label(p, "Sky Park    /    Cá nhân", 228, 192, 385, 42, 27, Gold, Left);
             Label(p, LeagueRoster.Profile.Id+"    /    " + OutfitNames[Outfit], 228, 241, 396, 43, 25, Ice, Left);
             Label(p, "Kỷ lục lưu trên máy này", 38, 311, 614, 39, 22, White);
-            Button(p, "Đổi ngoại hình", 162, 364, 366, 66, Theme.Gold, () => Open(Page.Outfit), "Tùy chỉnh Nova", S.Shirt);
+            Button(p, "Đổi ngoại hình", 162, 364, 366, 66, Theme.Gold, () => Open(Page.Outfit), "Tùy chỉnh ngoại hình", S.Shirt);
         }
 
         void MapPage()
@@ -179,7 +179,7 @@ namespace StarRush
             var p = Window("Sky Park", S.Flag, 840, 671);
             Image(p, banner, 32, 119, 776, 335, 20, new Rect(0, .12f, 1, .77f));
             Label(p, "MÙA 01    /    ĐUA CÙNG MÂY", 30, 464, 780, 57, 32, Gold, Center, true);
-            Label(p, "Khám phá sân tập trên mây cùng Nova và Pip.", 30, 521, 780, 39, 23, White);
+            Label(p, "Khám phá sân tập trên mây cùng Pip.", 30, 521, 780, 39, 23, White);
             Button(p, "Vào sân tập", 240, 576, 360, 65, Theme.Gold, () => Enter("GameplayTest"), "Bắt đầu Sky Park", S.Next);
         }
 
@@ -229,14 +229,20 @@ namespace StarRush
             var p = Window("Điều khiển", S.Help, 976, 716);
             string[] keys = { "W A S D", "Alt trái", "Shift trái + W", "Space", "Ctrl trái", "Q", "E", "Chuột", "Chuột phải", "Chuột trái", "1   2   3", "R", "F5", "V", "Tab", "F1", "F3", "Esc" };
             string[] descriptions = { "Di chuyển", "Đi bộ", "Chạy nhanh tới trước", "Nhảy", "Né nhanh", "Nhịp sao", "Lá chắn", "Xoay góc nhìn", "Tập trung", "Phát xung", "Đổi trang bị", "Nạp năng lượng", "Chơi lại", "Đổi vai", "Bảng điểm", "Hướng dẫn", "Hiệu năng", "Trình đơn" };
+            var hero=LeagueRoster.Profile;
+            descriptions[5]=hero.Kit[0].Title;descriptions[6]=hero.Kit[1].Title;
+            descriptions[8]=new[]{"Ngắm","Phóng gần","Đỡ mặt trước","Ngắm và tụ","Nối đồng minh"}[(int)hero.Id];
+            descriptions[9]=new[]{"Phát xung","Kéo và thả","Chuỗi đấm","Bắn","Cầu phép"}[(int)hero.Id];
+            keys[10]="F";descriptions[10]=hero.Kit[3].Title;
+            descriptions[11]=new[]{"Nạp đạn","Hủy kéo cung","Hủy chuỗi","Nạp đạn","Ngắt liên kết"}[(int)hero.Id];
             for (int i = 0; i < keys.Length; i++)
             {
                 float x = 37 + 467 * (i / 9), y = 113 + 56 * (i % 9);
                 Plate(p, "Key", x, y, 153, 49, 12, White, C(0xD4ECFF), Ice, 1, 4);
                 Label(p, keys[i], x + 4, y, 145, 49, 23, Navy, Center, true);
-                Label(p, descriptions[i], x + 175, y, 240, 49, 25, White, Left);
+                Label(p, descriptions[i], x + 163, y, 295, 49, 21, White, Left);
             }
-            Label(p, playing ? "Tự do    /    T   Thử khiên     G   Đệm nhảy     /     Esc   Trở lại" : "Trong sảnh, kéo để xoay Nova và cuộn để thu phóng.", 36, 626, 904, 52, 23, Ice);
+            Label(p, playing ? "Tự do    /    T   Thử khiên     G   Đệm nhảy     /     Esc   Trở lại" : "Trong sảnh, kéo để xoay và cuộn để thu phóng.", 36, 626, 904, 52, 23, Ice);
         }
     }
 }

@@ -8,6 +8,13 @@ namespace StarRush
     {
         readonly LeagueButton[] choices=new LeagueButton[TrainingRound.Titles.Length];
         TextMeshProUGUI brief;
+        LeagueButton formation;
+        void LineupName() {
+            formation.gameObject.SetActive(TrainingRound.Choice==Drill.Match);
+            formation.GetComponentInChildren<TextMeshProUGUI>().text="Đội   /   "+LeagueTactics.Titles[LeagueTactics.Lineup]+"   >";
+            brief.gameObject.SetActive(TrainingRound.Choice!=Drill.Match);
+        }
+        static string Goal(int i)=>i==4 && LeagueRoster.Profile.Id!=Hero.Nova?"Dùng Q, E và Ctrl trong 5 giây":TrainingRound.Goals[i];
         void BuildDrills()
         {
             var menu=Card(main,"Sky Park • Drills",1398,135,475,623,27);
@@ -16,15 +23,20 @@ namespace StarRush
             for(int i=0;i<choices.Length;i++) {
                 int n=i;
                 var theme=i==(int)TrainingRound.Choice?Theme.Gold:Theme.Blue;
-                var b=Button(menu,TrainingRound.Titles[i],20,79+i*64,435,56,theme,()=>Choose(n),
-                    TrainingRound.Goals[i],i==3?S.Star:i==4?S.Shield:i>4?S.Clock:i==0?S.Map:S.Gem,25);
+                var b=Button(menu,TrainingRound.Titles[i],20,74+i*58,435,51,theme,()=>Choose(n),
+                    Goal(i),i==3?S.Star:i==4?S.Shield:i>4?S.Clock:i==0?S.Map:S.Gem,25);
                 choices[i]=b;
-                string tag=i==0?"Sky Park":i==1?"x 10":i==2?"x 6":i==4?"Q + E + Ctrl":i==6?"100 s":"60 s";
-                var label=Card(b.transform,"Rule",273,7,147,37,12);
+                string tag=i==0?"Sky Park":i==1?"x 10":i==2?"x 6":i==4?"Q + E + Ctrl":i==7?"5 + 5":i==6?"100 s":"60 s";
+                var label=Card(b.transform,"Rule",273,5,147,37,12);
                 Label(label,tag,0,0,147,37,20,White);
             }
-            brief=Label(menu,TrainingRound.Goals[(int)TrainingRound.Choice],18,530,439,70,22,Ice);
+            brief=Label(menu,Goal((int)TrainingRound.Choice),18,542,439,70,22,Ice);
             brief.textWrappingMode=TextWrappingModes.Normal;
+            formation=Button(menu,"Đội hình",20,548,435,52,Theme.Frost,()=>{
+                LeagueTactics.Lineup=(LeagueTactics.Lineup+1)%LeagueTactics.Titles.Length;
+                LineupName();
+            },"Chọn đội hình kế tiếp",S.Friends,23);
+            LineupName();
         }
         void Choose(int index)
         {
@@ -38,7 +50,7 @@ namespace StarRush
             Highlight(choices[(int)TrainingRound.Choice],false);
             TrainingRound.Choice=(Drill)index;
             Highlight(choices[index],true);
-            brief.text=TrainingRound.Goals[index];
+            brief.text=Goal(index);LineupName();
             if(UnityEngine.EventSystems.EventSystem.current)
                 UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
         }
@@ -49,6 +61,7 @@ namespace StarRush
         Meter chargeBar;
         int item=-1,ammoValue=-1,points=-1,multiplier=-1,progress=-1,shownSecond=-1;
         Drill shownDrill=(Drill)(-1);
+        static readonly S[] PrimaryIcons={S.Pulse,S.Bow,S.Glove,S.Scope,S.Halo};
         static readonly S[] GearMarks={S.Pulse,S.Bubble,S.Glove};
         void BuildCombat()
         {
@@ -82,7 +95,7 @@ namespace StarRush
         {
             if(item!=gear.Slot) {
                 item=gear.Slot;ammoValue=-1;
-                gearIcon.symbol=GearMarks[item];gearIcon.fill=item==0?C(0x30B6FF):item==1?Pink:Gold;
+                gearIcon.symbol=item==0?PrimaryIcons[(int)runner.Unit.Id]:GearMarks[item];gearIcon.fill=item==0?C(0x30B6FF):item==1?Pink:Gold;
                 gearIcon.SetVerticesDirty();
                 gearName.text=gear.Spec.Title;
             }
@@ -132,16 +145,24 @@ namespace StarRush
                 taskBox.gameObject.SetActive(!round.CourseMode);
                 modeTitle.text=round.Title;
                 taskName.text=round.Mode==Drill.Link?"Nhịp kỹ năng":"Robot luyện tập";
-                taskHint.text=round.Mode==Drill.Link?"Q + E + Ctrl trong 5 s, đỡ 1 xung":round.Mode==Drill.Slide?"Theo thanh vàng trên Pip":"Giữ chuột phải để tập trung";
+                taskHint.text=round.Mode==Drill.Link?Goal(4):round.Mode==Drill.Slide?"Theo thanh vàng trên Pip":"Giữ chuột phải để tập trung";
                 progress=-1;
             }
             int now=round.Mode==Drill.Link?round.LinkMask+8*round.Guards:gear.Completed*1000+round.Sliders;
             if(progress!=now) {
                 progress=now;
-                if(round.Mode==Drill.Link)taskValue.SetText("Kỹ năng  {0}/3     Đỡ  {1}/1",Bits(round.LinkMask),Mathf.Min(1,round.Guards));
+                if(round.Mode==Drill.Link && unit.Id!=Hero.Nova)taskValue.SetText("Kỹ năng  {0}/3",Bits(round.LinkMask));
+                else if(round.Mode==Drill.Link)taskValue.SetText("Kỹ năng  {0}/3     Đỡ  {1}/1",Bits(round.LinkMask),Mathf.Min(1,round.Guards));
                 else if(round.Mode==Drill.Slide)taskValue.SetText("Di động   {0}/6",round.Sliders);
                 else if(round.Mode==Drill.Ten)taskValue.SetText("Mục tiêu   {0}/10",gear.Completed);
                 else taskValue.SetText("Mục tiêu    {0}",gear.Completed);
+            }
+            if(gear.Match!=null) {
+                taskName.text="Đội xanh   /   Đội đỏ";
+                taskValue.SetText("{0}     /     {1}",gear.Match.Score(0),gear.Match.Score(1));
+                taskHint.text=LeagueTactics.Titles[LeagueTactics.Lineup]+"   /   Đấu nội bộ";
+                if(unit.Id==Hero.Nova)actionHint.text="Chuột trái bắn   /   R nạp";
+                if(unit.Id==Hero.Lyra)actionHint.text="Phải nối đồng đội   /   R ngắt";
             }
             int second=round.Limit>0?Mathf.CeilToInt(round.Limit-round.TimePlayed):Mathf.FloorToInt(round.TimePlayed);
             if(shownSecond!=second) {
@@ -177,7 +198,7 @@ namespace StarRush
                 main.gameObject.SetActive(false);
                 AudioListener.pause=false;
             }
-            Label(p,r.NewRecord?"KỶ LỤC MỚI":"ĐIỂM CÁ NHÂN",33,110,872,43,26,Ice);
+            Label(p,g.Match!=null?$"ĐỘI XANH   {g.Match.Score(0)}   /   {g.Match.Score(1)}   ĐỘI ĐỎ":r.NewRecord?"KỶ LỤC MỚI":"ĐIỂM CÁ NHÂN",33,110,872,43,26,Ice);
             Label(p,r.Score.ToString(),35,144,868,88,68,Gold,Center,true);
             void Tile(int i,string title,string value)
             {
@@ -195,7 +216,7 @@ namespace StarRush
             Tile(6,"Kỷ lục điểm",r.Record.ToString());
             Tile(7,r.CourseMode?"Nhặt sao":"Trúng / phát",r.CourseMode?runner.Course.Collected.ToString():g.Hits+" / "+g.Shots);
             Label(p,r.Mode==Drill.Stars?(runner.Course.Collected>=6?"Đã thu đủ sao":"Nhặt 6 sao trước khi hết giờ"):
-                "Sky Park    /    "+TrainingRound.Goals[(int)r.Mode],22,513,890,51,23,Ice);
+                "Sky Park    /    "+Goal((int)r.Mode),22,513,890,51,23,Ice);
             Button(p,"Về sảnh",37,579,408,81,Theme.Blue,()=>Enter("MainLobby"),"Về sảnh",S.Home,30);
             Button(p,final?"Chơi lại   /   F5":"Tiếp tục",465,579,432,81,Theme.Gold,()=>{if(final)ReplayRound();else Back();},"Vào sân",S.Turn,30);
         }

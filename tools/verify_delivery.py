@@ -135,6 +135,25 @@ def verify_combat():
     print("OK | combat: 5 Blender/FBX pairs, 13 upper-body clips and mask")
 
 
+def verify_league_assets():
+    avatars=[hero+look for hero in ('Nova','Pixie','Bolt','NYX','Lyra') for look in 'MF']
+    meshes=set()
+    for name in avatars+['Starbow','Night','Sidearm','Halo']:
+        source=ROOT/'design/League'/(name+'.blend')
+        folder=GAME/'Resources'/('League' if name in avatars else 'Combat')
+        model=folder/(name+'.fbx')
+        require(source.stat().st_size>1000 and model.stat().st_size>10000,name)
+        with model.open('rb') as f:
+            require(f.read(18).startswith(b'Kaydara FBX Binary'),model)
+        meshes.add(digest(model))
+        if name in avatars:
+            with Image.open(folder/(name+'.png')) as portrait:
+                require(portrait.width==portrait.height and portrait.width>=96,name)
+                portrait.verify()
+    require(len(meshes)==14,'Duplicate league export')
+    print('OK | 10 class rigs and portraits, 4 equipment exports and Blender sources')
+
+
 def verify_models():
     for name in ('LeagueBeacon','SkyPark','CandyFactory','ToyCity','CloudAcademy','NeonHarbor','Nova'):
         sources=ROOT/'design'/('Characters' if name=='Nova' else 'Blockouts')
@@ -221,6 +240,7 @@ if __name__=='__main__':
     verify_assets()
     verify_effects()
     verify_models()
+    verify_league_assets()
     verify_combat()
     verify_baselines()
     check_lfs()

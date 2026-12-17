@@ -8,7 +8,7 @@ namespace StarRush
         public Vector3 RayStart,RayEnd,RainCenter,DashDir;
         public bool Drawing,DoubleJump;
         bool bowBlock;
-        float stopped;
+        float stopped,rainBeat;
         public float Pull=>Momentum>=99.999f?.6f:1.2f;
         public float Charge=>Mathf.Clamp01(DrawTime/Pull);
         public void Skate(float speed,bool ground,float dt)
@@ -42,16 +42,18 @@ namespace StarRush
         {
             if(s==0){DoubleJump=true;AirDash=.32f;DashDir=Forward;}
             if(s==1){RayStart=Point;RayEnd=Point+Forward*12;RayTime=5;RailSerial++;Board(this);}
-            if(s==3){RainCenter=Target!=null?Target.Point:Aim;Storm=4;}
+            if(s==3){RainCenter=Target!=null?Target.Point:Aim;Storm=4;rainBeat=0;}
         }
         void PixieTick(float dt)
         {
             BurstTime=Down(BurstTime,dt);RayTime=Down(RayTime,dt);AirDash=Down(AirDash,dt);
             if(Storm<=0)return;
-            float step=Mathf.Min(Storm,dt);
+            rainBeat+=Mathf.Min(Storm,dt);
             Storm=Down(Storm,dt);
+            if(rainBeat<.9999f && Storm>0)return;
+            rainBeat-=1;
             foreach(var b in Field)if(Enemy(b) && InCircle(b.Point,RainCenter,4)) {
-                Deal(b,25*step);
+                Deal(b,25);
                 if(!b.Alive){FromRain+=100-Momentum;Momentum=100;}
             }
         }
@@ -67,9 +69,9 @@ namespace StarRush
             DrawTime=0;Drawing=false;Delay=.35f;
             if(full)Momentum=0;
             var center=Target!=null?Target.Point:Aim;
-            Release(Target,hit+(full?TrialRules.PixieBlast:0));
+            Release(Target,hit+(full?Blast:0));
             if(full)foreach(var b in Field)if(b!=Target && Enemy(b) &&
-                Vector3.Distance(b.Point,center)<=2 && (Clear==null || Clear(center,b.Point)))Deal(b,TrialRules.PixieBlast);
+                Vector3.Distance(b.Point,center)<=2 && (Clear==null || Clear(center,b.Point)))Deal(b,Blast);
             BurstTime=full?.33f:0;BurstPoint=center;
         }
         public float BurstTime;

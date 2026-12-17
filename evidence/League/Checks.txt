@@ -1,0 +1,420 @@
+Star Rush v0.4.6 • Unity 6000.3.30f1 • Win64 • 2026-12-17
+--- Editor ---
+LEAGUE PASS checks=410
+LEAGUE APPROACH PASS 72
+LEAGUE RATES PASS 42
+LEAGUE MATRIX 128 D:\AvatarStar\TestResults\League\20261217-153759\matrix.csv
+STAR_RUSH_INPUT BEGIN 6000.3.30f1
+STAR_RUSH_INPUT Boot -> MainLobby
+STAR_RUSH_INPUT MainLobby animated Nova
+STAR_RUSH_INPUT Lineup 2+3 and capacity
+STAR_RUSH_INPUT Old or invalid ID
+STAR_RUSH_INPUT Saved and rigged NovaM
+STAR_RUSH_INPUT Saved and rigged NovaF
+STAR_RUSH_INPUT Saved and rigged PixieM
+STAR_RUSH_INPUT Saved and rigged PixieF
+STAR_RUSH_INPUT Saved and rigged BoltM
+STAR_RUSH_INPUT Saved and rigged BoltF
+STAR_RUSH_INPUT Saved and rigged NYXM
+STAR_RUSH_INPUT Saved and rigged NYXF
+STAR_RUSH_INPUT Saved and rigged LyraM
+STAR_RUSH_INPUT Saved and rigged LyraF
+STAR_RUSH_INPUT Independent looks
+STAR_RUSH_INPUT Hit test Bứt phá
+STAR_RUSH_INPUT Round selection
+STAR_RUSH_INPUT Hit test Tự do
+STAR_RUSH_INPUT Free mode selected
+STAR_RUSH_INPUT Hit test Đổi màu trang phục Nova
+STAR_RUSH_INPUT Preview opened
+STAR_RUSH_INPUT Hit test Hồng đào
+STAR_RUSH_INPUT Pink preview
+STAR_RUSH_INPUT Hit test Đóng  /  Esc
+STAR_RUSH_INPUT Cancel restores outfit
+STAR_RUSH_INPUT Hit test Cài đặt
+STAR_RUSH_INPUT Settings opened
+STAR_RUSH_INPUT Hit test Âm thanh và nhạc
+STAR_RUSH_INPUT Mixer settings displayed
+STAR_RUSH_INPUT Hit test Quay lại
+STAR_RUSH_INPUT Hit test Đóng  /  Esc
+STAR_RUSH_INPUT Enter -> GameplayTest
+STAR_RUSH_INPUT GameplayTest animated Nova
+STAR_RUSH_INPUT HUD Match HUD
+STAR_RUSH_INPUT HUD Match time
+STAR_RUSH_INPUT HUD Skills and energy
+STAR_RUSH_INPUT HUD Crosshair
+STAR_RUSH_INPUT No placeholder scores or gear
+STAR_RUSH_INPUT HUD live labels
+STAR_RUSH_INPUT Primary input spends energy shots=1 swap=0 blocked=False gear=True
+STAR_RUSH_INPUT R recharges without replay
+STAR_RUSH_INPUT Gear Digit2
+STAR_RUSH_INPUT Gear Digit3
+STAR_RUSH_INPUT Gear Digit1
+STAR_RUSH_INPUT F5 starts new round
+STAR_RUSH_INPUT Start FOV=63,0 distance=3,42 side=1,00
+STAR_RUSH_INPUT V side=0,00 offset=-0,86m
+STAR_RUSH_INPUT Right mouse distance=2,90m
+STAR_RUSH_INPUT Released distance=3,42m
+STAR_RUSH_INPUT Camera stayed in front of wall, clearance from centre=0,26m
+STAR_RUSH_INPUT Camera recovered to range=3,60m
+STAR_RUSH_INPUT Shift+W moved=2,56m
+STAR_RUSH_INPUT Ctrl+W dodge=3,95m
+STAR_RUSH_INPUT Space jump=1,40m, landed
+STAR_RUSH_INPUT Q + E and shield
+STAR_RUSH_INPUT Both effects and HUD timers
+STAR_RUSH_INPUT Dispatched three skill sounds
+STAR_RUSH_INPUT Ripple, shield, absorb cue
+STAR_RUSH_INPUT Cooldown rejection throttled
+STAR_RUSH_INPUT Tab opens panel
+STAR_RUSH_INPUT Tab closes panel
+STAR_RUSH_INPUT F1 opens panel
+STAR_RUSH_INPUT F1 closes panel
+STAR_RUSH_INPUT Esc opens pause
+STAR_RUSH_INPUT Pause freezes skill and audio
+STAR_RUSH_INPUT Esc L -> MainLobby
+STAR_RUSH_INPUT No residual effects in lobby
+STAR_RUSH_INPUT Re-entry starts clean
+STAR_RUSH_INPUT PASS
+STAR_RUSH Validation OK, missing scripts=0 missing references=0
+STAR_RUSH Win64 D:\AvatarStar\Builds/Windows\StarRush_v0.4.6\StarRush.exe bytes=179217071 errors=0 warnings=0
+--- Release46/teams ---
+RUSH quality=Low scale=0,88 samples=1 shadows=0
+RUSH GPU=Intel(R) UHD Graphics 630 Direct3D11 display=1920 x 1080 @ 59.9400597979798Hz buffer=1280x720 dpi=96 mode=Windowed
+RUSH quality=Medium scale=1 samples=2 shadows=20
+FEEL PASS Preview NovaM
+FEEL PASS Entry NovaM
+FEEL PASS Two teams
+FEEL PASS Simultaneous F 10
+FEEL MATCH F=10 frames=320 fps=107.07 p95=13.86 p99=14.59
+FEEL PASS Rendered frames 320
+FEEL PASS Team score 47 vs 86
+FEEL PASS Score reset
+FEEL PASS No live switch
+FEEL PASS KO selection
+FEEL PASS Respawn class, rig, gear and F cooldown
+FEEL PASS Back to studio
+PROBE finished teams
+--- Release46/league ---
+RUSH quality=Low scale=0,88 samples=1 shadows=0
+RUSH GPU=Intel(R) UHD Graphics 630 Direct3D11 display=1920 x 1080 @ 59.9400597979798Hz buffer=1280x720 dpi=96 mode=Windowed
+RUSH quality=Medium scale=1 samples=2 shadows=20
+FEEL PASS Preview NovaM
+FEEL PASS Entry NovaM
+FEEL CLASS NovaM Q=1 E=1 F=1 hit=17/44 damage=196,00 healing=0,00 wrist=0,0000 first=22 origin=(-19.365, 1.166, -2.447) focus=75
+FEEL PASS NovaM Q=1 E=1 F=1 hit=17/44 damage=196,00 healing=0,00 wrist=0,0000 first=22 origin=(-19.365, 1.166, -2.447) focus=75
+FEEL PASS Back to studio
+FEEL PASS Preview NovaF
+FEEL PASS Entry NovaF
+FEEL PASS Same movement NovaF -13,740/0,038/-5,586/1,434/25/90,000 / -13,740/0,038/-5,586/1,434/25/90,000
+FEEL CLASS NovaF Q=1 E=1 F=1 hit=17/44 damage=196,00 healing=0,00 wrist=0,0000 first=22 origin=(-19.365, 1.166, -2.447) focus=75
+FEEL PASS NovaF Q=1 E=1 F=1 hit=17/44 damage=196,00 healing=0,00 wrist=0,0000 first=22 origin=(-19.365, 1.166, -2.447) focus=75
+FEEL PASS Same combat NovaF 22/(-19.365, 1.166, -2.447)/196,0/69,96/7,75/6,00/(-13.655, 1.312, -4.378) / 22/(-19.365, 1.166, -2.447)/196,0/69,96/7,75/6,00/(-13.655, 1.312, -4.378)
+FEEL PASS Back to studio
+FEEL PASS Preview PixieM
+FEEL PASS Entry PixieM
+FEEL CLASS PixieM Q=1 E=1 F=1 hit=1/4 damage=72,00 healing=0,00 wrist=0,0000 first=123 origin=(-5.683, 1.185, -5.442) focus=52
+FEEL PASS PixieM Q=1 E=1 F=1 hit=1/4 damage=72,00 healing=0,00 wrist=0,0000 first=123 origin=(-5.683, 1.185, -5.442) focus=52
+FEEL PASS Back to studio
+FEEL PASS Preview PixieF
+FEEL PASS Entry PixieF
+FEEL PASS Same movement PixieF -12,992/0,038/-5,985/1,434/30/90,000 / -12,992/0,038/-5,985/1,434/30/90,000
+FEEL CLASS PixieF Q=1 E=1 F=1 hit=1/4 damage=72,00 healing=0,00 wrist=0,0000 first=123 origin=(-5.683, 1.185, -5.442) focus=52
+FEEL PASS PixieF Q=1 E=1 F=1 hit=1/4 damage=72,00 healing=0,00 wrist=0,0000 first=123 origin=(-5.683, 1.185, -5.442) focus=52
+FEEL PASS Same combat PixieF 123/(-5.683, 1.185, -5.442)/72,0/77,04/3,33/7,58/(-7.169, 1.248, -6.001) / 123/(-5.683, 1.185, -5.442)/72,0/77,04/3,33/7,58/(-7.169, 1.248, -6.001)
+FEEL PASS Back to studio
+FEEL PASS Preview BoltM
+FEEL PASS Entry BoltM
+FEEL CLASS BoltM Q=1 E=1 F=1 hit=4/9 damage=262,60 healing=0,00 wrist=0,0053 first=52 origin=(-11.522, 1.004, -4.359) focus=44
+FEEL PASS BoltM Q=1 E=1 F=1 hit=4/9 damage=262,60 healing=0,00 wrist=0,0053 first=52 origin=(-11.522, 1.004, -4.359) focus=44
+FEEL PASS Back to studio
+FEEL PASS Preview BoltF
+FEEL PASS Entry BoltF
+FEEL PASS Same movement BoltF -14,280/0,038/-5,292/1,434/2,5/90,000 / -14,280/0,038/-5,292/1,434/2,5/90,000
+FEEL CLASS BoltF Q=1 E=1 F=1 hit=4/9 damage=262,60 healing=0,00 wrist=0,0053 first=52 origin=(-11.522, 1.004, -4.359) focus=44
+FEEL PASS BoltF Q=1 E=1 F=1 hit=4/9 damage=262,60 healing=0,00 wrist=0,0053 first=52 origin=(-11.522, 1.004, -4.359) focus=44
+FEEL PASS Same combat BoltF 52/(-11.522, 1.004, -4.359)/262,6/79,96/1,75/8,33/(-12.026, 1.038, -4.654) / 52/(-11.522, 1.004, -4.359)/262,6/79,96/1,75/8,33/(-12.026, 1.038, -4.654)
+FEEL PASS Back to studio
+FEEL PASS Preview NYXM
+FEEL PASS Entry NYXM
+FEEL CLASS NYXM Q=1 E=1 F=1 hit=1/3 damage=100,00 healing=0,00 wrist=0,0000 first=41 origin=(-18.967, 1.176, -2.328) focus=66
+FEEL PASS NYXM Q=1 E=1 F=1 hit=1/3 damage=100,00 healing=0,00 wrist=0,0000 first=41 origin=(-18.967, 1.176, -2.328) focus=66
+FEEL PASS Back to studio
+FEEL PASS Preview NYXF
+FEEL PASS Entry NYXF
+FEEL PASS Same movement NYXF -13,417/0,038/-5,757/1,434/35/90,000 / -13,417/0,038/-5,757/1,434/35/90,000
+FEEL CLASS NYXF Q=1 E=1 F=1 hit=1/3 damage=100,00 healing=0,00 wrist=0,0000 first=41 origin=(-18.967, 1.176, -2.328) focus=66
+FEEL PASS NYXF Q=1 E=1 F=1 hit=1/3 damage=100,00 healing=0,00 wrist=0,0000 first=41 origin=(-18.967, 1.176, -2.328) focus=66
+FEEL PASS Same combat NYXF 41/(-18.967, 1.176, -2.328)/100,0/74,17/8,08/6,00/(-13.760, 1.529, -2.844) / 41/(-18.967, 1.176, -2.328)/100,0/74,17/8,08/6,00/(-13.760, 1.529, -2.844)
+FEEL PASS Back to studio
+FEEL PASS Preview LyraM
+FEEL PASS Entry LyraM
+FEEL CLASS LyraM Q=1 E=1 F=1 hit=3/6 damage=66,00 healing=138,00 wrist=0,0000 first=19 origin=(-19.818, 1.132, -2.334) focus=142
+FEEL PASS LyraM Q=1 E=1 F=1 hit=3/6 damage=66,00 healing=138,00 wrist=0,0000 first=19 origin=(-19.818, 1.132, -2.334) focus=142
+FEEL PASS Back to studio
+FEEL PASS Preview LyraF
+FEEL PASS Entry LyraF
+FEEL PASS Same movement LyraF -14,063/0,038/-5,409/1,434/22/90,000 / -14,063/0,038/-5,409/1,434/22/90,000
+FEEL CLASS LyraF Q=1 E=1 F=1 hit=3/6 damage=66,00 healing=138,00 wrist=0,0000 first=19 origin=(-19.818, 1.132, -2.334) focus=142
+FEEL PASS LyraF Q=1 E=1 F=1 hit=3/6 damage=66,00 healing=138,00 wrist=0,0000 first=19 origin=(-19.818, 1.132, -2.334) focus=142
+FEEL PASS Same combat LyraF 19/(-19.818, 1.132, -2.334)/66,0/86,25/3,75/11,21/(-13.732, 1.251, -4.729) / 19/(-19.818, 1.132, -2.334)/66,0/86,25/3,75/11,21/(-13.732, 1.251, -4.729)
+FEEL PASS Back to studio
+PROBE finished league
+--- Release46/first ---
+RUSH quality=Low scale=0,88 samples=1 shadows=0
+RUSH GPU=Intel(R) UHD Graphics 630 Direct3D11 display=1920 x 1080 @ 59.9400597979798Hz buffer=1280x720 dpi=96 mode=Windowed
+RUSH quality=Medium scale=1 samples=2 shadows=20
+FEEL PASS Pulse sees Pip at reticle (-13.30, 1.27, -2.86) cam (1.96, 90.00, 0.00)
+FEEL PASS Impact on Pip, grip error 2,665601E-07 emitter (-19.28, 1.11, -2.29) impact (-13.80, 1.30, -2.86)
+FEEL PASS Pip cleared, audio
+FEEL PASS Pip respawn
+PROBE finished first
+--- Release46/combat ---
+RUSH quality=Low scale=0,88 samples=1 shadows=0
+RUSH GPU=Intel(R) UHD Graphics 630 Direct3D11 display=1920 x 1080 @ 59.9400597979798Hz buffer=1280x720 dpi=96 mode=Windowed
+RUSH quality=Medium scale=1 samples=2 shadows=20
+FEEL PASS Countdown blocks actions
+FEEL PASS Equipment layer ready
+FEEL PASS Emission Pulse Blaster error=6,419617E-07m
+FEEL PASS Charging 0
+FEEL PASS Restored energy 0
+FEEL PASS Emission Bubble Cannon error=3,371748E-07m
+FEEL PASS Charging 1
+FEEL PASS Restored energy 1
+FEEL PASS Emission Plasma Glove error=3,371748E-07m
+FEEL PASS Charging 2
+FEEL PASS Restored energy 2
+FEEL PASS Cover intercept, energy exhaustion, dry cue
+FEEL PASS Eight equipped directions=8 max arm=2,016893E-06 ankle=0,01945284
+FEEL PASS Grip clearance sprint jump dodge min=0,444 maxArm=0,0078 bad frames=0
+FEEL PASS Hit overlay
+FEEL PASS Knockout
+FEEL PASS Respawn and grip
+FEEL PASS Barrier covers pulse protected=True ready=False
+FEEL PASS Round Link ended=True score=788 hits=0/0 targets=0 moving=0 stars=0 peak=0 guards=1 elapsed=3,77
+FEEL PASS Round Ten ended=True score=2568 hits=30/30 targets=10 moving=3 stars=0 peak=30 guards=0 elapsed=8,00
+FEEL PASS Round Slide ended=True score=2237 hits=21/21 targets=7 moving=6 stars=0 peak=21 guards=0 elapsed=5,60
+FEEL PASS Round Stars ended=True score=861 hits=0/0 targets=0 moving=0 stars=6 peak=0 guards=0 elapsed=6,53
+FEEL PASS Wave prompts ready=True charging=True
+FEEL PASS Round Score ended=True score=11680 hits=168/169 targets=56 moving=16 stars=0 peak=103 guards=1 elapsed=60,00
+FEEL PASS Replay from results
+PROBE finished combat
+--- Release46/saveProfile ---
+RUSH quality=Low scale=0,88 samples=1 shadows=0
+RUSH GPU=Intel(R) UHD Graphics 630 Direct3D11 display=1920 x 1080 @ 59.9400597979798Hz buffer=1280x720 dpi=96 mode=Windowed
+RUSH quality=Medium scale=1 samples=2 shadows=20
+FEEL PASS No idle steps
+FEEL PASS Stationary Rush with particles and HUD
+FEEL PASS Rush AudioSource playback
+FEEL PASS Cooldown rejection / throttling
+FEEL PASS speed 2.500 -> 3.100 m/s ankleMax=0.0113m cadence=1.24 contacts=4
+FEEL PASS Moving contacts
+FEEL PASS speed 5.500 -> 6.820 m/s ankleMax=0.0235m cadence=1.24 contacts=5
+FEEL PASS Moving contacts
+FEEL PASS speed 7.500 -> 9.300 m/s ankleMax=0.0266m cadence=1.24 contacts=6
+FEEL PASS Moving contacts
+FEEL PASS Moving FOV=66,99991
+FEEL PASS Aim overrides FOV during shoulder swap
+FEEL PASS Barrier at rest visible with audio
+FEEL PASS Barrier world radius=1,055
+FEEL PASS Barrier follows run
+FEEL PASS Activate E during run
+FEEL PASS Sequential inputs while moving
+FEEL PASS Q and E airborne / no steps
+FEEL PASS Respawn resets skills and HUD
+FEEL PASS Q+E simultaneous
+FEEL PASS Expired bubble=False particles=0 ribbonsClear=True hud=Cooldown FOV=62,99992
+FEEL PASS 60Hz expiration frames Q=180 E=240 ready Q=840 E=720
+FEEL PASS Ready HUD and cues
+FEEL PASS Unprotected wave HP=0,875
+FEEL PASS Protected wave HP unchanged and ripple
+FEEL PASS Pad ascent y=2,978001
+FEEL PASS Landing after pad
+FEEL PASS Wall no steps velocity=(0.00, 0.00, 0.00)
+RUSH quality=Low scale=0,88 samples=1 shadows=0
+FEEL PASS Q+E+Ctrl preset=0 ghosts=0 particles=42
+RUSH quality=High scale=1 samples=4 shadows=38
+FEEL PASS Q+E+Ctrl preset=2 ghosts=3 particles=113
+RUSH quality=Medium scale=1 samples=2 shadows=20
+FEEL PASS Q+E+Ctrl preset=1 ghosts=2 particles=81
+FEEL PASS Dodge fades ghosts=0 trailsClear=True
+FEEL PASS 18 cycles GameObjects 594 delta 0, materials 104 delta 0
+FEEL PASS Two course gates and stars
+FEEL PASS Lap gates=6 best=6,42 final=(9.83, 0.04, 9.99)
+FEEL PASS Solo finish, no arrow, team score or placeholder gear
+FEEL PASS Station transfer keeps course, hits and ability clocks
+FEEL PASS Replay clears all session and skill state
+FEEL PASS Replay keeps personal best
+FEEL PASS Replay skills and audio
+FEEL PASS Replay jump pad and audio
+RUSH quality=Low scale=0,88 samples=1 shadows=0
+PROBE finished saveProfile
+--- Release46/loadProfile ---
+RUSH quality=Low scale=0,88 samples=1 shadows=0
+RUSH GPU=Intel(R) UHD Graphics 630 Direct3D11 display=1920 x 1080 @ 59.9400597979798Hz buffer=1280x720 dpi=96 mode=Windowed
+FEEL PASS Restored mute, five channels, motion and quality
+FEEL PASS Restored record 6,416664
+PROBE finished loadProfile
+--- Release46/classFilm ---
+RUSH quality=Low scale=0,88 samples=1 shadows=0
+RUSH GPU=Intel(R) UHD Graphics 630 Direct3D11 display=1920 x 1080 @ 59.9400597979798Hz buffer=1280x720 dpi=96 mode=Windowed
+RUSH quality=Medium scale=1 samples=2 shadows=20
+FEEL AUDIO capture=True rate=48000 channels=2
+FEEL PASS Preview NovaM
+FEEL PASS Entry NovaM
+FEEL CLASS NovaM Q=1 E=1 F=1 hit=18/51 damage=200,00 healing=0,00 wrist=0,0000 first=22 origin=(-19.360, 1.160, -2.446) focus=79
+FEEL PASS NovaM Q=1 E=1 F=1 hit=18/51 damage=200,00 healing=0,00 wrist=0,0000 first=22 origin=(-19.360, 1.160, -2.446) focus=79
+FEEL PASS Back to studio
+FEEL PASS Preview PixieF
+FEEL PASS Entry PixieF
+FEEL CLASS PixieF Q=1 E=1 F=1 hit=1/5 damage=72,00 healing=0,00 wrist=0,0000 first=123 origin=(-5.684, 1.184, -5.446) focus=56
+FEEL PASS PixieF Q=1 E=1 F=1 hit=1/5 damage=72,00 healing=0,00 wrist=0,0000 first=123 origin=(-5.684, 1.184, -5.446) focus=56
+FEEL PASS Back to studio
+FEEL PASS Preview BoltM
+FEEL PASS Entry BoltM
+FEEL CLASS BoltM Q=1 E=1 F=1 hit=5/10 damage=402,00 healing=0,00 wrist=0,0053 first=52 origin=(-11.527, 1.004, -4.353) focus=79
+FEEL PASS BoltM Q=1 E=1 F=1 hit=5/10 damage=402,00 healing=0,00 wrist=0,0053 first=52 origin=(-11.527, 1.004, -4.353) focus=79
+FEEL PASS Back to studio
+FEEL PASS Preview NYXF
+FEEL PASS Entry NYXF
+FEEL CLASS NYXF Q=1 E=1 F=1 hit=2/4 damage=165,00 healing=0,00 wrist=0,0000 first=41 origin=(-18.967, 1.175, -2.327) focus=107
+FEEL PASS NYXF Q=1 E=1 F=1 hit=2/4 damage=165,00 healing=0,00 wrist=0,0000 first=41 origin=(-18.967, 1.175, -2.327) focus=107
+FEEL PASS Back to studio
+FEEL PASS Preview LyraM
+FEEL PASS Entry LyraM
+FEEL CLASS LyraM Q=1 E=1 F=1 hit=5/10 damage=100,00 healing=148,00 wrist=0,0000 first=19 origin=(-19.808, 1.124, -2.343) focus=157
+FEEL PASS LyraM Q=1 E=1 F=1 hit=5/10 damage=100,00 healing=148,00 wrist=0,0000 first=19 origin=(-19.808, 1.124, -2.343) focus=157
+FEEL PASS Back to studio
+FEEL PASS Preview NovaM
+FEEL PASS Entry NovaM
+FEEL PASS Two teams
+FEEL PASS Back to studio
+FEEL REEL complete frames=1344
+PROBE finished classFilm
+--- FullHD46/motion ---
+RUSH quality=Low scale=0,88 samples=1 shadows=0
+RUSH GPU=Intel(R) UHD Graphics 630 Direct3D11 display=1920 x 1080 @ 59.9400597979798Hz buffer=1920x1080 dpi=96 mode=Windowed
+RUSH quality=Medium scale=1 samples=2 shadows=20
+PROBE dt=1/30 axis=(0.00, 1.00) distance=4,995 v=5,50 ankleMax=0,011
+PROBE dt=1/30 axis=(1.00, 0.00) distance=4,995 v=5,50 ankleMax=0,001
+PROBE dt=1/30 axis=(0.00, -1.00) distance=4,995 v=5,50 ankleMax=0,006
+PROBE dt=1/30 axis=(-1.00, 0.00) distance=4,995 v=5,50 ankleMax=0,001
+PROBE dt=1/30 axis=(1.00, 1.00) distance=4,995 v=5,50 ankleMax=0,011
+PROBE dt=1/30 axis=(-1.00, 1.00) distance=4,995 v=5,50 ankleMax=0,011
+PROBE dt=1/30 axis=(1.00, -1.00) distance=4,995 v=5,50 ankleMax=0,005
+PROBE dt=1/30 axis=(-1.00, -1.00) distance=4,995 v=5,50 ankleMax=0,005
+PROBE dt=1/60 axis=(0.00, 1.00) distance=4,996 v=5,50 ankleMax=0,020
+PROBE dt=1/60 axis=(1.00, 0.00) distance=4,996 v=5,50 ankleMax=0,001
+PROBE dt=1/60 axis=(0.00, -1.00) distance=4,996 v=5,50 ankleMax=0,010
+PROBE dt=1/60 axis=(-1.00, 0.00) distance=4,996 v=5,50 ankleMax=0,001
+PROBE dt=1/60 axis=(1.00, 1.00) distance=4,996 v=5,50 ankleMax=0,012
+PROBE dt=1/60 axis=(-1.00, 1.00) distance=4,996 v=5,50 ankleMax=0,012
+PROBE dt=1/60 axis=(1.00, -1.00) distance=4,996 v=5,50 ankleMax=0,008
+PROBE dt=1/60 axis=(-1.00, -1.00) distance=4,996 v=5,50 ankleMax=0,008
+PROBE dt=1/120 axis=(0.00, 1.00) distance=4,996 v=5,50 ankleMax=0,023
+PROBE dt=1/120 axis=(1.00, 0.00) distance=4,996 v=5,50 ankleMax=0,001
+PROBE dt=1/120 axis=(0.00, -1.00) distance=4,996 v=5,50 ankleMax=0,020
+PROBE dt=1/120 axis=(-1.00, 0.00) distance=4,996 v=5,50 ankleMax=0,001
+PROBE dt=1/120 axis=(1.00, 1.00) distance=4,996 v=5,50 ankleMax=0,017
+PROBE dt=1/120 axis=(-1.00, 1.00) distance=4,996 v=5,50 ankleMax=0,017
+PROBE dt=1/120 axis=(1.00, -1.00) distance=4,996 v=5,50 ankleMax=0,011
+PROBE dt=1/120 axis=(-1.00, -1.00) distance=4,996 v=5,50 ankleMax=0,011
+PROBE jump height=1,400 landed=True drift=0,0000
+PROBE ramp 90 pos=(-24.16, 2.37, -22.00) grounded=True ankle=0,000
+PROBE ramp 174 pos=(-16.46, 4.04, -22.00) grounded=True ankle=0,000
+PROBE wall Deflector.003 (UnityEngine.MeshCollider) range=2,17
+PROBE stair/edge 98 (-15.98, 0.59, -2.00) grounded=True ankle=0,066
+PROBE stair/edge 112 (-15.40, 0.59, -2.00) grounded=True ankle=0,001
+PROBE stair/edge 121 (-15.02, 0.58, -2.00) grounded=True ankle=0,004
+PROBE stair/edge 175 (-12.77, 0.04, -2.00) grounded=True ankle=0,002
+PROBE orbit yaw=90 range=3,60
+PROBE finished motion
+--- SoloHD46/league ---
+RUSH quality=Low scale=0,88 samples=1 shadows=0
+RUSH GPU=Intel(R) UHD Graphics 630 Direct3D11 display=1920 x 1080 @ 59.9400597979798Hz buffer=1920x1080 dpi=96 mode=Windowed
+RUSH quality=Medium scale=1 samples=2 shadows=20
+FEEL PASS Preview NovaM
+FEEL PASS Entry NovaM
+FEEL CLASS NovaM Q=1 E=1 F=1 hit=17/44 damage=196,00 healing=0,00 wrist=0,0000 first=22 origin=(-19.365, 1.166, -2.447) focus=75
+FEEL PASS NovaM Q=1 E=1 F=1 hit=17/44 damage=196,00 healing=0,00 wrist=0,0000 first=22 origin=(-19.365, 1.166, -2.447) focus=75
+FEEL PASS Back to studio
+FEEL PASS Preview NovaF
+FEEL PASS Entry NovaF
+FEEL PASS Same movement NovaF -13,740/0,038/-5,586/1,434/25/90,000 / -13,740/0,038/-5,586/1,434/25/90,000
+FEEL CLASS NovaF Q=1 E=1 F=1 hit=17/44 damage=196,00 healing=0,00 wrist=0,0000 first=22 origin=(-19.365, 1.166, -2.447) focus=75
+FEEL PASS NovaF Q=1 E=1 F=1 hit=17/44 damage=196,00 healing=0,00 wrist=0,0000 first=22 origin=(-19.365, 1.166, -2.447) focus=75
+FEEL PASS Same combat NovaF 22/(-19.365, 1.166, -2.447)/196,0/69,96/7,75/6,00/(-13.655, 1.312, -4.378) / 22/(-19.365, 1.166, -2.447)/196,0/69,96/7,75/6,00/(-13.655, 1.312, -4.378)
+FEEL PASS Back to studio
+FEEL PASS Preview PixieM
+FEEL PASS Entry PixieM
+FEEL CLASS PixieM Q=1 E=1 F=1 hit=1/4 damage=72,00 healing=0,00 wrist=0,0000 first=123 origin=(-5.683, 1.185, -5.442) focus=52
+FEEL PASS PixieM Q=1 E=1 F=1 hit=1/4 damage=72,00 healing=0,00 wrist=0,0000 first=123 origin=(-5.683, 1.185, -5.442) focus=52
+FEEL PASS Back to studio
+FEEL PASS Preview PixieF
+FEEL PASS Entry PixieF
+FEEL PASS Same movement PixieF -12,992/0,038/-5,985/1,434/30/90,000 / -12,992/0,038/-5,985/1,434/30/90,000
+FEEL CLASS PixieF Q=1 E=1 F=1 hit=1/4 damage=72,00 healing=0,00 wrist=0,0000 first=123 origin=(-5.683, 1.185, -5.442) focus=52
+FEEL PASS PixieF Q=1 E=1 F=1 hit=1/4 damage=72,00 healing=0,00 wrist=0,0000 first=123 origin=(-5.683, 1.185, -5.442) focus=52
+FEEL PASS Same combat PixieF 123/(-5.683, 1.185, -5.442)/72,0/77,04/3,33/7,58/(-7.169, 1.248, -6.001) / 123/(-5.683, 1.185, -5.442)/72,0/77,04/3,33/7,58/(-7.169, 1.248, -6.001)
+FEEL PASS Back to studio
+FEEL PASS Preview BoltM
+FEEL PASS Entry BoltM
+FEEL CLASS BoltM Q=1 E=1 F=1 hit=4/9 damage=262,60 healing=0,00 wrist=0,0053 first=52 origin=(-11.522, 1.004, -4.359) focus=44
+FEEL PASS BoltM Q=1 E=1 F=1 hit=4/9 damage=262,60 healing=0,00 wrist=0,0053 first=52 origin=(-11.522, 1.004, -4.359) focus=44
+FEEL PASS Back to studio
+FEEL PASS Preview BoltF
+FEEL PASS Entry BoltF
+FEEL PASS Same movement BoltF -14,280/0,038/-5,292/1,434/2,5/90,000 / -14,280/0,038/-5,292/1,434/2,5/90,000
+FEEL CLASS BoltF Q=1 E=1 F=1 hit=4/9 damage=262,60 healing=0,00 wrist=0,0053 first=52 origin=(-11.522, 1.004, -4.359) focus=44
+FEEL PASS BoltF Q=1 E=1 F=1 hit=4/9 damage=262,60 healing=0,00 wrist=0,0053 first=52 origin=(-11.522, 1.004, -4.359) focus=44
+FEEL PASS Same combat BoltF 52/(-11.522, 1.004, -4.359)/262,6/79,96/1,75/8,33/(-12.026, 1.038, -4.654) / 52/(-11.522, 1.004, -4.359)/262,6/79,96/1,75/8,33/(-12.026, 1.038, -4.654)
+FEEL PASS Back to studio
+FEEL PASS Preview NYXM
+FEEL PASS Entry NYXM
+FEEL CLASS NYXM Q=1 E=1 F=1 hit=1/3 damage=100,00 healing=0,00 wrist=0,0000 first=41 origin=(-18.967, 1.176, -2.328) focus=66
+FEEL PASS NYXM Q=1 E=1 F=1 hit=1/3 damage=100,00 healing=0,00 wrist=0,0000 first=41 origin=(-18.967, 1.176, -2.328) focus=66
+FEEL PASS Back to studio
+FEEL PASS Preview NYXF
+FEEL PASS Entry NYXF
+FEEL PASS Same movement NYXF -13,417/0,038/-5,757/1,434/35/90,000 / -13,417/0,038/-5,757/1,434/35/90,000
+FEEL CLASS NYXF Q=1 E=1 F=1 hit=1/3 damage=100,00 healing=0,00 wrist=0,0000 first=41 origin=(-18.967, 1.176, -2.328) focus=66
+FEEL PASS NYXF Q=1 E=1 F=1 hit=1/3 damage=100,00 healing=0,00 wrist=0,0000 first=41 origin=(-18.967, 1.176, -2.328) focus=66
+FEEL PASS Same combat NYXF 41/(-18.967, 1.176, -2.328)/100,0/74,17/8,08/6,00/(-13.760, 1.529, -2.844) / 41/(-18.967, 1.176, -2.328)/100,0/74,17/8,08/6,00/(-13.760, 1.529, -2.844)
+FEEL PASS Back to studio
+FEEL PASS Preview LyraM
+FEEL PASS Entry LyraM
+FEEL CLASS LyraM Q=1 E=1 F=1 hit=3/6 damage=66,00 healing=138,00 wrist=0,0000 first=19 origin=(-19.818, 1.132, -2.334) focus=142
+FEEL PASS LyraM Q=1 E=1 F=1 hit=3/6 damage=66,00 healing=138,00 wrist=0,0000 first=19 origin=(-19.818, 1.132, -2.334) focus=142
+FEEL PASS Back to studio
+FEEL PASS Preview LyraF
+FEEL PASS Entry LyraF
+FEEL PASS Same movement LyraF -14,063/0,038/-5,409/1,434/22/90,000 / -14,063/0,038/-5,409/1,434/22/90,000
+FEEL CLASS LyraF Q=1 E=1 F=1 hit=3/6 damage=66,00 healing=138,00 wrist=0,0000 first=19 origin=(-19.818, 1.132, -2.334) focus=142
+FEEL PASS LyraF Q=1 E=1 F=1 hit=3/6 damage=66,00 healing=138,00 wrist=0,0000 first=19 origin=(-19.818, 1.132, -2.334) focus=142
+FEEL PASS Same combat LyraF 19/(-19.818, 1.132, -2.334)/66,0/86,25/3,75/11,21/(-13.732, 1.251, -4.729) / 19/(-19.818, 1.132, -2.334)/66,0/86,25/3,75/11,21/(-13.732, 1.251, -4.729)
+FEEL PASS Back to studio
+PROBE finished league
+--- SoloHD46/teams ---
+RUSH quality=Low scale=0,88 samples=1 shadows=0
+RUSH GPU=Intel(R) UHD Graphics 630 Direct3D11 display=1920 x 1080 @ 59.9400597979798Hz buffer=1920x1080 dpi=96 mode=Windowed
+RUSH quality=Medium scale=1 samples=2 shadows=20
+FEEL PASS Preview NovaM
+FEEL PASS Entry NovaM
+FEEL PASS Two teams
+FEEL PASS Simultaneous F 10
+FEEL MATCH F=10 frames=320 fps=69.63 p95=18.76 p99=22.52
+FEEL PASS Rendered frames 320
+FEEL PASS Team score 47 vs 86
+FEEL PASS Score reset
+FEEL PASS No live switch
+FEEL PASS KO selection
+FEEL PASS Respawn class, rig, gear and F cooldown
+FEEL PASS Back to studio
+PROBE finished teams
+--- SoloHD46/stack0 ---
+RUSH quality=Low scale=0,88 samples=1 shadows=0
+RUSH GPU=Intel(R) UHD Graphics 630 Direct3D11 display=1920 x 1080 @ 59.9400597979798Hz buffer=1920x1080 dpi=96 mode=Windowed
+RUSH quality=Low scale=0,88 samples=1 shadows=0
+FEEL PERF tier=0 stack=False width=1920 height=1080 scale=0.88 msaa=1 n=320 rendered=320 fps=182.11 p50=5.39 p95=6.95 gc=0 alloc=-1 draws=69
+FEEL PASS Real URP frames
+FEEL PERF tier=0 stack=True width=1920 height=1080 scale=0.88 msaa=1 n=320 rendered=320 fps=170.01 p50=5.58 p95=8.12 gc=0 alloc=-1 draws=78
+FEEL PASS Real URP frames
+PROBE finished stack0

@@ -157,11 +157,36 @@ public static partial class LeagueChecks
             Check(a.Link==null && a.Mana==0,"empty");
         }
     }
+    static void Safety(int gender)
+    {
+        var a=Make(Nova,gender);
+        a.Clock.Tick(100);a.Tempo=1;a.Cast(3);Near(a.Rate,7.8f,"additive fire rate");
+        a.Cast(1);a.Receive(60,Vector3.back);
+        Near(a.Clock[1].ActiveLeft,0,"no shield time after break");
+        var p=Make(Pixie,gender);
+        var q=new Fighter(Pixie,blast:20);
+        Check(!p.Cast(0,true) && p.Clock[0].Remaining==0,"grounded Q cost");
+        p.Point=Vector3.left*6;p.Forward=Vector3.right;
+        q.Point=Vector3.back*6;
+        p.Cast(1);q.Cast(1);
+        Check(p.OnRail(Vector3.zero) && q.OnRail(Vector3.zero),"two crossing rails");
+        q.Target=Dummy();q.Attack(true,false,false,.6f);q.Attack(false,false,false,.01f);
+        Near(q.TotalDealt,92,"+20 test branch");
+        Check(!q.Board(p) && !q.Board(q) && q.Momentum==0,"crossing cannot refill");
+        a.Field=new[]{a,p,q};
+        Check(!a.RespawnAs(Bolt),"live class change");
+        a.Kills=4;a.Receive(999,Vector3.back);
+        Check(!a.RespawnAs(Pixie) && !a.RespawnAs((Hero)99),"third slot or invalid");
+        Check(a.RespawnAs(NYX) && a.Kills==4 && a.Ammo==4 && !a.Cast(3) &&
+            a.Clock[3].Remaining==80 && a.HP==90 && a.Armor==30,"new kit starts cold");
+        Check(!a.Ultimate && a.Shield==0 && a.Tempo==0,"previous kit cleared");
+    }
     public static void Run()
     {
         passed=0;
         for(int sex=0;sex<=1;sex++) {
             Shooter(sex);
+            Safety(sex);
             Medic(sex);
             Scout(sex);
             Brawler(sex);

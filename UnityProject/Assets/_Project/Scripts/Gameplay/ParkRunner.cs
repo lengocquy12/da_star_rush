@@ -24,6 +24,19 @@ namespace StarRush
         public event System.Action<Vector3,float> OnFootstep;
         public bool Waiting=>Gear && Gear.Round!=null && !Gear.Round.Running;
         public bool IsDown => knocked>0;
+        Hero? pendingClass;
+        public string RespawnHint {get;private set;}
+        public bool QueueClass(Hero next)
+        {
+            if(!IsDown || !Gear || Gear.Match==null || Waiting || LeagueUI.Blocked)return false;
+            if(!Unit.CanReplace(next)) {
+                RespawnHint="Đội đã đủ 2 "+next;
+                return false;
+            }
+            pendingClass=next;
+            RespawnHint="Hồi sinh với "+next;
+            return true;
+        }
         internal ParkRunner Source {get;set;}
         public int MovesBetweenStations {get;private set;}
         public EquipmentController Gear {get;private set;}
@@ -66,6 +79,13 @@ namespace StarRush
                 (k.dKey.isPressed?1:0) - (k.aKey.isPressed?1:0),
                 (k.wKey.isPressed?1:0) - (k.sKey.isPressed?1:0));
             if (k != null) {
+                if(IsDown && Gear && Gear.Match!=null) {
+                    if(k.digit1Key.wasPressedThisFrame)QueueClass(Hero.Nova);
+                    if(k.digit2Key.wasPressedThisFrame)QueueClass(Hero.Pixie);
+                    if(k.digit3Key.wasPressedThisFrame)QueueClass(Hero.Bolt);
+                    if(k.digit4Key.wasPressedThisFrame)QueueClass(Hero.NYX);
+                    if(k.digit5Key.wasPressedThisFrame)QueueClass(Hero.Lyra);
+                }
                 if (k.qKey.wasPressedThisFrame) UseSkill(0);
                 if (k.eKey.wasPressedThisFrame) UseSkill(1);
                 if (k.fKey.wasPressedThisFrame) UseSkill(3);
@@ -87,7 +107,11 @@ namespace StarRush
         void OnDamage(Fighter attacker)
         {
             if (Unit.Alive) {if(!Abilities[1].Active)body.Hit();}
-            else {knocked=1.05f;body.Action("Knockout",1.05f);}
+            else {
+                knocked=Gear && Gear.Match!=null?3.2f:1.05f;
+                RespawnHint="Hồi sinh với "+Unit.Id;
+                body.Action("Knockout",knocked);
+            }
         }
         public void Warp(Vector3 point)
         {
@@ -96,6 +120,7 @@ namespace StarRush
         }
         public void Reposition(Vector3 point)
         {
+            pendingClass=null;
             MovesBetweenStations++;
             motor.enabled=false; transform.position=point; motor.enabled=true;
             velocity=Velocity=Vector3.zero; grounded=wantDodge=false;
@@ -103,7 +128,14 @@ namespace StarRush
         }
         public void Revive()
         {
-            Unit.Reset(false);winded=false;Reposition(spawn);
+            if(pendingClass.HasValue && Unit.RespawnAs(pendingClass.Value)) {
+                LeagueRoster.Pick((int)Unit.Id);
+                LeagueRoster.Dress(body,LeagueRoster.Current);
+                speed=Unit.Def.Run;sprint=Unit.Def.Sprint;
+                Gear.ReplacePrimary();
+            } else Unit.Reset(false);
+            winded=false;Reposition(spawn);
+            Unit.Point=spawn+Vector3.up;
             body.Action("Respawn",.64f);
         }
         // Subdivide long frames. Animation and foot placement use measured displacement,

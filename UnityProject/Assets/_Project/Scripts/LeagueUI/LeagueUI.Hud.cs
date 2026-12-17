@@ -6,7 +6,12 @@ namespace StarRush
 {
     public sealed partial class LeagueUI
     {
-        static readonly S[] SkillSymbols = { S.Star, S.Shield, S.Next, S.Spark };
+        static S[] SkillSymbols=>Glyphs[(int)LeagueRoster.Profile.Id];
+        static readonly S[][] Glyphs={
+            new[]{S.Star,S.Shield,S.Next,S.Spark},new[]{S.Jump,S.Next,S.Next,S.Star},
+            new[]{S.Glove,S.Spark,S.Next,S.Shield},new[]{S.Turn,S.Scope,S.Next,S.Gem},
+            new[]{S.Spark,S.Heart,S.Next,S.Halo}
+        };
         static readonly string[] SkillKeys = { "Q", "E", "Ctrl", "F" };
         TextMeshProUGUI challenge,practice,personal,protectedInfo;
         RectTransform compass,mark;
@@ -43,11 +48,13 @@ namespace StarRush
             public float width;
             public bool isHealth;
             int value = -1;
+            float priorMaximum;
 
             public void Set(float amount,float maximum=100)
             {
                 int next = Mathf.RoundToInt(Mathf.Clamp01(amount) * maximum);
-                if (value == next) return;
+                if (value == next && priorMaximum==maximum) return;
+                priorMaximum=maximum;
                 value = next;
                 fill.gameObject.SetActive(next > 0);
                 fill.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width * next / maximum);
@@ -100,6 +107,12 @@ namespace StarRush
             practice=Label(goals,"",56,57,278,42,22,Cyan,Left);
             personal=Label(goals,"",17,95,314,36,19,Ice,Left);
             Label(goals,TrainingRound.Choice==Drill.Stars?"Nhặt 6 sao trong 60 giây":"F5  Chơi lại   T  Thử khiên   G  Đệm nhảy",12,134,324,39,18,White);
+            if(TrainingRound.Choice==Drill.Match) {
+                respawnCard=Card(main,"Respawn",582,667,756,109,21);
+                respawnChoice=Label(respawnCard,"",10,4,736,46,29,Gold,Center,true);
+                Label(respawnCard,"1  Nova       2  Pixie       3  Bolt       4  NYX       5  Lyra",10,50,736,44,25,White,Center,true);
+                respawnCard.gameObject.SetActive(false);
+            }
             var shieldStatus=Card(main,"Shield training",703,244,514,54,18);
             protectedInfo=Label(shieldStatus,"",12,0,490,54,25,White,Center,true);
             shieldStatus.gameObject.SetActive(false);
@@ -107,8 +120,9 @@ namespace StarRush
             timer = Label(clock, "00:00", 8, 1, 174, 46, 36, White, Center, true);
             modeTitle=Label(clock, "LUYỆN TẬP", 9, 44, 172, 30, 18, Gold, Center, true);
             var player = Card(main, "Nova", 46, 872, 442, 161, 25);
-            Avatar(player, portrait, 24, 23, 115);
-            Label(player, LeagueRoster.Profile.Id.ToString().ToUpperInvariant(), 156, 12, 135, 46, 31, White, Left, true);
+            shownClass=LeagueRoster.Profile.Id;
+            activePortrait=Avatar(player, portrait, 24, 23, 115);
+            activeName=Label(player, LeagueRoster.Profile.Id.ToString().ToUpperInvariant(), 156, 12, 135, 46, 31, White, Left, true);
             var health = Label(player, "100 / 100", 290, 13, 126, 45, 22, White, Right);
             hp = Bar(player, "Health", 154, 62, 263, 24, Green, health, true);
             Icon(player, S.Shield, 155, 99, 30, White);
@@ -234,6 +248,30 @@ namespace StarRush
             feed[0].transform.parent.gameObject.SetActive(true);
         }
 
+        Hero shownClass;
+        LeaguePlate activePortrait;
+        RectTransform respawnCard;
+        TextMeshProUGUI activeName,respawnChoice;
+        void UpdateClass(Fighter u)
+        {
+            if(respawnCard) {
+                if(respawnCard.gameObject.activeSelf!=runner.IsDown)respawnCard.gameObject.SetActive(runner.IsDown);
+                if(runner.IsDown)respawnChoice.text=runner.RespawnHint;
+            }
+            if(shownClass==u.Id)return;
+            shownClass=u.Id;
+            activePortrait.art=runner.body.Look.Portrait;
+            activePortrait.SetAllDirty();
+            activeName.text=u.Id.ToString().ToUpperInvariant();
+            item=-1;ammo.color=Gold;
+            for(int i=0;i<skills.Length;i++) {
+                var skill=skills[i];
+                skill.icon.symbol=SkillSymbols[i];skill.icon.SetVerticesDirty();
+                skill.phase=(AbilityPhase)(-1);
+                skill.frame.name=u.Def.Kit[i].Title;
+            }
+        }
+
         void LateUpdate()
         {
             if (!playing || !runner || Blocked) return;
@@ -241,6 +279,7 @@ namespace StarRush
             needle.anchoredPosition = new Vector2(122 + Mathf.Clamp(pos.x, -48, 48) * RadarScale,
                 -122 + Mathf.Clamp(pos.z, -32, 32) * RadarScale);
             needle.localRotation = Quaternion.Euler(0, 0, -(view ? view.eulerAngles.y : runner.transform.eulerAngles.y));
+            UpdateClass(runner.Unit);
             if(runner.Gear && runner.Gear.Round!=null)CombatHud(runner.Gear,runner.Gear.Round);
             var u=runner.Unit;
             Locate(u);
@@ -339,7 +378,7 @@ namespace StarRush
                     shownProtection=state;
                     protectedInfo.color=state==-3?C(0xFFA89D):Cyan;
                     if(state==-2)protectedInfo.text="Đã chặn xung   /   HP an toàn";
-                    else if(state==-3)protectedInfo.text="Trúng xung   /   Nhấn E để bảo vệ";
+                    else if(state==-3)protectedInfo.text=runner.Unit.Id==Hero.Nova?"Trúng xung   /   Nhấn E để bảo vệ":"Trúng xung   /   Né khỏi vòng đỏ";
                     else protectedInfo.SetText("Thử khiên   /   Xung tiếp theo   {0:1} s",state*.1f);
                 }
             }

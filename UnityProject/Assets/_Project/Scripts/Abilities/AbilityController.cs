@@ -20,7 +20,7 @@ namespace StarRush
     {
         public readonly AbilityDefinition Spec;
         public float Remaining { get; internal set; }
-        public float ActiveLeft => Mathf.Max(0,Remaining-(Spec.Cooldown-Spec.Duration));
+        public float ActiveLeft => Ended ? 0 : Mathf.Max(0,Remaining-(Spec.Cooldown-Spec.Duration));
         public bool Active => Uses>0 && ActiveLeft>0 && !Ended;
         internal bool Ended;
         public AbilityPhase Phase => !Available ? AbilityPhase.Disabled : Remaining<=0 ? AbilityPhase.Ready :

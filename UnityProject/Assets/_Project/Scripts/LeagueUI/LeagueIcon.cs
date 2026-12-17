@@ -7,7 +7,7 @@ namespace StarRush
     {
         None, Home, Shirt, Bag, Shield, Trophy, Friends, Tasks, Bell, Flag,
         Mail, Settings, Star, Gem, Next, Close, Check, Turn, Map, Spark,
-        Arrow, Help, Jump, Cross, Heart, Info, Chart, Clock, Pause, Lock, Pulse, Bubble, Glove
+        Arrow, Help, Jump, Cross, Heart, Info, Chart, Clock, Pause, Lock, Pulse, Bubble, Glove, Bow, Scope, Halo
     }
 
     // The same 24-unit construction grid as the project's icon sheet. Each
@@ -112,6 +112,17 @@ namespace StarRush
                     Badge(12, 15, 4, 11, 4, 21, 20, 21, 20, 11, 4, 11);
                     Badge(12, 9, 2, 7, 22, 7, 22, 12, 2, 12, 2, 7);
                     Stroke(12, 11, 12, 15); break;
+                case LeagueSymbol.Bow:
+                    Stroke(3,4,10,5,15,9,19,14,20,21,3,4);
+                    Stroke(4,20,21,3);Stroke(15,3,21,3,21,9);break;
+                case LeagueSymbol.Scope:
+                    Dot(12,12,9,color);Dot(12,12,7,fill);Dot(12,12,1.6f,color);
+                    Stroke(1,12,7,12);Stroke(17,12,23,12);
+                    Stroke(12,1,12,7);Stroke(12,17,12,23);break;
+                case LeagueSymbol.Halo:
+                    Dot(12,12,9,color);Dot(12,12,7,fill);
+                    Stroke(7,12,17,12);Stroke(12,7,12,17);
+                    Dot(12,3,2.5f,color);Dot(4.2f,16.5f,2.5f,color);Dot(19.8f,16.5f,2.5f,color);break;
                 case LeagueSymbol.Shield:
                     Badge(12, 11, 12, 2, 21, 5, 20, 14, 17, 18, 12, 22, 7, 18, 4, 14, 3, 5, 12, 2);
                     Stroke(13, 6, 9, 12, 14, 12, 11, 17); break;

@@ -10,6 +10,32 @@ namespace StarRush
         public Camera lens;
         float zoom=1, angle=160, spin;
         bool drag;
+        NovaMotion actor;
+        CombatArt art;
+        Transform right,tool;
+        Hero equipped=(Hero)(-1);
+        void Start()
+        {
+            actor=model.GetComponent<NovaMotion>();
+            art=gameObject.AddComponent<CombatArt>();
+            foreach(var b in actor.rig.GetComponentsInChildren<Transform>())if(b.name=="HandR")right=b;
+        }
+        void Preview()
+        {
+            if(!right || actor.Look.Class==null)return;
+            var role=actor.Look.Class.Id;
+            if(equipped!=role) {
+                if(tool){Destroy(tool.gameObject);tool=null;}
+                equipped=role;
+                if(role!=Hero.Bolt)tool=art.Model(EquipmentController.Loadout(role).Model,model);
+            }
+            if(!tool)return;
+            Vector3 at=right.position+model.forward*.076f+model.right*.066f;
+            if(role==Hero.Lyra)at+=model.right*.156f+Vector3.up*(.14f+.042f*Mathf.Sin(Time.time*3));
+            var rot=role==Hero.Lyra?Quaternion.Euler(0,Time.time*64,0):role==Hero.Pixie?
+                Quaternion.Euler(0,85,-9):Quaternion.Euler(26,38,0);
+            tool.SetPositionAndRotation(at,model.rotation*rot);
+        }
         void Update()
         {
             var m=Mouse.current;
@@ -25,6 +51,7 @@ namespace StarRush
         }
         void LateUpdate()
         {
+            Preview();
             float dt=Time.unscaledDeltaTime;
             float target=28/zoom*Mathf.Max(1,1.46f/lens.aspect);
             lens.fieldOfView=Mathf.Lerp(lens.fieldOfView,target,1-Mathf.Exp(-dt*11));

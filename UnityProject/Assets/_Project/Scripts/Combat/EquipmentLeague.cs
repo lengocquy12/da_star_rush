@@ -108,7 +108,7 @@ namespace StarRush
         }
         void Synchronize()
         {
-            if(Unit.Id==Hero.Lyra && !runner.Source && !PolishProbe.Running && Keyboard.current!=null &&
+            if(Match==null && Unit.Id==Hero.Lyra && !runner.Source && !PolishProbe.Running && Keyboard.current!=null &&
                 Keyboard.current.hKey.wasPressedThisFrame && Bots[2].Unit.Team==0)Bots[2].Unit.HP=32;
             if(sidearm) {
                 var k=Keyboard.current;
@@ -157,6 +157,7 @@ namespace StarRush
             LastDamage=damage;LastRange=Vector3.Distance(Unit.Point,target.Point);ReportLeft=1.2f;
             Hit=.19f;
             if(cleared)Completed++;
+            if(Match!=null)Round.DuelScore(cleared);
             foreach(var bot in Bots)if(bot.Unit==target) {
                 bot.React(runner.Fx.Pool);
                 Round.Shot(bot,cleared);

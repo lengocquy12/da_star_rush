@@ -2,22 +2,22 @@ using UnityEngine;
 
 namespace StarRush
 {
-    public enum Drill { Free, Ten, Slide, Stars, Link, Score, Endurance }
+    public enum Drill { Free, Ten, Slide, Stars, Link, Score, Endurance, Match }
 
     // Statistics and rules live here, independent of the canvas. A round owns its score
     // until replay, even if Nova is knocked out or a practice target respawns.
     public sealed class TrainingRound
     {
         public static Drill Choice;
-        public static readonly string[] Titles={"Tự do","Mười mục tiêu","Di động","Săn sao","Phối hợp","Bứt phá","Sức bền"};
+        public static readonly string[] Titles={"Tự do","Mười mục tiêu","Di động","Săn sao","Phối hợp","Bứt phá","Sức bền","Đấu 5v5"};
         public static readonly string[] Goals={"Khám phá sân và thử trang bị","Hạ 10 robot","Hạ 6 robot di chuyển","Nhặt 6 sao trong 60 giây",
-            "Dùng Q, E, Ctrl trong 5 giây và đỡ 1 xung","Ghi điểm trong 60 giây","Ghi điểm trong 100 giây"};
+            "Dùng Q, E, Ctrl trong 5 giây và đỡ 1 xung","Ghi điểm trong 60 giây","Ghi điểm trong 100 giây","5 đấu 5 trong 100 giây"};
         public Drill Mode {get;private set;}
         public string Title=>Titles[(int)Mode];
         public bool CourseMode=>Mode==Drill.Free || Mode==Drill.Stars;
         public bool Free=>Mode==Drill.Free;
         public bool Running=>!Ended && Countdown<=0;
-        public float Limit=>Mode==Drill.Score || Mode==Drill.Stars?60:Mode==Drill.Endurance?100:0;
+        public float Limit=>Mode==Drill.Score || Mode==Drill.Stars?60:Mode==Drill.Endurance || Mode==Drill.Match?100:0;
         public float Countdown {get;private set;}
         public float TimePlayed {get;private set;}
         public int Score {get;private set;}
@@ -79,6 +79,13 @@ namespace StarRush
                 Linked=true; Score+=150; Award("Liên hoàn Q + E + Ctrl   +150");
             }
         }
+        public void DuelScore(bool clear)
+        {
+            if(!Running)return;
+            chain=3;Combo++;Peak=Mathf.Max(Peak,Combo);
+            Score+=clear?110:10;
+            if(clear)Award("Hạ mục tiêu   +110");
+        }
         public void Shot(TrainingBot robot,bool clear)
         {
             if(!Running)return;
@@ -108,7 +115,7 @@ namespace StarRush
             if(stars>previousStars) {
                 Score+=(stars-previousStars)*50;previousStars=stars;Award("Thu thập sao   +50");
             }
-            if(!Free && Mode!=Drill.Stars && (NextWave-=dt)<=0) {
+            if(Mode!=Drill.Match && !Free && Mode!=Drill.Stars && (NextWave-=dt)<=0) {
                 NextWave=Mode==Drill.Link?4:8;
                 weapon.EmitWave();
             }

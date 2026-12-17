@@ -18,10 +18,11 @@ namespace StarRush
     // One copy per participant. This simulation is shared by the Player, Pip and the match runner.
     public sealed partial class Fighter
     {
-        public readonly ClassDefinition Def;
+        public ClassDefinition Def {get;private set;}
         public readonly AbilityController Clock;
         public readonly int Team;
-        public readonly float MaxHP,MaxArmor;
+        public float MaxHP {get;private set;}
+        public float MaxArmor {get;private set;}
         public Hero Id=>Def.Id;
         public float HP,Armor,Shield,Temporary,Stamina;
         public bool Alive=>HP>0;
@@ -40,15 +41,35 @@ namespace StarRush
         public string Reason;
         public float Notice;
         public bool Ultimate=>Clock[3].Active;
+        public float Blast {get;}
         public float Rate=>6*(1+(Ultimate?.2f:0)+(Tempo>0?(Ultimate?TrialRules.NovaExtra:.10f):0));
         public float Speed(bool sprint)=> (sprint && !Scoped?Def.Sprint:Def.Run)*SpeedFactor;
         public float SpeedFactor=>SlowFactor*(Id==Hero.Nova && Clock[0].Active?1.24f:Id==Hero.Bolt && Ultimate?1.15f:Scoped?.45f:1);
-        public Fighter(Hero hero,int team=0,AbilityController clock=null,float hp=0,float armor=-1)
+        public Fighter(Hero hero,int team=0,AbilityController clock=null,float hp=0,float armor=-1,float blast=TrialRules.PixieBlast)
         {
+            Blast=blast;
             Team=team;Def=ClassDefinition.Get((int)hero);
             Clock=clock??new AbilityController();Clock.Configure(hero);
             MaxHP=hp>0?hp:Def.HP;MaxArmor=armor>=0?armor:Def.Armor;
             Reset();
+        }
+        public bool CanReplace(Hero next)
+        {
+            if(Alive || (uint)next>(uint)Hero.Lyra)return false;
+            int count=0;
+            foreach(var f in Field)
+                if(f!=null && f!=this && f.Team==Team && f.Id==next && ++count==2)return false;
+            return true;
+        }
+        // Preserve references held by the match and its counters. A new kit pays its full F cost.
+        public bool RespawnAs(Hero next)
+        {
+            if(next==Id || !CanReplace(next))return false;
+            Def=ClassDefinition.Get((int)next);
+            MaxHP=Def.HP;MaxArmor=Def.Armor;
+            Clock.Configure(next);
+            Reset(false);
+            return true;
         }
         public void Reset(bool newRound=true)
         {
@@ -63,18 +84,18 @@ namespace StarRush
             Impulse=GroundWave=Launch=0;Block=Smash=exhausted=false;StopPunch();
             Momentum=DrawTime=RayTime=Storm=AirDash=BurstTime=FromRain=FromRail=FromSpeed=stopped=0;
             DoubleJump=Drawing=bowBlock=false;
-            Target=null;Stamina=100;Streak=0;Ammo=Id==Hero.NYX?4:30;
+            Target=null;Grounded=true;Stamina=100;Streak=0;Ammo=Id==Hero.NYX?4:30;
         }
         public static float Down(float value,float dt)=>value<=dt+.000025f?0:value-dt;
         public void Tick(float dt)
         {
             if(!Alive || dt<=0)return;
-            if(Slow>0 || Slower>0)Controlled+=Mathf.Min(dt,Mathf.Max(Slow,Slower));
+            Controlled+=Mathf.Min(dt,Mathf.Max(Launch,Mathf.Max(Slow,Slower)));
             Slow=Down(Slow,dt);Slower=Down(Slower,dt);Dart=Down(Dart,dt);
             if(Id==Hero.Lyra)LyraTick(dt);
             if(Id==Hero.NYX)NyxTick(dt);
             GroundWave=Down(GroundWave,dt);
-            if(Launch>0){Controlled+=Mathf.Min(dt,Launch);Launch=Down(Launch,dt);}
+            if(Launch>0)Launch=Down(Launch,dt);
             if(Id==Hero.Pixie)PixieTick(dt);
             Clock.Tick(dt);Notice=Down(Notice,dt);
             Delay=Mathf.Max(-dt,Delay-dt);

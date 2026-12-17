@@ -1,24 +1,29 @@
 # Star Rush Online • Unity Windows PC
 
-Star Rush Online v0.4 là game TPS chibi 3D luyện tập cá nhân trên Windows x64. Chọn thử thách ở sảnh, điều khiển Nova trong Sky Park, đổi giữa ba trang bị và luyện kỹ năng với robot Pip. Điểm, độ chính xác, chuỗi trúng và kỷ lục được tính từ lượt chơi cục bộ.
+Star Rush Online v0.4.6 là bản thử TPS chibi 3D cho Windows x64. Chọn một trong năm lớp, luyện tập ở Sky Park hoặc chơi 5v5 cùng chín bot trên máy. Điểm và hồ sơ được lưu cục bộ.
 
-[Chơi, kiểm thử và hiệu năng v0.4](docs/PHASE_04_COMBAT.md) · [Kỹ năng, âm thanh và kiểm thử v0.3](docs/PHASE_03_GAME_FEEL.md)
+[Tiến độ và kiểm thử v0.4.6](docs/PHASE_04.md) · [Dữ liệu từng lượt](evidence/League/matrix.csv) · [Sân tập Nova v0.4](docs/PHASE_04_COMBAT.md) · [Âm thanh và điều khiển v0.3](docs/PHASE_03_GAME_FEEL.md)
 
-![Nova phát xung trong Sky Park](evidence/Phase04/Pulse.png)
-
-[Ảnh sảnh](evidence/Phase02/Lobby-1080.png) · [Video v0.2, 32 giây](evidence/Phase02/Nova-SkyPark.mp4) · [Hiệu năng v0.2](docs/PHASE_02.md) · [Dọn kho v0.2.1](docs/REPOSITORY_CLEANUP.md)
+![Chọn Pixie nữ trong sảnh Unity](evidence/League/Lobby.png)
 
 ## Chơi trên Windows
 
-Trên máy phát triển, chạy `D:\AvatarStar\Builds\Windows\StarRush_v0.4\StarRush.exe`. Nếu chuyển máy, giải nén toàn bộ ZIP cùng tên. EXE cần thư mục dữ liệu và thư viện đi kèm. Build và ZIP được lưu cục bộ. Các video kiểm chứng v0.4 lưu cục bộ trong `TestResults/Feel/Final04/`.
+Mở `D:\AvatarStar\Builds\Windows\StarRush_v0.4.6\StarRush.exe`. Nếu chuyển máy, giải nén toàn bộ `StarRush_v0.4.6.zip` rồi chạy EXE bên trong. Giữ nguyên thư mục dữ liệu và thư viện đi kèm. Video thử kỹ năng và 5v5 lưu tại `TestResults/Feel/Release46/StarRush_v0.4.6_Gameplay.mp4`.
 
-- Trong sảnh, kéo để xoay, cuộn để thu phóng. Chọn **Ngoại hình** để đổi màu rồi bấm **Vào sân** hoặc **Enter**.
-- **WASD** chạy, **Alt trái** đi bộ, **Shift trái + W** tăng tốc, **Space** nhảy, **Ctrl trái** né. **Q** hồi năng lượng và tăng tốc 24% trong 3 giây. **E** chặn xung trong 4 giây.
-- **Chuột trái** phát xung, **chuột phải** tập trung, **1 / 2 / 3** chọn Pulse Blaster, Bubble Cannon hoặc Plasma Glove, **R** nạp năng lượng.
-- **F5** bắt đầu lại thử thách. Ở chế độ tự do, **T** tới khu thử lá chắn và **G** tới đệm nhảy. Giữ W để rời đệm sau khi bật lên. Chạy qua các vòng xanh để tính giờ.
-- Vào **Cài đặt → Âm thanh và nhạc** để chỉnh năm mức âm lượng hoặc tắt tiếng.
-- Di chuột để nhìn, **V** đổi vai. **Tab** bật bảng điểm, **F1** trợ giúp, **F3** thông số.
-- **Esc** mở menu, **L** trong menu để về sảnh. Từ sảnh bấm **Esc** và chọn **Thoát trò chơi**.
+Trong sảnh, chọn lớp, chọn Nam hoặc Nữ, kéo để xoay, cuộn để thu phóng rồi chọn **Thử động tác**. Mỗi lớp lưu ngoại hình riêng. Bấm **Vào sân** hoặc **Enter**. Bắt đầu bằng **Tự do** để thử với Pip. **Đấu 5v5** có nút đổi đội hình. Trận kéo dài 100 giây. Khi bị hạ, bấm phím số từ 1 đến 5 theo thứ tự bảng để đổi lớp lúc hồi sinh. Tối đa hai người cùng lớp ở mỗi đội. F hồi từ đầu khi bắt đầu trận hoặc đổi lớp.
+
+| Lớp | Thử vũ khí | Q / E / F |
+|---|---|---|
+| Nova | Giữ chuột trái để bắn, phải để ngắm, R nạp. Trong sân tập có thể thử thêm hai trang bị bằng 2 và 3, về súng chính bằng 1 | Tăng tốc / Khiên 60 điểm / Bắn nhanh và không tốn đạn |
+| Pixie | Chạy lấy đà, giữ và thả trái để bắn cung. R hủy | Nhảy thêm khi trên không / Ray trượt / Mưa sao |
+| Bolt | Giữ trái để đấm, phải để đỡ trước mặt, nhảy rồi đánh lúc đang trên không | Lao tới / Hất tung / Giáp tạm và tăng tốc |
+| NYX | Giữ phải tụ lực, bấm trái bắn, bỏ ngắm để đổi sang súng ngắn. Trong Tự do dùng [ và ] đổi cự ly hai Pip | Lướt ẩn / Phi tiêu / Săn đêm. Ngắm địch trước khi dùng E và F |
+| Lyra | Trái đánh, giữ phải khi ngắm đồng minh để truyền máu, R ngắt. Trong Tự do nhấn H để đặt lại HP của Pip đồng minh | Sóng làm chậm / Vùng hồi / Kết giới |
+
+- **WASD** chạy, **Alt trái** đi bộ, **Shift trái + W** tăng tốc, **Space** nhảy, **Ctrl trái** né. Di chuột để nhìn, **V** đổi vai.
+- **F5** chơi lại. Trong Tự do, **T** tới khu thử lá chắn, **G** tới đệm nhảy. Giữ W để rời đệm. Chạy qua các vòng xanh để tính giờ.
+- **Tab** bảng điểm, **F1** trợ giúp, **F3** thông số. **Esc** tạm dừng, **L** trong menu để về sảnh. Từ sảnh bấm **Esc** và chọn **Thoát trò chơi**.
+- Trong **Cài đặt → Âm thanh và nhạc** có năm mức âm lượng và nút tắt tiếng.
 
 Máy đã kiểm thử dùng Windows 11 x64, Direct3D 11, Core i5-10400, RAM 16 GB và UHD 630. Chưa xác định cấu hình tối thiểu. Trên máy này, nên chọn 720p mức Vừa. 1080p mức Vừa có thể giảm dưới 60 FPS khi dùng nhiều kỹ năng.
 
@@ -48,7 +53,7 @@ Nếu chỉ có file con trỏ nhỏ thay cho FBX, ảnh hoặc BLEND, cần ho�
 
 Thêm thư mục **UnityProject** vào Unity Hub. Mở [Boot](UnityProject/Assets/_Project/Scenes/Boot.unity), nhấn Play để qua [MainLobby](UnityProject/Assets/_Project/Scenes/MainLobby.unity) và [GameplayTest](UnityProject/Assets/_Project/Scenes/GameplayTest.unity). Lưu các scene đang chỉnh trước khi kiểm tra.
 
-Chọn **Star Rush → Validate Windows** rồi **Star Rush → Build Windows**. Mỗi bản xuất dùng thư mục riêng dưới `Builds/Windows`. Nếu tên đã tồn tại, công cụ thêm hậu tố số. Có thể dùng `python tools/package_windows.py StarRush_v0.4` để đóng gói và đối chiếu từng tệp. Thay tên bằng thư mục thực vừa build nếu có hậu tố.
+Chọn **Star Rush → Validate Windows** rồi **Star Rush → Build Windows**. Mỗi bản xuất dùng thư mục riêng dưới `Builds/Windows`. Nếu tên đã tồn tại, công cụ thêm hậu tố số. Có thể dùng `python tools/package_windows.py StarRush_v0.4.6` để đóng gói và đối chiếu từng tệp. Thay tên bằng thư mục thực vừa build nếu có hậu tố.
 
 ### Kiểm thử
 
@@ -60,11 +65,15 @@ $blender = 'D:\Tools\Blender\blender-4.5.18-windows-x64\blender.exe'
 & $blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python tools/nova_check.py
 python tools/verify_delivery.py
 .\tools\test_windows.ps1 -Editor 'D:\Unity\Hub\Editor\6000.3.30f1\Editor\Unity.exe'
-python tools/verify_delivery.py --build Builds/Windows/StarRush_v0.4
-.\tools\test_gamefeel.ps1 -Player .\Builds\Windows\StarRush_v0.4\StarRush.exe -Mode saveProfile,loadProfile,combat,stress04
+python tools/verify_delivery.py --build Builds/Windows/StarRush_v0.4.6
+.\tools\test_gamefeel.ps1 -Player .\Builds\Windows\StarRush_v0.4.6\StarRush.exe -Run Check46 -Mode teams,league,first,saveProfile,loadProfile,combat,motion,classFilm
+python tools/package_gameplay.py TestResults/Feel/Check46/classFilm
+python tools/verify_league.py TestResults/Feel/Check46 evidence/League/matrix.csv
 ```
 
-Script PowerShell chạy kiểm tra tham chiếu, Control Test, build và smoke test. Để chỉ thử bản chạy đã có, dùng `.\tools\test_windows.ps1 -Player .\Builds\Windows\StarRush_v0.4\StarRush.exe`. Kết quả mới nằm trong `TestResults/`. Chỉ đưa bằng chứng đại diện đã chọn vào [evidence](evidence/).
+Để chạy lại kiểm tra logic và ma trận 128 lượt, chọn **Star Rush → Check league and export matrix** trong Unity. Thay đường dẫn CSV lưu mẫu trong lệnh trên bằng tệp vừa sinh tại `TestResults/League/<lần chạy>/matrix.csv`. Dùng tên mới cho mỗi lần chạy PowerShell. Cần Pillow và FFmpeg để kiểm tra ảnh và đóng gói video. Có thể chỉ định đường dẫn FFmpeg qua `--ffmpeg`.
+
+Script PowerShell chạy kiểm tra tham chiếu, Control Test, build và smoke test. Để chỉ thử bản chạy đã có, dùng `.\tools\test_windows.ps1 -Player .\Builds\Windows\StarRush_v0.4.6\StarRush.exe`. Kết quả mới nằm trong `TestResults/`. Chỉ đưa bằng chứng đại diện đã chọn vào [evidence](evidence/).
 
 ## Cấu trúc mã và tài nguyên
 
@@ -74,6 +83,7 @@ Script PowerShell chạy kiểm tra tham chiếu, Control Test, build và smoke 
 | [Editor](UnityProject/Assets/_Project/Editor/) và [Tests](UnityProject/Assets/_Project/Tests/) | Kiểm tra tài nguyên và scene, build Windows, Play Mode |
 | [Art](UnityProject/Assets/_Project/Art/) và [Animations](UnityProject/Assets/_Project/Animations/) | Tệp nhập chính thức, texture dùng trong game, FBX, controller và mask. Giữ file .meta cạnh tài nguyên |
 | [Concept](Assets/_Project/Art/) và [nguồn hình](design/IMAGEGEN.md) | Tranh tham chiếu riêng. Ảnh đã tích hợp chỉ lưu một bản trong Art của Unity |
+| [Blender năm lớp](design/League/) và [tài nguyên game](UnityProject/Assets/_Project/Resources/League/) | Mười ngoại hình có rig, chân dung và các mẫu trang bị. Nguồn dựng trong `tools/league_models.py`, `tools/league_arms.py` và `tools/league_audio.py` |
 | [Blender Nova](design/Characters/Nova.blend) và [blockout](design/Blockouts/) | Nguồn có thể chỉnh sửa. FBX của Nova, Sky Park và League Beacon nằm trong Unity. Công cụ dựng thử xuất vào `local/exports/` |
 | [Tài liệu](docs/) | [Tầm nhìn](docs/GameDesign/01_GAME_VISION.md), [giao diện](docs/UIUX/07_UI_UX_DESIGN.md), [kiến trúc](docs/Architecture/09_TECHNICAL_ARCHITECTURE.md) và [phạm vi MVP](docs/Roadmap/14_MVP_SCOPE.md) |
 

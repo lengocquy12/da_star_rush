@@ -5,17 +5,16 @@ namespace StarRush
 {
     public sealed partial class LeagueUI
     {
-        void Avatar(Transform p, Texture2D sheet, float x, float y, float size)
+        LeaguePlate Avatar(Transform p, Texture2D sheet, float x, float y, float size)
         {
             var rim = Plate(p, "Portrait", x, y, size, size, size / 2, C(0x397FE4), Navy, White, 3, 4);
             if(sheet==portrait) {
-                Image(rim.transform,LeagueRoster.Current.Portrait,4,4,size-8,size-8,size/2,new Rect(0,0,1,1));
-                return;
+                return Image(rim.transform,LeagueRoster.Current.Portrait,4,4,size-8,size-8,size/2,new Rect(0,0,1,1));
             }
             float u = sheet == pixie ? .13f : .122f;
             const float span = .186f;
             float v = sheet ? span * sheet.width / sheet.height : .37f;
-            Image(rim.transform, sheet, 4, 4, size - 8, size - 8, size / 2, new Rect(u - span * .5f, 1 - v, span, v));
+            return Image(rim.transform, sheet, 4, 4, size - 8, size - 8, size / 2, new Rect(u - span * .5f, 1 - v, span, v));
         }
 
         void Equipment(Transform p, int index, float x, float y, float size)

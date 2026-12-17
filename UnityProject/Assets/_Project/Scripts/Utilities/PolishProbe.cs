@@ -67,6 +67,12 @@ namespace StarRush
             yield return new WaitForSecondsRealtime(2.55f);
             if(SceneManager.GetActiveScene().name!="MainLobby") { Application.Quit(14); yield break; }
             Debug.Log("PROBE lobby");
+            if(Application.isBatchMode && (mode=="league" || mode=="classFilm" || mode=="teams")) {
+                if(mode=="teams")yield return MatchTest(false);
+                else yield return ClassTrial(mode=="classFilm");
+                Debug.Log("PROBE finished "+mode);
+                Application.Quit(failures==0?0:15);yield break;
+            }
             Capture("Lobby.png",Screen.width,Screen.height);
             if(mode=="first")TrainingRound.Choice=Drill.Ten;
             bool filming=mode=="showcase" || mode=="continuous";
@@ -102,7 +108,7 @@ namespace StarRush
                 Capture("Pip.png");
                 tool.Trigger=true;
                 yield return Frames(4);
-                Expect(bot.Life==4 && tool.Hits==1 && tool.Energy==17,"Impact on Pip, grip error "+tool.ReachError+" emitter "+tool.Origin+" impact "+tool.Impact);
+                Expect(bot.Life==4 && tool.Hits==1 && tool.Energy==29,"Impact on Pip, grip error "+tool.ReachError+" emitter "+tool.Origin+" impact "+tool.Impact);
                 Capture("Pulse.png");
                 yield return Frames(21);
                 tool.Trigger=false;

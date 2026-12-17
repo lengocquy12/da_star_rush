@@ -60,6 +60,8 @@ namespace StarRush
         float cooldown,shock;
         Vector3 source;
         TrainingBot beacon;
+        public LocalMatch Match {get;private set;}
+        Fighter rival;
         bool blocked;
         public bool SignalVisible=>beacon!=null && beacon.Ready;
         public float Fold=>1-Mathf.Abs(Swap/.21f-1);
@@ -82,16 +84,31 @@ namespace StarRush
             runner=GetComponent<ParkRunner>();
             eye=Camera.main;
             var art=runner.Source?runner.Source.GetComponent<CombatArt>():gameObject.AddComponent<CombatArt>();
-            primary=Loadout(Unit.Id);
             animationRig=new EquipmentAnimation(runner);
-            for(int i=0;i<models.Length;i++)models[i]=art.Model(i==0?primary.Model:EquipmentDefinition.Kit[i].Model,animationRig.Grip);
-            if(Unit.Id==Hero.NYX)sidearm=art.Model("Sidearm",animationRig.Grip);
-            if(Unit.Id==Hero.Bolt)models[0].localScale=Vector3.one*.001f;
+            EquipPrimary(art);
+            for(int i=1;i<models.Length;i++)models[i]=art.Model(EquipmentDefinition.Kit[i].Model,animationRig.Grip);
             Bots=new TrainingBot[runner.Source?0:5];
             for(int i=0;i<Bots.Length;i++)Bots[i]=new TrainingBot(art,eye.transform);
             Round=new TrainingRound(runner,this);
             BindLeague();
             Restart();
+        }
+        void EquipPrimary(CombatArt art)
+        {
+            primary=Loadout(Unit.Id);
+            models[0]=art.Model(primary.Model,animationRig.Grip);
+            if(Unit.Id==Hero.NYX)sidearm=art.Model("Sidearm",animationRig.Grip);
+            if(Unit.Id==Hero.Bolt)models[0].localScale=Vector3.one*.001f;
+        }
+        public void ReplacePrimary()
+        {
+            models[0].gameObject.SetActive(false);Destroy(models[0].gameObject);
+            if(sidearm){sidearm.gameObject.SetActive(false);Destroy(sidearm.gameObject);sidearm=null;}
+            runner.body.Veil(false);
+            Slot=pending=0;
+            Trigger=Zoom=Refill=Locked=blocked=false;
+            Focus=Hit=Flash=Empty=cooldown=Reload=Swap=ReportLeft=0;
+            EquipPrimary(GetComponent<CombatArt>());
         }
         public void Restart()
         {
@@ -107,6 +124,11 @@ namespace StarRush
             foreach(var bot in Bots)bot.Hide();
             ResetLeague();
             if(runner.Source || Round.Mode==Drill.Stars)return;
+            if(Round.Mode==Drill.Match) {
+                if(Match==null)Match=new LocalMatch(runner,runner.GetComponent<CombatArt>(),eye.transform);
+                else Match.Reset();
+                return;
+            }
             bool moving=Round.Mode==Drill.Slide;
             Bots[0].Spawn(new Vector3(-13.3f,1.35f,Round.Free?-4.5f:-2.86f),moving?RobotKind.Slider:RobotKind.Anchor);
             Bots[1].Spawn(new Vector3(-10.6f,1.67f,.54f),RobotKind.Slider,1.3f);
@@ -145,6 +167,7 @@ namespace StarRush
             if(!runner.Source)Round.Tick(dt);
             shock=Mathf.Max(0,shock-dt);
             if(Round.Ended)return;
+            if(Match!=null && Round.Running)Match.Tick(Round.TimePlayed,dt);
             foreach(var bot in Bots)bot.Step(dt,runner.Fx.Pool);
             InputTick();
             Synchronize();
@@ -153,8 +176,8 @@ namespace StarRush
             Focus=Mathf.MoveTowards(Focus,Zoom?1:0,dt*7);
             Hit=Mathf.Max(0,Hit-dt); Flash=Mathf.Max(0,Flash-dt);
             Empty=Mathf.Max(0,Empty-dt);cooldown=Mathf.Max(0,cooldown-dt);
-            if(runner.IsDown) {Trigger=Refill=false;Select=-1;Reload=0;}
-            if(Unit.Id==Hero.Nova && Select>=0 && Select<models.Length && Select!=Slot && Swap<=0) {
+            if(runner.IsDown) {Trigger=Zoom=Refill=false;Select=-1;Focus=Reload=0;}
+            if(Match==null && Unit.Id==Hero.Nova && Select>=0 && Select<models.Length && Select!=Slot && Swap<=0) {
                 pending=Select;Reload=runner.Unit.Reload=0;Swap=.42f;mix.Play(Cue.Switch,.51f);
             }
             Select=-1;
@@ -180,17 +203,18 @@ namespace StarRush
             var path=aimPoint-start;
             var end=Trace(new Ray(start,path.normalized),Mathf.Min(path.magnitude+.02f,Spec.Reach),out var victim);
             // A camera over cover must never allow an emitter to reach through it.
+            var hitActor=rival;
             var chest=transform.position+Vector3.up*1.02f;
             var wall=Trace(new Ray(chest,start-chest),Vector3.Distance(chest,start),out var close);
             blocked=(wall-start).sqrMagnitude>.0001f;
-            if(blocked) { end=wall; victim=close; }
-            if(Vector3.Dot(path,ray.direction)<0) {victim=null;blocked=true;end=aimPoint;}
-            Locked=victim!=null;
-            runner.Unit.Target=victim?.Unit;
+            if(blocked) {hitActor=rival; end=wall; victim=close; }
+            if(Vector3.Dot(path,ray.direction)<0) {victim=null;hitActor=null;blocked=true;end=aimPoint;}
+            Locked=victim!=null || hitActor!=null;
+            runner.Unit.Target=hitActor??victim?.Unit;
             runner.Unit.Aim=end;
             if(Slot==0) {
                 FireLeague(start,end,dt,reloadInput);
-                if(Unit.Id==Hero.Lyra)Fighter.Support(Unit.Field,dt);
+                if((Unit.Id==Hero.Lyra || Match!=null) && Round.Running)Fighter.Support(Unit.Field,dt);
                 return;
             }
             if(!Trigger || Swap>0 || Reload>0 || cooldown>0 || runner.IsDown)return;
@@ -229,12 +253,14 @@ namespace StarRush
                 if(length>=range)continue;
                 victim=b;range=length;
             }
+            if(Match!=null)rival=Match.Trace(ray,ref range,Unit.Id==Hero.Lyra && Zoom);
             return ray.GetPoint(range);
         }
         public void Draw(VFXPool pool)
         {
             if(Bots==null)return;
             DrawClass(pool);
+            Match?.Draw(pool);
             foreach(var bot in Bots)bot.Draw(pool);
             if(StressBots!=null)foreach(var bot in StressBots)bot.Draw(pool);
             if(beacon!=null && beacon.Ready && Round.NextWave<1.45f) {

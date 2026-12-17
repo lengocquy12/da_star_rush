@@ -65,13 +65,21 @@ namespace StarRush
             float speed=runner.Velocity.magnitude;
             float sprint=Mathf.InverseLerp(5.6f,7,speed);
             float cadence=Mathf.Sin(runner.body.Phase*Mathf.PI*2);
-            float bounce=(1-focus)*(.013f*Mathf.Sin(Time.time*3)+.023f*cadence*Mathf.Clamp01(speed*.23f));
+            float bounce=(1-focus)*(.013f*Mathf.Sin(runner.Gear.Round.TimePlayed*3)+.023f*cadence*Mathf.Clamp01(speed*.23f));
             float tuck=Mathf.Max(charge,holster,runner.Abilities[2].Active?1:0);
             // Do not stack the full sprint dip on the dodge and landing poses.
             // Leave enough wrist travel for the shortened forearm on a bent elbow.
             float lower=(1-focus)*(.059f+.029f*sprint)+.067f*tuck+landing*.11f;
             var wrist=shoulder.position+right*(.073f+tuck*.10f)+forward*(.296f-.105f*tuck-kick*.05f)
                     +up*(-.093f-lower+bounce+skill*.065f);
+            if(runner.Unit.Id==Hero.Pixie && runner.Unit.Drawing) {
+                // Drop the bow hand on release. Torso motion remains independent from the legs.
+                float draw=runner.Unit.Charge;
+                wrist=shoulder.position+right*.058f+forward*(.26f+.075f*draw)-up*(.073f-.044f*draw);
+                leftShoulder.rotation=Quaternion.AngleAxis(-44-17*draw,root.right)*leftShoulder.rotation;
+            }
+            if(runner.Unit.Id==Hero.Lyra && runner.Unit.Link!=null)
+                wrist=shoulder.position+forward*.285f+right*.115f+up*(.05f+.036f*cadence);
             if(runner.Unit.Id==Hero.Bolt) {
                 var f=runner.Unit;
                 wrist=shoulder.position+forward*(.195f+.146f*Mathf.Clamp01(f.Swing*12))+
@@ -94,6 +102,8 @@ namespace StarRush
             ReachError=Vector3.Distance(hand.position,wrist);
             var dir=Quaternion.LookRotation(target-hand.position,up);
             dir=Quaternion.RotateTowards(Quaternion.LookRotation(forward),dir,58);
+            if(runner.Unit.Id==Hero.Lyra)dir*=Quaternion.Euler(0,runner.Gear.Round.TimePlayed*65,0);
+            if(runner.Unit.Id==Hero.Pixie)dir*=Quaternion.Euler(0,0,12+runner.Unit.Charge*12);
             dir*=Quaternion.Euler(holster*59-charge*36-11*kick,9*tuck,-charge*52-14*holster);
             // Nova's hand bone uses its local +Y for the length of the palm.
             hand.rotation=Quaternion.FromToRotation(hand.up,dir*Vector3.forward)*hand.rotation;
