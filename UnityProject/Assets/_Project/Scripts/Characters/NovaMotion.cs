@@ -121,6 +121,51 @@ namespace StarRush
             }
             lastSpeed=speed;
         }
+        public Fighter Combat {get;set;}
+        float glide,roll,leanIn;
+        // Visual offsets only. The capsule and authoritative aim never read these bones.
+        void Style(float dt)
+        {
+            if(Look.Class==null)return;
+            var f=Combat;
+            var role=Look.Class.Id;
+            float cycle=Phase*(2*Mathf.PI);
+            float flow=Mathf.Clamp01(lastSpeed/5.5f);
+            glide=Mathf.MoveTowards(glide,flow,dt*(flow>glide?7:3));
+            float bank=0,angle=0,yaw=0;
+            if(role==Hero.Pixie) {
+                bank=glide*(Mathf.Sin(cycle)*6-Mathf.Clamp(yawSpeed*.025f,-11,11));
+                angle=glide*14;
+                yaw=f!=null && f.Drawing?-25:glide*9;
+                if(canPlant)for(int k=0;k<2;k++) {
+                    float sign=k==0?-1:1;
+                    var push=Mathf.Max(0,sign*Mathf.Sin(cycle))*glide;
+                    upper[k].rotation=Quaternion.AngleAxis(-sign*push*12,transform.forward)*upper[k].rotation;
+                    feet[k].rotation=Quaternion.AngleAxis(sign*push*15,Vector3.up)*feet[k].rotation;
+                }
+            } else if(role==Hero.Bolt) {
+                float swing=f!=null?Mathf.Clamp01(f.Swing*10):0;
+                angle=10+glide*5+(f!=null && f.Block?12:0)+swing*9;
+                yaw=swing*(f?.Punch==2?24:f?.Punch==3?-33:-19);
+                bank=-yaw*.3f;
+                if(f!=null && f.Impulse>0)angle+=18;
+            } else if(role==Hero.NYX) {
+                angle=glide*11+(f!=null && f.Cloak>0?20:0);
+                yaw=f!=null && f.Scoped?-19:6;
+                bank=f!=null && f.Scoped?-7:0;
+            } else if(role==Hero.Lyra) {
+                angle=-5-glide*3;
+                bank=3*Mathf.Sin(cycle);
+                yaw=f!=null && f.Link!=null?-22:12;
+            } else if(f!=null) {
+                angle=glide*5;
+                yaw=f.Reload>0?14:-6;
+            }
+            roll=Mathf.Lerp(roll,bank,1-Mathf.Exp(-16*dt));
+            leanIn=Mathf.Lerp(leanIn,angle,1-Mathf.Exp(-18*dt));
+            spine.rotation=Quaternion.AngleAxis(leanIn,transform.right)*Quaternion.AngleAxis(roll,transform.forward)
+                *Quaternion.AngleAxis(yaw,Vector3.up)*spine.rotation;
+        }
         void LateUpdate()
         {
             if(studio && Look.Class!=null) {
@@ -135,41 +180,51 @@ namespace StarRush
             impact=Mathf.MoveTowards(impact,0,Time.deltaTime*32);
             var state=rig.GetCurrentAnimatorStateInfo(0);
             Phase=state.normalizedTime%1;
+            Style(Time.deltaTime);
             FootError=Slip=0;Supports=Unsupported=0;
+            var groundValid=contact;
+            float pelvisDrop=0;
             for(int i=0;i<2;i++) {
-                Transform ankle=feet[i];
+                Vector3 target=feet[i].position;
                 float distance=Mathf.Abs(Mathf.Repeat(Phase+.5f-.5f*i,1)-.5f);
-                float half=support;
-                bool stance=State=="Idle" || State=="IdleAlt" || (State=="Locomotion" && distance<half);
-                Vector3 target=ankle.position;
-                bool valid=Physics.Raycast(target+Vector3.up*.29f,Vector3.down,out RaycastHit ground,.67f,1,QueryTriggerInteraction.Ignore)
-                    && ground.normal.y>.62f && canPlant;
-                bool priorContact=planted[i];
-                if(!valid && stance && canPlant && !rig.IsInTransition(0))Unsupported++;
-                if(!valid || !stance || rig.IsInTransition(0)) planted[i]=false;
-                else if(!planted[i]) {
-                    planted[i]=true; lockPoint[i]=target;
-                    if(State=="Locomotion" && lastSpeed>.4f) FootContact?.Invoke(ground.point);
-                }
-                Vector3 correction=Vector3.zero;
-                if(valid) {
-                    if(planted[i]) correction=Vector3.ClampMagnitude(Vector3.ProjectOnPlane(lockPoint[i]-target,Vector3.up),.075f);
-                    correction.y=Mathf.Clamp(ground.point.y+.14f-target.y,stance?-.09f:0,.11f);
-                }
-                offsets[i]=Vector3.Lerp(offsets[i],correction,1-Mathf.Exp(-Time.deltaTime*32));
-                if(offsets[i].sqrMagnitude>.000001f) {
-                    var rot=ankle.rotation;
-                    Solve(upper[i],lower[i],ankle,target+offsets[i]);
-                    ankle.rotation=valid && stance ? Quaternion.Slerp(Quaternion.identity,Quaternion.FromToRotation(Vector3.up,ground.normal),.65f)*rot : rot;
-                }
-                if(planted[i]) {
-                    Supports++;
-                    if(!priorContact)plantedAt[i]=ankle.position;
-                    else Slip=Mathf.Max(Slip,Vector3.ProjectOnPlane(ankle.position-plantedAt[i],Vector3.up).magnitude);
-                }
-                if(valid && stance && !rig.IsInTransition(0)) FootError=Mathf.Max(FootError,Mathf.Abs(ankle.position.y-ground.point.y-.14f));
+                bool stance=State=="Idle" || State=="IdleAlt" || (State=="Locomotion" && distance<support);
+                bool candidate=canPlant && stance && !rig.IsInTransition(0);
+                bool skate=Look.Class?.Id==Hero.Pixie && lastSpeed>3;
+                bool previous=planted[i];
+                if(!previous || skate)lockPoint[i]=target;
+                var slip=Vector3.ProjectOnPlane(lockPoint[i]-target,Vector3.up);
+                var foot=target+Vector3.ClampMagnitude(slip,.105f);
+                bool valid=candidate && Physics.Raycast(foot+Vector3.up*.28f,Vector3.down,out contacts[i],.59f,1,QueryTriggerInteraction.Ignore)
+                    && contacts[i].normal.y>.62f && Mathf.Abs(contacts[i].point.y-transform.position.y)<.235f;
+                if(candidate && !valid)Unsupported++;
+                groundValid[i]=planted[i]=valid;
+                begin[i]=!previous;
+                if(!valid)continue;
+                if(!previous && State=="Locomotion" && lastSpeed>.4f)FootContact?.Invoke(contacts[i].point);
+                foot.y=contacts[i].point.y+.14f;
+                goals[i]=foot;
+                float span=Vector3.Distance(upper[i].position,lower[i].position)+Vector3.Distance(lower[i].position,target);
+                var diff=upper[i].position-foot;
+                float reach=Mathf.Sqrt(Mathf.Max(.001f,span*span-diff.x*diff.x-diff.z*diff.z));
+                pelvisDrop=Mathf.Max(pelvisDrop,diff.y-reach+.002f);
+            }
+            // Lower the pelvis only as far as the knee needs. Release unsupported feet.
+            if(pelvisDrop>0)upper[0].parent.position-=Vector3.up*Mathf.Min(.142f,pelvisDrop);
+            for(int i=0;i<2;i++) {
+                if(!groundValid[i])continue;
+                var ankle=feet[i];
+                var rot=ankle.rotation;
+                Solve(upper[i],lower[i],ankle,goals[i]);
+                ankle.rotation=Quaternion.Slerp(Quaternion.identity,Quaternion.FromToRotation(Vector3.up,contacts[i].normal),.65f)*rot;
+                Supports++;
+                if(begin[i])plantedAt[i]=ankle.position;
+                else Slip=Mathf.Max(Slip,Vector3.ProjectOnPlane(ankle.position-plantedAt[i],Vector3.up).magnitude);
+                FootError=Mathf.Max(FootError,Mathf.Abs(ankle.position.y-goals[i].y));
             }
         }
+        readonly Vector3[] goals=new Vector3[2];
+        readonly RaycastHit[] contacts=new RaycastHit[2];
+        readonly bool[] contact=new bool[2],begin=new bool[2];
         // Analytic two-bone solution. Keep the baked knee plane as the pole.
         void Solve(Transform thigh,Transform knee,Transform foot,Vector3 goal)
         {

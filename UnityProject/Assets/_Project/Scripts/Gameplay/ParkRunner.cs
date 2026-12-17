@@ -67,6 +67,7 @@ namespace StarRush
         void Awake() {
             var def=LeagueRoster.Profile;
             Unit=new Fighter(def.Id,0,Abilities);
+            if(body)body.Combat=Unit;
             Unit.Hurt+=OnDamage;
             speed=def.Run;sprint=def.Sprint;
             motor = GetComponent<CharacterController>(); spawn = transform.position; }

@@ -8,7 +8,7 @@ namespace StarRush
     {
         readonly Transform leftShoulder,shoulder,elbow,hand,root;
         readonly ParkRunner runner;
-        float kick,skill,landing,pose;
+        float linkPose,kick,skill,landing,pose;
         public Transform Grip {get;}
         public EquipmentAnimation(ParkRunner actor)
         {
@@ -89,6 +89,30 @@ namespace StarRush
                     if(left)left.rotation=Quaternion.AngleAxis(f.Block?-58:-23,root.right)*left.rotation;
                 }
             }
+            var u=runner.Unit;
+            var time=runner.Gear.Round.TimePlayed;
+            if(u.Id==Hero.Nova) {
+                wrist+=up*(.034f*focus+.027f*kick)-right*.031f*focus;
+                leftShoulder.rotation=Quaternion.AngleAxis(-23*focus+charge*42,root.right)*leftShoulder.rotation;
+            } else if(u.Id==Hero.Pixie) {
+                wrist+=forward*kick*.036f+up*.028f*kick;
+                leftShoulder.rotation=Quaternion.AngleAxis(18*kick,root.right)*leftShoulder.rotation;
+            } else if(u.Id==Hero.NYX) {
+                wrist+=up*(u.Scoped?.066f:-u.SwapTime*.29f)+right*(u.Scoped?-.02f:.023f);
+                leftShoulder.rotation=Quaternion.AngleAxis(u.Scoped?-41:15*u.SwapTime,root.right)*leftShoulder.rotation;
+            } else if(u.Id==Hero.Lyra) {
+                linkPose=Mathf.MoveTowards(linkPose,u.Link!=null?1:0,dt*5);
+                wrist+=up*(.039f*Mathf.Sin(time*4)+kick*.072f)+forward*.021f*kick;
+                leftShoulder.rotation=Quaternion.AngleAxis(-64*linkPose-10*Mathf.Sin(time*4),root.right)*leftShoulder.rotation;
+            } else if(u.Id==Hero.Bolt) {
+                float power=Mathf.Clamp01(u.Swing*9);
+                wrist+=right*(u.Punch==3?-.126f*power:.01f)+up*(u.Punch==3?.13f*power:0);
+                if(u.Punch==2)wrist-=forward*.104f*power;
+                if(u.Impulse>0)wrist+=up*.15f;
+            }
+            // Gently constrain the target inside the arm's reach during crossfades.
+            float span=(elbow.position-shoulder.position).magnitude+(hand.position-elbow.position).magnitude;
+            wrist=shoulder.position+Vector3.ClampMagnitude(wrist-shoulder.position,span-.002f);
             wrist=Vector3.Lerp(hand.position,wrist,pose);
             var a=elbow.position-shoulder.position;
             var b=hand.position-elbow.position;

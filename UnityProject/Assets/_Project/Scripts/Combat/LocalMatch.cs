@@ -91,6 +91,7 @@ namespace StarRush
                 motor.height=1.65f;motor.center=Vector3.up*.85f;motor.radius=.31f;
                 motor.stepOffset=.29f;motor.skinWidth=.04f;
                 body=Object.Instantiate(match.runner.body,root.transform,false);
+                body.Combat=unit;
                 body.transform.localPosition=Vector3.zero;
                 foreach(var t in body.GetComponentsInChildren<Transform>(true)) {
                     if(t.name=="HandR")hand=t;
