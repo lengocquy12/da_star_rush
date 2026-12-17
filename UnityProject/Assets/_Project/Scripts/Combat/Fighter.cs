@@ -115,7 +115,7 @@ namespace StarRush
             if(Id==Hero.NYX && (slot==1 || slot==3) && (!Enemy(Target) || !Visible(Target)))return Reject("Cần ngắm trúng địch");
             if(Launch>0)return Reject("Đang bị hất tung");
             if(Id==Hero.Pixie && slot==0 && (grounded || DoubleJump))return Reject("Q cần ở trên không");
-            if(!Clock.Request((Ability)slot,slot!=2 || grounded))return Reject("Đang hồi chiêu");
+            if(!Clock.Request((Ability)slot,slot!=2 || grounded))return Reject(slot==2 && !grounded?"Chạm đất để né":"Đang hồi chiêu");
             Notice=0;
             if(Id==Hero.Lyra)CastLyra(slot);
             if(Id==Hero.NYX)CastNyx(slot);

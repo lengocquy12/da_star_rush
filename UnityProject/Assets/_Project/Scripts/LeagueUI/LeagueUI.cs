@@ -16,7 +16,8 @@ namespace StarRush
         public Texture2D logo, portrait, gear, banner, pixie, bolt;
         public static bool Blocked { get; private set; }
         public static int Outfit { get; private set; }
-        internal bool ReducedMotion { get; private set; }
+        internal static bool Gentle {get;private set;}
+        internal bool ReducedMotion {get=>Gentle;private set=>Gentle=value;}
 
         enum Theme { Night, Frost, Gold, Blue, Quiet }
         enum Page { None, Pause, Settings, Outfit, Skills, Map, Gear, Help, Profile, Score, Result, Confirm }

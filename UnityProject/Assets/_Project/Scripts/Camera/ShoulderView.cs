@@ -46,7 +46,7 @@ namespace StarRush
         public void Look(Vector2 delta,bool aiming,bool swap,float dt)
         {
             if(lens && player) {
-                float goal=!aiming && player.Abilities[0].Active
+                float goal=!LeagueUI.Gentle && !aiming && player.Abilities[0].Active
                     ? AbilityDefinition.FieldBoost*Mathf.SmoothStep(0,1,player.Velocity.magnitude/3) : 0;
                 float next=Mathf.Lerp(extra,goal,1-Mathf.Exp(-dt*9));
                 if(Mathf.Abs(next-goal)<.005f) next=goal;

@@ -120,10 +120,10 @@ namespace StarRush
         {
             var p=transform.position;
             if(id==Ability.Ultimate) {
-                Pool.Wave(p,3.7f,Yellow,.55f);Pool.Burst(Center,30,Yellow,1.45f);
+                Pool.Wave(p,3.7f,Yellow,.55f);Pool.Burst(Center,LeagueUI.Gentle?8:30,Yellow,1.45f);
             } else if(id==Ability.Rush) {
                 Pool.Wave(p,1.65f,Yellow);Pool.Wave(p,1.31f,Aqua,.61f);
-                Pool.Burst(p,26,Aqua);player.body.Glow(1);
+                Pool.Burst(p,LeagueUI.Gentle?6:26,Aqua);player.body.Glow(LeagueUI.Gentle?.24f:1);
             } else if(id==Ability.Barrier) {
                 ripple.w=1;fade=0;
                 Pool.Wave(p,1.97f,Aqua);Pool.Burst(p,14,Blue);
@@ -160,7 +160,7 @@ namespace StarRush
             bubble.transform.position=Center;
             bubble.transform.rotation=Quaternion.identity;
             bubble.transform.localScale=Vector3.one*(bubbleScale*grow);
-            float warn=state.ActiveLeft<.5f?.5f+.5f*Mathf.Cos(state.ActiveLeft*26):0;
+            float warn=!LeagueUI.Gentle && state.ActiveLeft<.5f?.5f+.5f*Mathf.Cos(state.ActiveLeft*26):0;
             data.Clear();
             data.SetVector(Power,new Vector4(close*(state.Active?1:fade/.19f),warn,Detail,Time.time));
             data.SetVector(Impact,ripple);

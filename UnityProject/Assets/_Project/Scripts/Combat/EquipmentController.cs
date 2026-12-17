@@ -78,6 +78,7 @@ namespace StarRush
             runner.Fx.Pool.Wave(center,.86f,Coral,.36f);
             GameAudioManager.Current.Play(Cue.Wave,.37f);
         }
+        float nextHealSound;
         int pending;
         void Start()
         {
@@ -120,7 +121,7 @@ namespace StarRush
             Swap=.21f;
             Round.Begin(runner.Source?Drill.Free:TrainingRound.Choice);
             Trigger=Refill=Zoom=Locked=blocked=false;Select=-1;
-            shock=0;beacon=null;
+            shock=nextHealSound=0;beacon=null;
             foreach(var bot in Bots)bot.Hide();
             ResetLeague();
             if(runner.Source || Round.Mode==Drill.Stars)return;
@@ -215,7 +216,14 @@ namespace StarRush
             if(Slot==0) {
                 FireLeague(start,end,dt,reloadInput);
                 if(sidearm)runner.body.Veil(Unit.Cloak>0);
-                if((Unit.Id==Hero.Lyra || Match!=null) && Round.Running)Fighter.Support(Unit.Field,dt);
+                if((Unit.Id==Hero.Lyra || Match!=null) && Round.Running) {
+                    float healed=Unit.EffectiveHeal;
+                    Fighter.Support(Unit.Field,dt);
+                    if(Unit.EffectiveHeal>healed && Round.TimePlayed>=nextHealSound) {
+                        GameAudioManager.Current.Play(Cue.HealPing,.21f);
+                        nextHealSound=Round.TimePlayed+.62f;
+                    }
+                }
                 return;
             }
             if(!Trigger || Swap>0 || Reload>0 || cooldown>0 || runner.IsDown)return;
@@ -289,7 +297,7 @@ namespace StarRush
                 pool.Stroke(Origin,Impact,.035f,Fade(c,f));
                 pool.Stroke(Origin,Impact,.012f,Fade(Color.white,f));
                 pool.Star(Origin,.19f*f,Ice,Time.time*7);
-                pool.Star(Impact,.28f*f,Locked?Yellow:c,-Time.time*6);
+                pool.Star(Impact,.28f*f,Hit>0?Yellow:c,-Time.time*6);
             }
             if(Reload>0) {
                 var t=animationRig.Grip;

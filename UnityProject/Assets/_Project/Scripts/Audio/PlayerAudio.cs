@@ -16,7 +16,13 @@ namespace StarRush
                 else if(runner.Unit.Id==Hero.Nova && id!=Ability.Ultimate)mix.Play(id==Ability.Rush?Cue.Rush:Cue.Barrier);
                 else mix.ClassSound(runner.Unit.Id,id==Ability.Ultimate?3:(int)id+1);
             };
-            kit.OnAbilityExpired+=id=>{if(id!=Ability.Dodge)mix.Play(id==Ability.Rush?Cue.RushOut:Cue.Shatter,.41f);};
+            kit.OnAbilityExpired+=id=>{
+                if(id==Ability.Dodge)return;
+                var u=runner.Unit;
+                if(id==Ability.Rush && u.Id==Hero.NYX)mix.Play(Cue.ReturnVeil,.46f);
+                else if(id==Ability.Barrier && u.Id==Hero.Nova && u.Shield<=0)mix.Play(Cue.ShieldCrack,.52f);
+                else mix.Play(id==Ability.Rush?Cue.RushOut:Cue.Shatter,.41f);
+            };
             kit.OnAbilityReady+=id=>Feedback(Cue.Ready);
             kit.OnAbilityRejected+=id=>Feedback(Cue.Reject);
             kit.OnShieldAbsorbed+=p=>mix.Play(Cue.Absorb);

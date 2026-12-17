@@ -72,7 +72,7 @@ namespace StarRush
                 ClearPopup();AudioPage();
             },"Âm lượng từng kênh",S.Settings);
             Selector(p, 478, "Hiển thị FPS", toggle, metrics ? 1 : 0, i => { if ((i == 1) != metrics) ToggleMetrics(); });
-            Selector(p, 567, "Giảm chuyển động", toggle, ReducedMotion ? 1 : 0, i =>
+            Selector(p, 567, "Giảm rung và chớp", toggle, ReducedMotion ? 1 : 0, i =>
             {
                 ReducedMotion = i == 1;
                 LocalProfile.SetInt("League.Motion", i);

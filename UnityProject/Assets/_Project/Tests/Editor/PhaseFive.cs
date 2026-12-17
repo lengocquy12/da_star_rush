@@ -90,4 +90,31 @@ public static partial class PhaseFive
         Debug.Log("V5 Models PASS "+count);
         PolishBuild.TestBuild();
     }
+    public static void Feedback()
+    {
+        count=0;
+        foreach(var id in new[]{"HealPing","LinkLost","Gauntlet","ShieldCrack","ScopeBell","ReturnVeil"}) {
+            var clip=Resources.Load<AudioClip>("Arcade/"+id);
+            Test(clip && clip.length>.2f && clip.channels==1,id);
+        }
+        foreach(Hero id in Enum.GetValues(typeof(Hero))) {
+            var f=new Fighter(id);var b=new Fighter(Bolt,1);
+            f.Target=b;f.Clock.Tick(99);
+            int cast=0,expire=0,ready=0,reject=0;
+            f.Clock.OnAbilityActivated+=x=>cast++;
+            f.Clock.OnAbilityExpired+=x=>expire++;
+            f.Clock.OnAbilityReady+=x=>ready++;
+            f.Clock.OnAbilityRejected+=x=>reject++;
+            foreach(int slot in new[]{0,1,3}) {
+                Test(f.Cast(slot,false),"cast "+id+slot);
+                Test(!f.Cast(slot,false),"refused "+id+slot);
+                Test(f.Clock[slot].Active,"HUD "+id+slot);
+            }
+            for(int i=0;i<2800;i++)f.Tick(1f/30);
+            Test(cast==3 && ready==3 && expire==3,"lifecycle "+id+" "+cast+"/"+expire+"/"+ready);
+            Test(reject>=2 && reject<=3,"reject");
+        }
+        Debug.Log("V5 Feedback PASS "+count);
+        After();
+    }
 }
