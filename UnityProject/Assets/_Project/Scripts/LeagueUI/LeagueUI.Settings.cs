@@ -75,7 +75,7 @@ namespace StarRush
             Selector(p, 567, "Giảm chuyển động", toggle, ReducedMotion ? 1 : 0, i =>
             {
                 ReducedMotion = i == 1;
-                PlayerPrefs.SetInt("League.Motion", i);
+                LocalProfile.SetInt("League.Motion", i);
             });
             Label(p, "Ping không khả dụng khi chơi cục bộ.", 42, 661, 476, 70, 22, Ice, Left);
             Button(p, "Áp dụng", 594, 675, 330, 74, Theme.Gold, () =>

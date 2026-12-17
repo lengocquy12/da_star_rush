@@ -33,10 +33,10 @@ namespace StarRush
             for(int i=0;i<bank.Length;i++)bank[i]=Resources.Load<AudioClip>("Arcade/"+(Cue)i);
             for(int i=0;i<voices.Length;i++) voices[i]=Voice();
             for(int i=0;i<levels.Length;i++) {
-                if(i==4 && PlayerPrefs.GetInt("League.Click",1)==0)levels[i]=0;
-                levels[i]=Mathf.Clamp01(PlayerPrefs.GetFloat("Audio."+Keys[i],levels[i]));
+                if(i==4 && LocalProfile.GetInt("League.Click",1)==0)levels[i]=0;
+                levels[i]=Mathf.Clamp01(LocalProfile.GetFloat("Audio."+Keys[i],levels[i]));
             }
-            Muted=PlayerPrefs.GetInt("Audio.Mute",0)!=0;
+            Muted=LocalProfile.GetInt("Audio.Mute",0)!=0;
             Apply();
             Loop(playing?Cue.Track:Cue.Lobby,1,.53f);
             Loop(Cue.Wind,3,.22f);
@@ -84,13 +84,13 @@ namespace StarRush
         public void Set(int index,float value)
         {
             levels[index]=Mathf.Clamp01(value);
-            PlayerPrefs.SetFloat("Audio."+Keys[index],levels[index]);
-            Apply();PlayerPrefs.Save();
+            LocalProfile.SetFloat("Audio."+Keys[index],levels[index]);
+            Apply();
         }
         public void Mute(bool muted)
         {
-            Muted=muted;PlayerPrefs.SetInt("Audio.Mute",muted?1:0);
-            Apply();PlayerPrefs.Save();
+            Muted=muted;LocalProfile.SetInt("Audio.Mute",muted?1:0);
+            Apply();
         }
         void Apply()
         {

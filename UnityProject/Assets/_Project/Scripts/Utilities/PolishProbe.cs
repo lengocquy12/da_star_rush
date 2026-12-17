@@ -62,7 +62,8 @@ namespace StarRush
         IEnumerator Start()
         {
             int tier=mode=="low" || mode=="stack0"?0:mode=="high" || mode=="stack2"?2:1;
-            RushDisplay.SetQuality(tier,false);
+            if(mode=="saveProfile") LocalProfile.BeginTest();
+            if(mode!="loadProfile") RushDisplay.SetQuality(tier,false);
             yield return new WaitForSecondsRealtime(2.55f);
             if(SceneManager.GetActiveScene().name!="MainLobby") { Application.Quit(14); yield break; }
             Debug.Log("PROBE lobby");
@@ -77,7 +78,18 @@ namespace StarRush
             float Height(float y)=>cam.WorldToViewportPoint(a.transform.position+Vector3.up*y).y;
             Debug.Log($"PROBE spawn {runner.transform.position} camera {cam.transform.position} FOV {cam.fieldOfView} height={(Height(1.7f)-Height(0))*100:F1}% foot={a.feet[0].position} IK={a.FootError:F3} model={a.rig.runtimeAnimatorController}");
             Capture("Spawn.png",Screen.width,Screen.height);
-            if(mode=="feel")yield return CheckFeel();
+            if(mode=="feel" || mode=="saveProfile")yield return CheckFeel();
+            if(mode=="loadProfile") {
+                var sound=GameAudioManager.Current;
+                bool match=sound.Muted && QualitySettings.GetQualityLevel()==0 && FindFirstObjectByType<LeagueUI>().ReducedMotion;
+                for(int i=0;i<5;i++)match&=Mathf.Abs(sound.Level(i)-(.24f+i*.11f))<.0001f;
+                Expect(match,"Restored mute, five channels, motion and quality");
+                float lap=runner.Course.Best;
+                Expect(lap>0 && Mathf.Approximately(lap,LocalProfile.GetFloat("ExpectedLap")),"Restored record "+lap);
+                sound.Mute(false);
+                LocalProfile.SetInt("League.Motion",0);
+                for(int i=0;i<5;i++)sound.Set(i,new[]{.85f,.53f,.89f,.57f,.68f}[i]);
+            }
             if(mode=="reel" || mode=="short")yield return Reel(mode=="reel"?64:3);
             if(mode.StartsWith("stack",StringComparison.Ordinal))yield return Performance(tier);
             if(mode=="aa") yield return Compare();

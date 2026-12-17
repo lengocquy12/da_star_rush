@@ -155,7 +155,7 @@ namespace StarRush
             Button(p, "Lưu trang phục", 36, 563, 426, 70, Theme.Gold, () =>
             {
                 oldOutfit = Outfit;
-                PlayerPrefs.SetInt("League.Outfit", Outfit);
+                LocalProfile.SetInt("League.Outfit", Outfit);
                 Back();
                 Notify("Nova   /   Đã lưu màu " + OutfitNames[Outfit].ToLowerInvariant());
             }, "Lưu trên máy này", S.Check, 28);

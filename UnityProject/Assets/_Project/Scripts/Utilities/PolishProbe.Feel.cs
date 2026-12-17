@@ -185,8 +185,38 @@ namespace StarRush
             }
             Expect(course.Finished && course.Best>0,$"Lap gates={course.Next} best={course.Best:F2} final={runner.transform.position}");
             axis=Vector2.zero;
-            course.Travel(0);yield return Frames(15);
+            yield return Frames(3);
+            Expect(hud.FinishVisible && !GameObject.Find("Team scores") && !GameObject.Find("Training gear"),"Solo finish, no arrow, team score or placeholder gear");
+            Capture("Finish.png");
+            int stars=course.Collected;
+            course.Travel(1);
+            yield return Frames(107);
+            runner.UseSkill(1);
+            yield return Frames(112);
+            runner.UseSkill(0);
+            course.Travel(2);
+            Expect(course.Finished && course.Collected>=stars && course.Misses>0 && course.Guards>0 &&
+                kit[0].Active && kit[1].Active,"Station transfer keeps course, hits and ability clocks");
+            int played=mix.Count(Cue.Pad);
+            course.Replay();yield return Frames(15);
+            Expect(course.Lap==0 && !course.InZone && !course.Protected && course.Guards==0 && course.Misses==0 &&
+                !hud.FinishVisible && !fx.BarrierVisible && kit[0].Uses+kit[1].Uses+kit[2].Uses==0 &&
+                kit[0].Remaining+kit[1].Remaining+kit[2].Remaining==0,"Replay clears all session and skill state");
+            int cues=mix.Count(Cue.Rush)+mix.Count(Cue.Barrier)+mix.Count(Cue.Dodge);
             Expect(course.Next==0 && course.Collected==0 && course.Best>0,"Replay keeps personal best");
+            runner.UseSkill(0);runner.UseSkill(1);dodge=true;yield return Frames(6);
+            Expect(kit[0].Active && fx.BarrierVisible && kit[2].Active &&
+                mix.Count(Cue.Rush)+mix.Count(Cue.Barrier)+mix.Count(Cue.Dodge)==cues+3,"Replay skills and audio");
+            course.Travel(2);yield return Frames(22);
+            Expect(runner.Vertical>5 && mix.Count(Cue.Pad)>played,"Replay jump pad and audio");
+            if(mode=="saveProfile") {
+                for(int i=0;i<5;i++)mix.Set(i,.24f+i*.11f);
+                mix.Mute(true);
+                LocalProfile.SetInt("League.Motion",1);
+                RushDisplay.SetQuality(0);
+                LocalProfile.SetFloat("ExpectedLap",course.Best);
+                Debug.Log("FEEL Saved record "+course.Best);
+            }
             Debug.Log("FEEL finished failures="+failures);
         }
         IEnumerator Performance(int tier)

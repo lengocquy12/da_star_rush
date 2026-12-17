@@ -2,6 +2,12 @@
 
 Giai đoạn 02.2 tập trung vào cảm giác điều khiển Nova trong sân tập trên Windows x64. Mốc đầu là `3e3175b`. [Cách mở dự án và chạy game](../README.md).
 
+## Bản sửa trước Phase 04
+
+Ở bản sửa v0.3, **R** bắt đầu lượt mới, xóa sao, lần đỡ, lần trượt, tiến trình qua vòng, thời gian, trạng thái thử khiên, lượt dùng và hồi chiêu. Kỷ lục vẫn được giữ. **T** và **G** chỉ chuyển trạm, giữ HP, tiến trình và đồng hồ kỹ năng. Khi về đích, HUD ẩn mũi tên và hiện thời gian hoàn thành. Bảng điểm cá nhân không hiện đội hoặc trang bị minh họa.
+
+Chạy kiểm tra qua hai tiến trình độc lập bằng `./tools/test_gamefeel.ps1 -Player Builds/Windows/StarRush_v0.3-2/StarRush.exe -Mode saveProfile,loadProfile`. Lượt đầu hoàn thành đường chạy rồi ghi kỷ lục, âm lượng năm kênh, tắt tiếng, mức đồ họa và giảm chuyển động. Lượt thứ hai đọc lại qua màn khởi động và sảnh. Khóa PlayerPrefs trong batchmode có tiền tố `StarRush.QA.` để tránh ghi vào hồ sơ thật. Số liệu và SHA-256 ở các mục dưới thuộc bản v0.3 ban đầu.
+
 ## Thử trong một phút
 
 1. Tại sảnh, chọn **Vào sân**. Đứng yên và nhấn **Q** để xem vòng sáng, viền nhân vật và sao bay lên. Nhấn **Shift + W** khi thanh vàng còn chạy để cảm nhận gia tốc. Giữ chuột phải để thu góc nhìn.

@@ -162,9 +162,9 @@ namespace StarRush
         void Start()
         {
             Blocked = Previewing = false;
-            Outfit = Mathf.Clamp(PlayerPrefs.GetInt("League.Outfit"), 0, 2);
-            metrics = PlayerPrefs.GetInt("League.Metrics") != 0;
-            ReducedMotion = PlayerPrefs.GetInt("League.Motion") != 0;
+            Outfit = Mathf.Clamp(LocalProfile.GetInt("League.Outfit"), 0, 2);
+            metrics = LocalProfile.GetInt("League.Metrics") != 0;
+            ReducedMotion = LocalProfile.GetInt("League.Motion") != 0;
             playing = gameObject.scene.name == "GameplayTest";
             if (!playing) FreeCursor();
             sound=gameObject.AddComponent<GameAudioManager>();
@@ -305,7 +305,7 @@ namespace StarRush
         void ToggleMetrics()
         {
             metrics = !metrics;
-            PlayerPrefs.SetInt("League.Metrics", metrics ? 1 : 0);
+            LocalProfile.SetInt("League.Metrics", metrics ? 1 : 0);
             stats.gameObject.SetActive(metrics);
         }
 

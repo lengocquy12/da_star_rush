@@ -90,10 +90,7 @@ namespace StarRush
             var shieldStatus=Card(main,"Shield training",703,244,514,54,18);
             protectedInfo=Label(shieldStatus,"",12,0,490,54,25,White,Center,true);
             shieldStatus.gameObject.SetActive(false);
-            var teams = Box(main, "Team scores", 701, 30, 518, 78);
-            TeamScore(teams, 0, true);
-            TeamScore(teams, 350, false);
-            var clock = Card(teams, "Match time", 164, 0, 190, 79, 18);
+            var clock = Card(main, "Match time", 865, 30, 190, 79, 18);
             timer = Label(clock, "00:00", 8, 1, 174, 46, 36, White, Center, true);
             Label(clock, "LUYỆN TẬP", 9, 44, 172, 30, 18, Gold, Center, true);
             var player = Card(main, "Nova", 46, 872, 442, 161, 25);
@@ -105,12 +102,7 @@ namespace StarRush
             var shieldValue = Label(player, "100", 189, 94, 47, 40, 21, White);
             shield = Bar(player, "Shield", 244, 103, 173, 21, Cyan, shieldValue);
 
-            var loadout = Card(main, "Training gear", 1524, 891, 352, 143, 24);
-            Equipment(loadout, 0, 17, 14, 111);
-            Label(loadout, "Pulse Blaster", 134, 16, 198, 41, 25, White, Left, true);
-            Label(loadout, "Lam băng", 135, 55, 190, 37, 22, Ice, Left);
-            Label(loadout, "BỘ TẬP LUYỆN", 135, 93, 190, 32, 17, Gold, Left);
-            var board = Card(main, "Scoreboard key", 1624, 817, 252, 52, 16);
+            var board = Card(main, "Scoreboard key", 1624, 975, 252, 52, 16);
             Label(board, "Tab   /   Bảng điểm", 12, 0, 228, 52, 23, White, Center, true);
             BuildReticle();
             var kit = Box(main, "Skills and energy", 798, 896, 324, 143);
@@ -139,6 +131,12 @@ namespace StarRush
             }
             Icon(kit, S.Spark, 1, 112, 26, Navy, Gold, 1.7f);
             energy = Bar(kit, "Energy", 31, 117, 287, 17, Gold);
+            runner.Abilities.OnReset+=()=> {
+                for(int i=0;i<feed.Length;i++) {
+                    expires[i]=0;
+                    if(feed[i])feed[i].transform.parent.gameObject.SetActive(false);
+                }
+            };
             runner.Abilities.OnAbilityActivated+=id=>Activity("Nova    /    "+AbilityDefinition.Kit[(int)id].Title);
             runner.Abilities.OnAbilityReady+=id=>Activity(AbilityDefinition.Kit[(int)id].Title+" đã sẵn sàng");
             for (int i = 0; i < feed.Length; i++)
@@ -148,24 +146,6 @@ namespace StarRush
                 feed[i] = Label(row, "", 56, 0, 266, 50, 21, White, Left);
                 row.gameObject.SetActive(false);
             }
-        }
-
-        void TeamScore(RectTransform p, float x, bool first)
-        {
-            var team = Plate(p, first ? "Azure" : "Coral", x, 0, 168, 79, 17,
-                first ? C(0x2376EA) : C(0xF6416B), first ? C(0x0954BA) : C(0xD4224A), White, 3, 7);
-            if (first)
-            {
-                var diamond = Plate(team.transform, "Diamond", 28, 31, 17, 17, 1, Cyan, Cyan, White, 2);
-                diamond.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
-            }
-            else
-            {
-                var triangle = Icon(team.transform, S.Arrow, 114, 24, 30, White, C(0xFF8998), 1.8f);
-                triangle.rectTransform.localRotation = Quaternion.Euler(0, 0, 180);
-            }
-            // Solo practice has no opposing player or point-producing actions.
-            Label(team.transform, "0", first ? 55 : 15, 0, 97, 78, 55, White, Center, true);
         }
 
         static void BuildCrossArm(Transform t, float angle)
@@ -235,7 +215,7 @@ namespace StarRush
             needle.anchoredPosition = new Vector2(122 + Mathf.Clamp(pos.x, -48, 48) * RadarScale,
                 -122 + Mathf.Clamp(pos.z, -32, 32) * RadarScale);
             needle.localRotation = Quaternion.Euler(0, 0, -(view ? view.eulerAngles.y : runner.transform.eulerAngles.y));
-            int second = Mathf.FloorToInt(Time.timeSinceLevelLoad);
+            int second = Mathf.FloorToInt(runner.Course?Time.time-runner.Course.RoundStart:0);
             if (previousSecond != second)
             {
                 previousSecond = second;
@@ -299,6 +279,7 @@ namespace StarRush
             if(s.frame.border!=edge){s.frame.border=edge;s.frame.SetVerticesDirty();}
         }
 
+        public bool FinishVisible=>!compass.gameObject.activeSelf && practice.text.StartsWith("Hoàn thành");
         void UpdatePractice(TrainingCourse c)
         {
             if(shownCount!=c.Collected || shownGuards!=c.Guards) {
@@ -308,7 +289,8 @@ namespace StarRush
             int tick=Mathf.FloorToInt(c.Lap*10);
             if(shownGate!=c.Next || lapTick!=tick) {
                 shownGate=c.Next;lapTick=tick;
-                if(c.Finished) practice.SetText("Về đích   {0:2} s",c.Lap);
+                compass.gameObject.SetActive(!c.Finished);
+                if(c.Finished) practice.SetText("Hoàn thành   {0:2} s",c.Lap);
                 else practice.SetText("Vòng {0}/{1}    /    {2:1} s",c.Next+1,c.Goal,c.Lap);
                 if(c.Best>0)personal.SetText("Kỷ lục cá nhân    {0:2} s",c.Best);
                 else personal.text=c.Next==0?"Qua vòng xanh để tính giờ":"Theo mũi tên đến vòng kế";
@@ -332,9 +314,6 @@ namespace StarRush
         {
             var p = Window("Bảng điểm", S.Trophy, 880, 578);
             Label(p, "SKY PARK   /   " + timer.text, 198, 129, 484, 71, 33, Gold, Center, true);
-            var team = Box(p, "Scores", 42, 124, 796, 79);
-            TeamScore(team, 0, true);
-            TeamScore(team, 628, false);
             var row = Plate(p, "Local player", 42, 236, 796, 106, 19, White, C(0xD6EEFF)).rectTransform;
             Avatar(row, portrait, 16, 12, 79);
             Label(row, "GióXanh", 118, 8, 208, 47, 29, Navy, Left, true);
@@ -349,7 +328,7 @@ namespace StarRush
                 Icon(p, SkillSymbols[i], 45 + i * 272, 381, 40, Ice);
                 Label(p, AbilityDefinition.Kit[i].Title + "   x" + skills[i].uses, 94 + i * 272, 374, 204, 54, 24, White, Left);
             }
-            Label(p, "Luyện tập cá nhân   /   Không tính điểm đội", 37, 460, 806, 44, 24, Ice);
+            Label(p, $"Sao {runner.Course.Collected}/{runner.Course.Total}    /    Đỡ {runner.Course.Guards}    /    Trượt {runner.Course.Misses}", 37, 460, 806, 44, 24, Ice);
             Label(p, "Tab    /    Đóng bảng điểm", 40, 509, 800, 37, 20, White);
         }
     }

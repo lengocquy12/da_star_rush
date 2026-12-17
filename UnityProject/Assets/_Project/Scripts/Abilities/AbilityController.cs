@@ -90,6 +90,10 @@ namespace StarRush
             }
         }
 
+        public void ClearUses()
+        {
+            foreach(var state in states) state.Uses=0;
+        }
         public void Reset(bool enabled=true)
         {
             foreach(var s in states) {

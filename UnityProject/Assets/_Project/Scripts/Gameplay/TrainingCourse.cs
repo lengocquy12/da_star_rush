@@ -40,22 +40,38 @@ namespace StarRush
         {
             runner=GetComponent<ParkRunner>();
             cameraRig=runner.focus.GetComponent<ShoulderView>();
-            Best=PlayerPrefs.GetFloat(Record,0);
-            runner.Abilities.OnReset+=Abort;
+            Best=LocalProfile.GetFloat(Record,0);
+            RoundStart=Time.time;
+            ClearZone();
         }
-        void Abort()
+        void ClearZone()
         {
-            InZone=false;Next=0;Lap=0;WaveIn=1.65f;LastGuard=-10;
+            InZone=Protected=false;
+            WaveIn=1.65f; LastGuard=-10;
         }
-        public void Travel(int location)
+        public float RoundStart {get;private set;}
+        public void Replay()
         {
             runner.Revive();
-            if(location==0) {
-                System.Array.Clear(taken,0,taken.Length);
-                Collected=0;
-            }
-            if(location==1)runner.Warp(Zone+Vector3.up*.12f);
-            if(location==2)runner.Warp(new Vector3(-28,.44f,-17));
+            runner.Abilities.ClearUses();
+            System.Array.Clear(taken,0,taken.Length);
+            Collected=Guards=Misses=Next=0;
+            started=Lap=Distance=Bearing=0;
+            RoundStart=Time.time;
+            ClearZone();
+            FaceCourse();
+        }
+        // Moving between practice stations must never grant a free ability reset.
+        public void Travel(int location)
+        {
+            if(location==0) { Replay();return; }
+            if(location!=1 && location!=2)return;
+            runner.Reposition(location==1?Zone+Vector3.up*.12f:new Vector3(-28,.44f,-17));
+            ClearZone();
+            FaceCourse();
+        }
+        void FaceCourse()
+        {
             cameraRig.yaw=90;cameraRig.pitch=10;
             runner.body.transform.rotation=Quaternion.Euler(0,90,0);
             cameraRig.rig.GetComponent<CinemachineCamera>().PreviousStateIsValid=false;
@@ -63,10 +79,11 @@ namespace StarRush
         static float Flat(Vector3 a,Vector3 b) {a.y=b.y;return (a-b).sqrMagnitude;}
         void Update()
         {
-            if(LeagueUI.Blocked || Time.deltaTime<=0 || runner.IsDown)return;
+            if(runner.IsDown) {ClearZone();return;}
+            if(LeagueUI.Blocked || Time.deltaTime<=0)return;
             var k=Keyboard.current;
             if(k!=null && !PolishProbe.Running && !SmokeCapture.Running) {
-                if(k.rKey.wasPressedThisFrame) Travel(0);
+                if(k.rKey.wasPressedThisFrame) { Replay();return; }
                 if(k.tKey.wasPressedThisFrame) Travel(1);
                 if(k.gKey.wasPressedThisFrame) Travel(2);
             }
@@ -91,8 +108,8 @@ namespace StarRush
                     Next++;mix.Play(Finished?Cue.Finish:Cue.Gate,.48f);
                     if(Finished && (Best<=0 || Lap<Best)) {
                         Best=Lap;
-                        if(!PolishProbe.Running && !Application.isBatchMode) {
-                            PlayerPrefs.SetFloat(Record,Lap); PlayerPrefs.Save();
+                        if(LocalProfile.CanRecord) {
+                            LocalProfile.SetFloat(Record,Lap);
                         }
                     }
                 }

@@ -81,6 +81,10 @@ namespace StarRush
         public void Warp(Vector3 point)
         {
             Abilities.Reset(); Shield=Mathf.Min(.7f,Shield); winded=false;
+            Reposition(point);
+        }
+        public void Reposition(Vector3 point)
+        {
             motor.enabled=false; transform.position=point; motor.enabled=true;
             velocity=Velocity=Vector3.zero; grounded=wantDodge=false;
             dodgeTime=grace=compress=buffer=vertical=knocked=0;
