@@ -48,6 +48,11 @@ namespace StarRush
                 if(near<=distance){distance=near;first=b;}
             }
             Impulse=first!=null || wallDistance<=proposed ? 0 : Mathf.Max(0,Impulse-distance);
+            // Commit NYX's actual exit time even if cover interrupted the first movement step.
+            if(Id==Hero.NYX && Impulse<=0 && Cloak>0) {
+                Cloak=2+dt;
+                Clock[0].Window=Cloak;
+            }
             if(first!=null)Deal(first,30);
             return Force*distance;
         }

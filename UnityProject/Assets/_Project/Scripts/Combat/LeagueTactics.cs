@@ -17,6 +17,8 @@ namespace StarRush
             var ids=(Hero[])Teams[choice].Clone();
             if(captain.HasValue) {
                 int pos=System.Array.IndexOf(ids,captain.Value);
+                // Keep the two specialists and substitute the last single flex slot.
+                if(pos<0)pos=ids[4]==Lyra?3:4;
                 if(pos>0)ids[pos]=ids[0];
                 ids[0]=captain.Value;
             }

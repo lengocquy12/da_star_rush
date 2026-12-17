@@ -23,7 +23,7 @@ namespace StarRush
         void CastNyx(int slot)
         {
             if(slot==0) {
-                Force=Forward;Impulse=6;Cloak=2.2f;Scope=0;Reload=0;
+                Force=Forward;Impulse=6;Cloak=2+Impulse/30f;Clock[0].Window=Cloak;Scope=0;Reload=0;
                 if(Scoped)SwapTime=.35f;
                 Scoped=false;
             }
@@ -35,7 +35,12 @@ namespace StarRush
         void NyxTick(float dt)
         {
             FlashTime=Down(FlashTime,dt);
-            Cloak=Down(Cloak,dt);SwapTime=Down(SwapTime,dt);
+            if(Cloak>0) {
+                Cloak=Down(Cloak,dt);
+                if(Cloak==0)Clock.End(Ability.Rush);
+                Clock[0].Window=Cloak;
+            }
+            SwapTime=Down(SwapTime,dt);
             SniperWait=Down(SniperWait,dt);PistolWait=Down(PistolWait,dt);
             Hunt=Down(Hunt,dt);
             if(Hunt<=0 || (Mark!=null && !Mark.Alive))Mark=null;

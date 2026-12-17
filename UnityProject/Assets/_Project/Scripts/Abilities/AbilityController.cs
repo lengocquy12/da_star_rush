@@ -20,7 +20,8 @@ namespace StarRush
     {
         public readonly AbilityDefinition Spec;
         public float Remaining { get; internal set; }
-        public float ActiveLeft => Ended ? 0 : Mathf.Max(0,Remaining-(Spec.Cooldown-Spec.Duration));
+        internal float? Window;
+        public float ActiveLeft => Ended ? 0 : Window ?? Mathf.Max(0,Remaining-(Spec.Cooldown-Spec.Duration));
         public bool Active => Uses>0 && ActiveLeft>0 && !Ended;
         internal bool Ended;
         public AbilityPhase Phase => !Available ? AbilityPhase.Disabled : Remaining<=0 ? AbilityPhase.Ready :
@@ -61,7 +62,7 @@ namespace StarRush
                 return false;
             }
             state.Remaining=state.Spec.Cooldown;
-            state.Ended=false;
+            state.Window=null;state.Ended=false;
             state.Uses++;
             state.Flash=.23f; state.Reject=0;
             OnAbilityActivated?.Invoke(id);
@@ -99,7 +100,7 @@ namespace StarRush
                 s.Remaining=Mathf.Max(0,s.Remaining-dt);
                 if(s.Remaining<.0005f) s.Remaining=0;
                 float boundary=s.Spec.Cooldown-s.Spec.Duration;
-                if(active && s.Remaining<=boundary+.0001f) {
+                if(active && !s.Window.HasValue && s.Remaining<=boundary+.0001f) {
                     s.Remaining=Mathf.Min(boundary,s.Remaining);
                     OnAbilityExpired?.Invoke((Ability)i);
                 }
@@ -114,7 +115,7 @@ namespace StarRush
         public void Reset(bool enabled=true)
         {
             foreach(var s in states) {
-                s.Ended=true; s.Available=enabled;
+                s.Window=null;s.Ended=true; s.Available=enabled;
                 s.Remaining=s.Flash=s.feedback=s.Reject=0;
             }
             states[3].Remaining=states[3].Spec.Cooldown;

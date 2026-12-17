@@ -9,10 +9,13 @@ namespace StarRush
         readonly LeagueButton[] choices=new LeagueButton[TrainingRound.Titles.Length];
         TextMeshProUGUI brief;
         LeagueButton formation;
+        TextMeshProUGUI rosterList;
         void LineupName() {
             formation.gameObject.SetActive(TrainingRound.Choice==Drill.Match);
             formation.GetComponentInChildren<TextMeshProUGUI>().text="Đội   /   "+LeagueTactics.Titles[LeagueTactics.Lineup]+"   >";
             brief.gameObject.SetActive(TrainingRound.Choice!=Drill.Match);
+            rosterList.transform.parent.gameObject.SetActive(TrainingRound.Choice==Drill.Match);
+            rosterList.text=string.Join("   /   ",LeagueTactics.Team(LeagueTactics.Lineup,LeagueRoster.Profile.Id));
         }
         static string Goal(int i)=>i==4 && LeagueRoster.Profile.Id!=Hero.Nova?"Dùng Q, E và Ctrl trong 5 giây":TrainingRound.Goals[i];
         void BuildDrills()
@@ -36,6 +39,8 @@ namespace StarRush
                 LeagueTactics.Lineup=(LeagueTactics.Lineup+1)%LeagueTactics.Titles.Length;
                 LineupName();
             },"Chọn đội hình kế tiếp",S.Friends,23);
+            var card=Card(main,"Roster",573,762,774,64,20);
+            rosterList=Label(card,"",12,6,750,52,25,White,Center,true);
             LineupName();
         }
         void Choose(int index)

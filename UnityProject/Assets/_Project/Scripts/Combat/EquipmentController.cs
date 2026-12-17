@@ -166,7 +166,7 @@ namespace StarRush
             if(dt<=0 || LeagueUI.Blocked || Round==null)return;
             if(!runner.Source)Round.Tick(dt);
             shock=Mathf.Max(0,shock-dt);
-            if(Round.Ended)return;
+            if(Round.Ended){Trigger=Zoom=false;Focus=0;return;}
             if(Match!=null && Round.Running)Match.Tick(Round.TimePlayed,dt);
             foreach(var bot in Bots)bot.Step(dt,runner.Fx.Pool);
             InputTick();
@@ -214,6 +214,7 @@ namespace StarRush
             runner.Unit.Aim=end;
             if(Slot==0) {
                 FireLeague(start,end,dt,reloadInput);
+                if(sidearm)runner.body.Veil(Unit.Cloak>0);
                 if((Unit.Id==Hero.Lyra || Match!=null) && Round.Running)Fighter.Support(Unit.Field,dt);
                 return;
             }

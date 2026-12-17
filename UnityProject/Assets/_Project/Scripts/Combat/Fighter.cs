@@ -77,6 +77,7 @@ namespace StarRush
             Clock.Reset();
             if(!newRound)Clock[3].Remaining=pending;
             else {Clock.ClearUses();Attempts=Contacts=Kills=0;TotalDealt=EffectiveHeal=Controlled=0;}
+            Active=true;
             HP=MaxHP;Armor=MaxArmor;Shield=Temporary=Tempo=PassiveCD=Delay=Reload=Notice=0;
             Silence();Mana=100;HealFlash=Healed=0;InWard=false;
             Scope=SwapTime=Cloak=Dart=Hunt=SniperWait=PistolWait=FlashTime=Slow=Slower=0;
@@ -89,7 +90,7 @@ namespace StarRush
         public static float Down(float value,float dt)=>value<=dt+.000025f?0:value-dt;
         public void Tick(float dt)
         {
-            if(!Alive || dt<=0)return;
+            if(!Alive || !Active || dt<=0)return;
             Controlled+=Mathf.Min(dt,Mathf.Max(Launch,Mathf.Max(Slow,Slower)));
             Slow=Down(Slow,dt);Slower=Down(Slower,dt);Dart=Down(Dart,dt);
             if(Id==Hero.Lyra)LyraTick(dt);
@@ -148,7 +149,7 @@ namespace StarRush
                 float pending=Clock[3].Remaining;
                 Clock.Reset(false);Clock[3].Remaining=pending;
                 Reload=Tempo=Storm=RayTime=Impulse=GroundWave=AirDash=BurstTime=0;
-                Silence();Mark=null;Cloak=Scope=Hunt=0;Scoped=false;
+                Silence();Mark=null;Cloak=Scope=Hunt=Dart=Slow=Slower=Launch=0;Scoped=false;
                 Drawing=Block=Smash=false;StopPunch();
             }
             Hurt?.Invoke(owner);
@@ -156,7 +157,7 @@ namespace StarRush
         }
         public void Deal(Fighter victim,float power)
         {
-            if(!Alive || !Enemy(victim))return;
+            if(!Alive || !Active || !Enemy(victim))return;
             float actual=victim.Receive(power,Point,this);
             TotalDealt+=actual;
             if(!victim.Alive) {
