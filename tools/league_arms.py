@@ -25,3 +25,26 @@ def starbow():
     export('Starbow')
 
 if '--nyx' not in sys.argv and '--lyra' not in sys.argv:starbow()
+
+def sniper():
+    grip()
+    red='D4193F'
+    dark='232037'
+    for z,r,d,c in [(-.13,.065,.2,dark),(-.21,.086,.06,red),(.055,.085,.24,dark),
+                    (.16,.072,.12,red),(.36,.042,.38,ink),(.44,.047,.027,glow),
+                    (.56,.062,.17,red),(.65,.054,.037,dark),(.68,.034,.017,glow)]:
+        ring((0,.082,z),r,d,c)
+    for s in (-1,1):
+        segment((.063*s,.1,.07),(.07*s,.075,.48),.012,red)
+        badge((.09*s,.08,.122),.06,(s,0,0))
+    for z,c,d,r in [(0,dark,.245,.047),(-.121,red,.032,.055),(.14,red,.071,.064),(.18,glow,.013,.048)]:
+        ring((0,.196,z),r,d,c)
+    export('Night')
+    grip()
+    ring((0,.095,.07),.055,.264,dark)
+    ring((0,.095,.192),.059,.084,red)
+    ring((0,.095,.24),.039,.014,glow)
+    for s in (-1,1):badge((.055*s,.09,.069),.046,(s,0,0))
+    export('Sidearm')
+
+if '--nyx' in sys.argv:sniper()

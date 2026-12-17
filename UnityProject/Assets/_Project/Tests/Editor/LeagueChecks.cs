@@ -99,11 +99,41 @@ public static partial class LeagueChecks
             Wait(a,7.1f);Near(a.Temporary,0,"expired");
         }
     }
+    static void Scout(int gender)
+    {
+        var a=Make(NYX,gender);
+        var b=Dummy();var ally=Dummy();
+        b.Point=Vector3.forward*9;ally.Point=b.Point+Vector3.right*8;
+        a.Field=new[]{a,b,ally};a.Target=b;
+        foreach(int n in new[]{0,30,60,61}) {
+            if(n>60)ally.Point+=Vector3.right*.1f;
+            a.Reset();a.Target=b;
+            for(int j=0;j<n;j++)a.Attack(false,true,false,1f/60);
+            a.Attack(true,true,false,1f/60);
+            Near(a.Speed(true),2.61f,"scope speed");
+            Near(a.TotalDealt,n==0?45:n==30?65:n==60?85:102,"scope");
+        }
+        a.Attack(true,false,false,.01f);a.Tick(.34f);a.Attack(true,false,false,.01f);
+        Near(a.TotalDealt,102,"swap locked");
+        a.Tick(.01f);a.Attack(true,false,false,.01f);Near(a.TotalDealt,120,"secondary");
+        a.Reset();a.Attack(false,true,false,.78f);a.Cast(0);a.Attack(false,true,false,.1f);
+        Check(!a.Scoped && a.Scope==0 && !a.SeenBy(b),"stealth");
+        b.Point=Vector3.forward*7;Check(a.SeenBy(b),"silhouette");
+        Wait(a,81);a.Target=b;
+        Check(a.Cast(3) && a.SeesMark(b) && !ally.SeesMark(b),"private hunt");
+        a.Attack(false,true,false,.5f);Near(a.AimFraction,1,"quick");
+        a.Cast(0);a.Deal(ally,6000);Check(a.Clock[0].Remaining>0,"wrong kill");
+        a.Deal(b,6000);Check(a.Cast(0) && a.Refund,"refund");
+        b.Reset();a.Deal(b,6000);Check(!a.Cast(0),"once");
+        a.Reset();Check(!a.Cast(3) && a.Mark==null,"class reset");
+        a.Ammo=0;a.Attack(false,false,true,.01f);Wait(a,2.22f);Check(a.Ammo==4,"magazine");
+    }
     public static void Run()
     {
         passed=0;
         for(int sex=0;sex<=1;sex++) {
             Shooter(sex);
+            Scout(sex);
             Brawler(sex);
             Archer(sex);
         }

@@ -22,6 +22,11 @@ namespace StarRush
         public event System.Action<Vector3> FootContact;
         float rushLight, dive, impact;
         public void TouchDown(float speed) => impact=Mathf.Clamp(speed*.32f,1,6);
+        bool veiled;
+        public void Veil(bool value) {
+            if(value==veiled)return;
+            veiled=value;tint.SetFloat("_Veil",value?1:0);skin.SetPropertyBlock(tint);
+        }
         public void Glow(float amount)
         {
             if(!skin || Mathf.Abs(rushLight-amount)<.001f) return;

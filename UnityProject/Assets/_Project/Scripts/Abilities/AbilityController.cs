@@ -69,6 +69,11 @@ namespace StarRush
             return true;
         }
 
+        public void Refresh(Ability id)
+        {
+            End(id);this[id].Remaining=0;this[id].Flash=.3f;
+            OnAbilityReady?.Invoke(id);
+        }
         public void End(Ability id)
         {
             if(!this[id].Active)return;

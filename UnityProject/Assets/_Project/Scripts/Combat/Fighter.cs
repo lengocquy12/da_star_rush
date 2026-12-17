@@ -40,8 +40,8 @@ namespace StarRush
         public float Notice;
         public bool Ultimate=>Clock[3].Active;
         public float Rate=>6*(1+(Ultimate?.2f:0)+(Tempo>0?(Ultimate?TrialRules.NovaExtra:.10f):0));
-        public float Speed(bool sprint)=> (sprint?Def.Sprint:Def.Run)*SpeedFactor;
-        public float SpeedFactor=>Id==Hero.Bolt && Ultimate?1.15f:Id==Hero.Nova && Clock[0].Active?1.24f:1;
+        public float Speed(bool sprint)=> (sprint && !Scoped?Def.Sprint:Def.Run)*SpeedFactor;
+        public float SpeedFactor=>SlowFactor*(Id==Hero.Nova && Clock[0].Active?1.24f:Id==Hero.Bolt && Ultimate?1.15f:Scoped?.45f:1);
         public Fighter(Hero hero,int team=0,AbilityController clock=null,float hp=0,float armor=-1)
         {
             Team=team;Def=ClassDefinition.Get((int)hero);
@@ -56,22 +56,27 @@ namespace StarRush
             if(!newRound)Clock[3].Remaining=pending;
             else {Clock.ClearUses();Attempts=Contacts=Kills=0;TotalDealt=EffectiveHeal=Controlled=0;}
             HP=MaxHP;Armor=MaxArmor;Shield=Temporary=Tempo=PassiveCD=Delay=Reload=Notice=0;
+            Scope=SwapTime=Cloak=Dart=Hunt=SniperWait=PistolWait=FlashTime=Slow=Slower=0;
+            Scoped=Refund=false;Mark=null;
             Impulse=GroundWave=Launch=0;Block=Smash=exhausted=false;StopPunch();
             Momentum=DrawTime=RayTime=Storm=AirDash=BurstTime=FromRain=FromRail=FromSpeed=stopped=0;
             DoubleJump=Drawing=bowBlock=false;
-            Target=null;Stamina=100;Streak=0;Ammo=30;
+            Target=null;Stamina=100;Streak=0;Ammo=Id==Hero.NYX?4:30;
         }
         public static float Down(float value,float dt)=>value<=dt+.000025f?0:value-dt;
         public void Tick(float dt)
         {
             if(!Alive || dt<=0)return;
+            if(Slow>0 || Slower>0)Controlled+=Mathf.Min(dt,Mathf.Max(Slow,Slower));
+            Slow=Down(Slow,dt);Slower=Down(Slower,dt);Dart=Down(Dart,dt);
+            if(Id==Hero.NYX)NyxTick(dt);
             GroundWave=Down(GroundWave,dt);
             if(Launch>0){Controlled+=Mathf.Min(dt,Launch);Launch=Down(Launch,dt);}
             if(Id==Hero.Pixie)PixieTick(dt);
             Clock.Tick(dt);Notice=Down(Notice,dt);
             Delay=Mathf.Max(-dt,Delay-dt);
             PassiveCD=Down(PassiveCD,dt);Tempo=Down(Tempo,dt);
-            if(Reload>0 && (Reload=Down(Reload,dt))==0)Ammo=30;
+            if(Reload>0 && (Reload=Down(Reload,dt))==0)Ammo=Id==Hero.NYX?4:30;
             if(Id==Hero.Bolt)PunchTick(dt);
             if(!Clock[1].Active)Shield=0;
         }
@@ -82,10 +87,12 @@ namespace StarRush
         public bool Cast(int slot,bool grounded=true)
         {
             if(!Alive || !Active || (uint)slot>3)return false;
+            if(Id==Hero.NYX && (slot==1 || slot==3) && (!Enemy(Target) || !Visible(Target)))return Reject("Cần ngắm trúng địch");
             if(Launch>0)return Reject("Đang bị hất tung");
             if(Id==Hero.Pixie && slot==0 && (grounded || DoubleJump))return Reject("Q cần ở trên không");
             if(!Clock.Request((Ability)slot,slot!=2 || grounded))return Reject("Đang hồi chiêu");
             Notice=0;
+            if(Id==Hero.NYX)CastNyx(slot);
             if(Id==Hero.Bolt)StartBolt(slot);
             if(Id==Hero.Pixie)CastPixie(slot);
             if(Id==Hero.Nova) {
@@ -115,6 +122,7 @@ namespace StarRush
                 float pending=Clock[3].Remaining;
                 Clock.Reset(false);Clock[3].Remaining=pending;
                 Reload=Tempo=Storm=RayTime=Impulse=GroundWave=AirDash=BurstTime=0;
+                Mark=null;Cloak=Scope=Hunt=0;Scoped=false;
                 Drawing=Block=Smash=false;StopPunch();
             }
             Hurt?.Invoke(owner);
@@ -125,7 +133,12 @@ namespace StarRush
             if(!Alive || !Enemy(victim))return;
             float actual=victim.Receive(power,Point,this);
             TotalDealt+=actual;
-            if(!victim.Alive)Kills++;
+            if(!victim.Alive) {
+                Kills++;
+                if(Hunt>0 && !Refund && Mark==victim) {
+                    Refund=true;Clock.Refresh(Ability.Rush);Mark=null;
+                }
+            }
             Damage?.Invoke(victim,actual,!victim.Alive);
         }
         void Release(Fighter b,float damage)
@@ -139,6 +152,7 @@ namespace StarRush
         {
             if(!Alive || !Active)return;
             if(Launch>0)return;
+            if(Id==Hero.NYX){Rifle(held,aim,cancel,dt);return;}
             if(Id==Hero.Bolt){Fist(held,aim,cancel,dt);return;}
             if(Id==Hero.Pixie){Bow(held,cancel,dt);return;}
             if(cancel && Ammo<30 && !Ultimate && Reload==0) {Reload=1.6f;return;}

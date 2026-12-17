@@ -127,6 +127,7 @@ namespace StarRush
             bool running=fast && !slow && axis.y>0 && !winded;
             float target=slow ? walk : running ? sprint : speed;
             bool rush=Unit.Id==Hero.Nova && Abilities[0].Active;
+            if(Unit.Scoped){target=speed;running=false;}
             target*=Unit.SpeedFactor;
             var count=Mathf.Max(1,Mathf.CeilToInt(dt*90-.0001f));
             for (int i=0;i<count;i++) Integrate(intent*target,dt/count);

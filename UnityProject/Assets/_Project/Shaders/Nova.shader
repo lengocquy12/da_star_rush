@@ -2,6 +2,7 @@ Shader "StarRush/Nova"
 {
  Properties {
     _Finish("Finish",Vector) = (0,0,0,0)
+    _Veil("Shadow step",Float)=0
     _Rush("Star energy",Float)=0
     _Dye("Team colour",Color)=(0,0,0,0)
     [HideInInspector] _Cull("Cull",Float)=2
@@ -20,7 +21,7 @@ Shader "StarRush/Nova"
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
    CBUFFER_START(UnityPerMaterial)
     half4 _Finish, _Dye;
-    half _Rush;
+    half _Rush, _Veil;
    CBUFFER_END
    struct V { float4 pos:SV_POSITION; half3 n:TEXCOORD0; half3 rgb:COLOR; float3 w:TEXCOORD1; };
    V vert(float3 p:POSITION,half3 n:NORMAL,half4 c:COLOR) {
@@ -32,6 +33,7 @@ Shader "StarRush/Nova"
       o.rgb=SRGBToLinear(rgb); return o;
    }
    half4 frag(V i):SV_Target {
+      if(_Veil>0.5)clip(frac(dot(floor(i.pos.xy),float2(.5,.25)))-.45);
       Light sun=GetMainLight(TransformWorldToShadowCoord(i.w));
       half3 N=normalize(i.n), Vdir=GetWorldSpaceNormalizeViewDir(i.w);
       half shade=dot(N,sun.direction);

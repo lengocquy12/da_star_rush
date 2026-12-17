@@ -85,6 +85,7 @@ namespace StarRush
             primary=Loadout(Unit.Id);
             animationRig=new EquipmentAnimation(runner);
             for(int i=0;i<models.Length;i++)models[i]=art.Model(i==0?primary.Model:EquipmentDefinition.Kit[i].Model,animationRig.Grip);
+            if(Unit.Id==Hero.NYX)sidearm=art.Model("Sidearm",animationRig.Grip);
             if(Unit.Id==Hero.Bolt)models[0].localScale=Vector3.one*.001f;
             Bots=new TrainingBot[runner.Source?0:5];
             for(int i=0;i<Bots.Length;i++)Bots[i]=new TrainingBot(art,eye.transform);
@@ -110,6 +111,7 @@ namespace StarRush
             Bots[0].Spawn(new Vector3(-13.3f,1.35f,Round.Free?-4.5f:-2.86f),moving?RobotKind.Slider:RobotKind.Anchor);
             Bots[1].Spawn(new Vector3(-10.6f,1.67f,.54f),RobotKind.Slider,1.3f);
             Bots[2].Spawn(new Vector3(-11.6f,1.52f,-6.48f),moving?RobotKind.Slider:RobotKind.Flicker,2);
+            if(Round.Free && Unit.Id==Hero.NYX)PracticeDistance(8);
             if(!Round.Free) {
                 beacon=Bots[3];
                 beacon.Spawn(new Vector3(-9.5f,2.49f,-3.8f),RobotKind.Beacon,3);
@@ -168,7 +170,7 @@ namespace StarRush
             float recharge=Mathf.Sin(Mathf.PI*Reload/Spec.Recharge);
             float fold=Fold;
             animationRig.Update(aimPoint,Focus,recharge,fold,dt);
-            var start=models[Slot].TransformPoint(Spec.Muzzle);
+            var start=models[Slot].TransformPoint(sidearm && !Unit.Scoped?new Vector3(0,.095f,.25f):Spec.Muzzle);
             var path=aimPoint-start;
             var end=Trace(new Ray(start,path.normalized),Mathf.Min(path.magnitude+.02f,Spec.Reach),out var victim);
             // A camera over cover must never allow an emitter to reach through it.

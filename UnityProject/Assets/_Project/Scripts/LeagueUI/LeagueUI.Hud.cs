@@ -9,7 +9,19 @@ namespace StarRush
         static readonly S[] SkillSymbols = { S.Star, S.Shield, S.Next, S.Spark };
         static readonly string[] SkillKeys = { "Q", "E", "Ctrl", "F" };
         TextMeshProUGUI challenge,practice,personal,protectedInfo;
-        RectTransform compass;
+        RectTransform compass,mark;
+        void Locate(Fighter u)
+        {
+            Fighter target=null;
+            foreach(var b in u.Field)if(u.SeesMark(b)){target=b;break;}
+            bool visible=target!=null;
+            if(visible) {
+                var point=Camera.main.WorldToViewportPoint(target.Point+Vector3.up*.8f);
+                visible=point.z>0;
+                if(visible)mark.anchoredPosition=new Vector2(Mathf.Clamp(point.x,.05f,.95f)*W,-Mathf.Clamp01(1-point.y)*H);
+            }
+            if(mark.gameObject.activeSelf!=visible)mark.gameObject.SetActive(visible);
+        }
         int lapTick=-1, shownCount=-1, shownGuards=-1, shownGate=-1, shownProtection=-1;
         public AbilityPhase HudPhase(int index)=>skills[index].phase;
         public bool DurationVisible(int index)=>skills[index].band.gameObject.activeSelf;
@@ -107,6 +119,8 @@ namespace StarRush
             Label(board, "Tab   /   Bảng điểm", 12, 0, 228, 52, 23, White, Center, true);
             BuildReticle();
             BuildCombat();
+            mark=Box(main,"Dấu săn đêm",0,0,54,54);
+            Icon(mark,S.Gem,1,1,52,White,Red,3);mark.gameObject.SetActive(false);
             duelSummary=Label(Card(main,"Class state",45,810,443,49,16),"",5,0,433,49,21,Ice);
             duelFeedback=Label(Card(main,"Contact",1430,743,446,51,16),"",4,0,438,51,21,Gold);
             var kit = Box(main, "Skills and energy", 743, 896, 434, 143);
@@ -229,6 +243,7 @@ namespace StarRush
             needle.localRotation = Quaternion.Euler(0, 0, -(view ? view.eulerAngles.y : runner.transform.eulerAngles.y));
             if(runner.Gear && runner.Gear.Round!=null)CombatHud(runner.Gear,runner.Gear.Round);
             var u=runner.Unit;
+            Locate(u);
             hp.Set(runner.Health,u.MaxHP);
             float capacity=u.MaxArmor+u.Shield+u.Temporary;
             shield.Set((u.Armor+u.Shield+u.Temporary)/capacity,capacity);

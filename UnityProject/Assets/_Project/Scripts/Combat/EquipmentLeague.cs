@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using static StarRush.VFXPool;
 
 namespace StarRush
@@ -10,6 +11,7 @@ namespace StarRush
         Vector3 emitter,endpoint;
         public static EquipmentDefinition Loadout(Hero id)
         {
+            if(id==Hero.NYX)return new("Night Sight","Night",4,45,1.4f,2.2f,TrialRules.TraceLimit,new(0,.082f,.69f),Coral,Cue.Pulse);
             if(id==Hero.Bolt)return new("Titan Fist","Glove",100,24,.5f,1,2.5f,new(0,0,.105f),Yellow,Cue.Glove);
             if(id==Hero.Pixie)return new("Starbow","Starbow",100,24,.35f,1.2f,TrialRules.TraceLimit,new(0,0,.25f),new Color(1,.14f,.56f),Cue.Bubble);
             return EquipmentDefinition.Kit[0];
@@ -25,6 +27,10 @@ namespace StarRush
             if(u.GroundWave>0)pool.Floor(transform.position+Vector3.up*.12f,(1-u.GroundWave/.45f)*3.5f,.125f,Yellow,t);
             if(u.Block)pool.Hoop(u.Point+u.Forward*.4f,transform.right,Vector3.up,.59f,.072f,Yellow,t,.87f);
             if(u.Swing>0)pool.Stroke(u.Point+u.Forward*.55f,u.Point+u.Forward*1.58f,.055f,Yellow);
+            if(u.Scoped) {
+                var lens=animationRig.Grip.TransformPoint(new Vector3(0,.196f,.18f));
+                pool.Star(lens,.10f+.12f*u.AimFraction,Coral,t*3);
+            }
             if(u.Id!=Hero.Pixie)return;
             if(u.RayTime>0) {
                 Vector3 a=u.RayStart-Vector3.up*.89f,b=u.RayEnd-Vector3.up*.89f;
@@ -56,7 +62,7 @@ namespace StarRush
         }
         void ResetLeague()
         {
-            Unit.Ammo=30;Unit.Reload=0;Unit.Target=null;
+            Unit.Ammo=Unit.Id==Hero.NYX?4:30;Unit.Reload=0;Unit.Target=null;
             ReportLeft=0;
             Unit.Field=new Fighter[Bots.Length+1];
             Unit.Field[0]=Unit;
@@ -68,8 +74,29 @@ namespace StarRush
                 Bots[i].Bind(f);
             }
         }
+        Transform sidearm;
+        public float Gap {get;private set;}
+        public void PracticeDistance(float metres)
+        {
+            Gap=Mathf.Clamp(metres,3,12);
+            var a=new Vector3(-13.3f,1.35f,-2.86f);
+            Bots[0].Spawn(a,RobotKind.Anchor);
+            Bots[1].Spawn(a+Vector3.forward*Gap,RobotKind.Anchor);
+            Bots[2].Hide();
+        }
         void Synchronize()
         {
+            if(sidearm) {
+                var k=Keyboard.current;
+                if(k!=null && Round.Free && !runner.IsDown && !PolishProbe.Running) {
+                    if(k.leftBracketKey.wasPressedThisFrame)PracticeDistance(Gap-1);
+                    if(k.rightBracketKey.wasPressedThisFrame)PracticeDistance(Gap+1);
+                }
+                models[0].gameObject.SetActive(Unit.Scoped);
+                sidearm.gameObject.SetActive(!Unit.Scoped);
+                sidearm.localScale=Vector3.one*(1-Unit.SwapTime*2.7f);
+                runner.body.Veil(Unit.Cloak>0);
+            }
             ReportLeft=Fighter.Down(ReportLeft,Time.deltaTime);
         }
         void FireLeague(Vector3 from,Vector3 to,float dt,bool reload)
@@ -77,7 +104,9 @@ namespace StarRush
             if(!Round.Running || runner.IsDown || Swap>0)return;
             emitter=from;endpoint=to;
             float before=Reload;
+            bool lens=Unit.Scoped;
             Unit.Attack(Trigger,Zoom,reload,dt);
+            if(!lens && Unit.Scoped)GameAudioManager.Current.Play(Cue.Ready,.42f,.65f);
             Reload=Unit.Reload;
             if(before==0 && Reload>0)GameAudioManager.Current.Play(Cue.Refill,.52f);
             if(before>0 && Reload==0)GameAudioManager.Current.Play(Cue.Ready,.32f);
