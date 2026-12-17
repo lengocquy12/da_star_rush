@@ -224,6 +224,7 @@ namespace StarRush
                         nextHealSound=Round.TimePlayed+.62f;
                     }
                 }
+                if(Match!=null && Round.Running && Match.Ledger.CloseStep())Round.FinishTeam();
                 return;
             }
             if(!Trigger || Swap>0 || Reload>0 || cooldown>0 || runner.IsDown)return;

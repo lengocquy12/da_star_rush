@@ -22,7 +22,7 @@ namespace StarRush
         {
             if(slot==0) {
                 Area(3.5f,30);
-                foreach(var b in Field)if(Enemy(b) && InCircle(b.Point,Point,3.5f) && Visible(b))b.Slower=2.5f;
+                foreach(var b in Field)if(Enemy(b) && b.Protection<=0 && InCircle(b.Point,Point,3.5f) && Visible(b))b.Slower=2.5f;
             }
             if(slot==1){Song=4;FieldE=Point;}
             if(slot==3){Sanctuary=6;FieldF=Point;}
@@ -47,7 +47,7 @@ namespace StarRush
                 else if(!Visible(Target) || Vector3.Distance(Point,Target.Point)>15)
                     Break("Ngoài tầm hoặc bị chắn");
                 else if(Mana<=0)Break("Thiếu mana");
-                else Link=Target;
+                else {Protection=0;Link=Target;}
             }
             if(Link!=null || !held || Delay>.00002f)return;
             Delay=.5f;
@@ -57,9 +57,10 @@ namespace StarRush
         }
         public float Heal(float amount,Fighter source)
         {
-            if(!Alive || amount<=0)return 0;
+            if(!Active || !Alive || amount<=0)return 0;
             float actual=Mathf.Min(MaxHP-HP,amount);
             if(actual<=0)return 0;
+            if(this!=source && Team==source.Team)source.AllyHealing+=actual;
             HP+=actual;Healed+=actual;source.EffectiveHeal+=actual;HealFlash=.3f;
             return actual;
         }

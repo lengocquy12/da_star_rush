@@ -45,3 +45,9 @@ ArenaPilot, LocalMatch, Fighter và LeagueUI.Combat dùng ba mức phản xạ, 
 ArenaLayout + SkyParkArt.Match dùng chung tọa độ mười khối chắn, trạm hỗ trợ, hai làn chính cạnh đài phun nước, hai cánh và mép sàn. Giới hạn ray Pixie theo bán kính cơ thể. Điểm vào lại tính khoảng cách, đường bắn và chồng lấn trên mười phương án mỗi đội. LocalMatch và ParkRunner dùng chung luật chọn.
 
 `PhaseFive.Layout` trên GameplayTest đã phát hiện collider Star cũ ở x −21,32 z 4 chắn đường. Chỉ bỏ collider trang trí thấp trong trận. Layout55C.log qua 78 điều kiện gồm hai hướng, quét bán kính 31 cm, góc máy sau lưng, 25 cặp spawn không thấy nhau, mặt đỡ, rail và đường sân tập. Mẫu quét mỗi 0,5 m lưu trong log. Khoảng cách tới đụng độ và sơ đồ sự kiện theo seed sẽ lấy từ loạt scene.
+
+## v0.5.6 • Trận đấu 5v5 và đối soát
+
+MatchRules, MatchLedger, Fighter, LocalMatch, ParkRunner, TrainingRound và LeagueUI tách đấu đội khỏi sân tập. 3 giây chuẩn bị, 300 giây, 30 mạng, hồi sau 3 giây và bảo vệ 1,5 giây. Trợ công và rơi sàn tính trong 5 giây. Điểm cá nhân tính trên sát thương thực và HP hồi người khác. Dùng cùng một bước để chốt điểm hai đội. F5 xác nhận, Tab xem hai đội, kết quả có MVP.
+
+`PhaseFive.VerifyRound` kiểm tra 94 điều kiện và xuất Win64 thử. Round56B qua 3 lần chơi lại và đổi lớp, 17–30 đối chiếu đủ 47 mạng. Bài 10 F lần đầu chỉ được 8 do hai NYX không thấy địch. Đã chuyển các vị trí kiểm thử vào khoảng trống. Round56C qua cả 10 F/320 khung và các bước pause, F5, hồi sinh, trở lại sảnh và sân tập. Chỉ rút thời gian F trong bài đo, riêng trận TDM dùng hồi chiêu thật. Bằng chứng TestResults/Feel/Round56C/teams.

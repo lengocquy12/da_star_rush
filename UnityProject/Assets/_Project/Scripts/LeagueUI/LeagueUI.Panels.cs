@@ -58,6 +58,7 @@ namespace StarRush
                 case Page.Profile: ProfilePage(); break;
                 case Page.Gear: GearPage(); break;
                 case Page.Skills: SkillPage(); break;
+                case Page.Restart: RestartDialog(); break;
                 case Page.Result: Results(true); break;
                 case Page.Score: ScorePage(); break;
                 case Page.Settings: SettingsPage(); break;
@@ -67,6 +68,7 @@ namespace StarRush
 
         void Back()
         {
+            if(page==Page.Restart && runner.Gear.Round.Ended){Open(Page.Result);return;}
             if(page==Page.Result){Enter("MainLobby");return;}
             if (page == Page.Confirm) { FinishScreenChange(false); return; }
             if (page == Page.Outfit) Outfit = oldOutfit;

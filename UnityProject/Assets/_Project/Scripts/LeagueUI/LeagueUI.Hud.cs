@@ -256,7 +256,7 @@ namespace StarRush
         {
             if(respawnCard) {
                 if(respawnCard.gameObject.activeSelf!=runner.IsDown)respawnCard.gameObject.SetActive(runner.IsDown);
-                if(runner.IsDown)respawnChoice.text=runner.RespawnHint;
+                if(runner.IsDown)respawnChoice.text=runner.RespawnHint+"     /     "+runner.RespawnTime.ToString("0.0")+" s";
             }
             if(shownClass==u.Id)return;
             shownClass=u.Id;

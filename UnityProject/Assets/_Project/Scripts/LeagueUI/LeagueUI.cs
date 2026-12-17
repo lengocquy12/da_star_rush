@@ -20,7 +20,7 @@ namespace StarRush
         internal bool ReducedMotion {get=>Gentle;private set=>Gentle=value;}
 
         enum Theme { Night, Frost, Gold, Blue, Quiet }
-        enum Page { None, Pause, Settings, Outfit, Skills, Map, Gear, Help, Profile, Score, Result, Confirm }
+        enum Page { None, Pause, Settings, Outfit, Skills, Map, Gear, Help, Profile, Score, Result, Restart, Confirm }
         const int W = 1920, H = 1080;
         const TextAlignmentOptions Left = TextAlignmentOptions.MidlineLeft;
         const TextAlignmentOptions Right = TextAlignmentOptions.MidlineRight;
@@ -288,6 +288,10 @@ namespace StarRush
             if (PolishProbe.Running) return;
             var k = Keyboard.current;
             if (k == null) return;
+            if(page==Page.Restart && k.enterKey.wasPressedThisFrame){ReplayRound();return;}
+            if(playing && runner && runner.Gear && runner.Gear.Match!=null && k.f5Key.wasPressedThisFrame && (page==Page.None || page==Page.Result)){
+                Open(Page.Restart);return;
+            }
             if(page==Page.Result) {
                 if(k.f5Key.wasPressedThisFrame || k.enterKey.wasPressedThisFrame)ReplayRound();
                 else if(k.escapeKey.wasPressedThisFrame || k.lKey.wasPressedThisFrame)Enter("MainLobby");

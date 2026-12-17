@@ -152,10 +152,12 @@ namespace StarRush
             }
             int uses=0;
             if(!film) {
+                g.Match.StressFormation();
                 foreach(var u in team) {
                     u.Clock.Tick(100);
                     foreach(var victim in team)if(u.Enemy(victim) && u.Visible(victim)) {u.Target=victim;break;}
                     if(u.Cast(3))uses++;
+                    else Debug.Log("FIVE refusal "+u.Id+" "+u.Point+" target="+u.Target?.Point);
                 }
                 Expect(uses==10,"Simultaneous F "+uses);
             }
@@ -199,11 +201,16 @@ namespace StarRush
                 Debug.Log(FormattableString.Invariant($"FEEL MATCH F={uses} frames={count} fps={n*1000/total:F2} p95={times[303]:F2} p99={times[316]:F2}"));
                 Expect(count==n,"Rendered frames "+count);
                 yield return Frames(3);Capture("Match.png",Screen.width,Screen.height);
-                Time.captureFramerate=30;int timeout=3100;
+                Time.captureFramerate=30;int timeout=9200;
                 while(!g.Round.Ended && timeout-->0)yield return null;
                 yield return Frames(3);Capture("Result.png",Screen.width,Screen.height);
                 Expect(g.Round.Ended && g.Match.Score(0)+g.Match.Score(1)>0,"Team score "+g.Match.Score(0)+" vs "+g.Match.Score(1));
-                FindFirstObjectByType<LeagueUI>().ReplayRound();yield return Frames(3);
+                var ui=FindFirstObjectByType<LeagueUI>();
+                var ledger=g.Match.Ledger;
+                int blue=0,red=0;
+                foreach(var e in ledger.Log)if(e.Killer>=0){if(e.Killer<5)blue++;else red++;}
+                Expect(ledger.Ended && blue==ledger.Score(0) && red==ledger.Score(1),"Reconcile "+ledger.Log.Count);
+                ui.ReplayRound();yield return Frames(3);
                 Expect(g.Match.Score(0)+g.Match.Score(1)==0 && g.Round.Countdown>0 && !team[0].Ultimate,"Score reset");
                 yield return Frames(96);
                 Expect(!runner.QueueClass(Hero.Pixie),"No live switch");
@@ -215,6 +222,20 @@ namespace StarRush
                     runner.body.Look.Class.Id==Hero.Pixie && g.Spec.Model=="Starbow" && team[0].Clock[3].Remaining>79,
                     "Respawn class, rig, gear and F cooldown");
                 Capture("Replace.png",Screen.width,Screen.height);
+                for(int loop=0;loop<2;loop++) {
+                    team[0].Protection=0;
+                    team[0].Receive(1000,Vector3.back);
+                    ui.TestTab();
+                    float t=g.Round.TimePlayed,cd=team[0].Clock[3].Remaining,ko=runner.RespawnTime;
+                    yield return Frames(12);
+                    Expect(ko==runner.RespawnTime && cd==team[0].Clock[3].Remaining && g.Round.TimePlayed==t,"Paused "+loop);
+                    ui.TestClose();ui.TestRestart();yield return Frames(5);
+                    if(loop==0){ui.TestClose();Expect(g.Round.Countdown==0,"F5 cancel");ui.TestRestart();}
+                    ui.ReplayRound();yield return Frames(96);
+                    Expect(ledger.Log.Count==0 && !runner.IsDown && g.Round.Running,"Replay "+(loop+2));
+                }
+                yield return Return();yield return EnterClass(0,0,false,false);
+                Expect(runner.Gear.Match==null && runner.Gear.Round.Free && runner.Unit.Protection==0,"No team state in practice");
                 LeagueRoster.Pick(0,0);
             }
             yield return Return();

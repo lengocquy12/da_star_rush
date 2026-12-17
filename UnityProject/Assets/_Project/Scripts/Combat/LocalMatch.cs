@@ -14,12 +14,8 @@ namespace StarRush
         readonly Actor[] actors=new Actor[9];
         readonly Fighter[] team=new Fighter[10];
         public Fighter[] Team=>team;
-        public int Score(int side)
-        {
-            int n=0;
-            foreach(var f in team)if(f.Team==side)n+=f.Kills;
-            return n;
-        }
+        public MatchLedger Ledger {get;}
+        public int Score(int side)=>Ledger.Score(side);
         public LocalMatch(ParkRunner player,CombatArt palette,Transform camera)
         {
             runner=player;art=palette;eye=camera;host=player.Unit;
@@ -35,19 +31,31 @@ namespace StarRush
                 var home=ArenaLayout.Post(slot);
                 actors[slot-1]=new Actor(this,slot,f,home);
             }
+            Ledger=new MatchLedger(team);
             Reset();
         }
         public void Reset()
         {
-            host.Field=team;
+            Ledger.Reset();host.Field=team;
             host.Point=ArenaLayout.Post(0);host.Forward=Vector3.right;
             runner.Reposition(host.Point-Vector3.up);
             foreach(var pawn in actors)pawn.Spawn(true);
         }
         public void Tick(float now,float dt)
         {
-            foreach(var pawn in actors)pawn.Step(now,dt);
+            if(Ledger.Ended)return;
+            Ledger.Now=now;
+            for(int j=0;j<actors.Length;j++)actors[(j+(int)(now*30))%actors.Length].Step(now,dt);
             // Resolve healing after the host input has run, including an immediate R cancel.
+        }
+        internal void StressFormation() {
+            if(!PolishProbe.Running || !Application.isBatchMode)return;
+            for(int i=0;i<team.Length;i++) {
+                var p=new Vector3(i<5?-5:5,1.08f,-16.3f+(i%5)*.74f);
+                if(i==0){runner.Reposition(p-Vector3.up);host.Point=p;}
+                else actors[i-1].Warp(p);
+            }
+            Physics.SyncTransforms();
         }
         public void Draw(VFXPool pool)
         {
@@ -95,7 +103,7 @@ namespace StarRush
                 if(f.Id!=Hero.Bolt)weapon=match.art.Model(EquipmentController.Loadout(f.Id).Model,root.transform);
                 f.Hurt+=owner=>{
                     if(f.Alive)body.Hit();
-                    else {revival=2.5f;body.Action("Knockout",1.05f);}
+                    else {revival=MatchRules.Respawn;body.Action("Knockout",1.05f);}
                 };
                 f.Fired+=victim=>{
                     flash=.125f;shotEnd=victim!=null?victim.Point:f.Id==Hero.Bolt?f.Point+f.Forward*1.45f:f.Aim;
@@ -106,9 +114,13 @@ namespace StarRush
                     if(f.Id==Hero.NYX && skill==Ability.Rush)GameAudioManager.Current.Play(Cue.Dodge,.25f);
                 };
             }
+            public void Warp(Vector3 p) {
+                motor.enabled=false;unit.Point=p;motor.transform.position=p-Vector3.up;
+                motor.enabled=true;pilot.Reset();
+            }
             public void Spawn(bool fresh)
             {
-                unit.Reset(fresh);
+                unit.Reset(fresh);arena.Ledger.Spawn(index,!fresh);
                 motor.enabled=false;
                 unit.Point=fresh?home:ArenaLayout.Select(arena.team,index);
                 motor.transform.position=unit.Point-Vector3.up;motor.enabled=true;
@@ -139,7 +151,7 @@ namespace StarRush
                 fall=pilot.Air>0?15*(pilot.Air-.44f):u.Launch>0?24*(u.Launch-.25f):motor.isGrounded?-2:Mathf.Max(-16,fall-dt*24);
                 motor.Move((move+Vector3.up*fall)*dt);
                 u.Point=motor.transform.position+Vector3.up;
-                if(u.Point.y< -3){Spawn(false);return;}
+                if(u.Point.y< -3 || Mathf.Abs(u.Point.x)>48 || Mathf.Abs(u.Point.z)>32){arena.Ledger.Fall(index);return;}
                 var velocity=Vector3.ProjectOnPlane(motor.transform.position-old,Vector3.up)/dt;
                 u.Grounded=motor.isGrounded;
                 if(u.Id==Hero.Pixie)u.Skate(velocity.magnitude,u.Grounded,dt);
@@ -170,6 +182,7 @@ namespace StarRush
                     p.Stroke(start-v*.24f,start-v*.06f,.041f,c);
                     p.Stroke(start-v*.15f-Vector3.up*.09f,start-v*.15f+Vector3.up*.09f,.041f,c);
                 } else p.Star(start-v*.15f,.12f,c,0,true);
+                if(u.Protection>0)p.Hoop(center,v,Vector3.up,1,.037f,Yellow);
                 if(u.HealFlash>0)p.Star(center+Vector3.up*.8f,.18f,Aqua,t,true);
                 if(flash>0)p.Stroke(hand.position,shotEnd,.031f,Fade(c,flash*7));
                 if(u.Link!=null)p.Stroke(hand.position,u.Link.Point,.052f,Aqua);

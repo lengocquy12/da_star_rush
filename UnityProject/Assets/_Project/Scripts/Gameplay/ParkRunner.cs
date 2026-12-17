@@ -23,6 +23,7 @@ namespace StarRush
         public event System.Action<float> OnLand;
         public event System.Action<Vector3,float> OnFootstep;
         public bool Waiting=>Gear && Gear.Round!=null && !Gear.Round.Running;
+        public float RespawnTime=>knocked;
         public bool IsDown => knocked>0;
         Hero? pendingClass;
         public string RespawnHint {get;private set;}
@@ -109,7 +110,7 @@ namespace StarRush
         {
             if (Unit.Alive) {if(!Abilities[1].Active)body.Hit();}
             else {
-                knocked=Gear && Gear.Match!=null?3.2f:1.05f;
+                knocked=Gear && Gear.Match!=null?MatchRules.Respawn:1.05f;
                 RespawnHint="Hồi sinh với "+Unit.Id;
                 body.Action("Knockout",knocked);
             }
@@ -137,6 +138,7 @@ namespace StarRush
             } else Unit.Reset(false);
             winded=false;
             Unit.Point=Gear && Gear.Match!=null?ArenaLayout.Select(Gear.Match.Team,0):spawn+Vector3.up;
+            if(Gear && Gear.Match!=null)Gear.Match.Ledger.Spawn(0);
             Reposition(Unit.Point-Vector3.up);
             body.Action("Respawn",.64f);
         }
@@ -145,9 +147,13 @@ namespace StarRush
         public void Step(Vector2 axis, bool fast, bool jump, bool dodge, float dt, bool slow=false)
         {
             dt=Mathf.Min(dt,.2f);
-            if (dt<=0) return;
+            if (dt<=0 || LeagueUI.Blocked)return;
+            if(Gear && Gear.Match!=null) {
+                if(Gear.Round.Ended)return;
+                Gear.Match.Ledger.Now=Mathf.Min(MatchRules.Duration,Gear.Round.TimePlayed+dt);
+            }
             if (knocked>0) {
-                knocked-=dt;
+                knocked=Fighter.Down(knocked,dt);
                 if (knocked<=0) Revive();
                 return;
             }
@@ -174,12 +180,15 @@ namespace StarRush
             }
             if(!Unit.Block)Energy=Mathf.Clamp01(Energy+dt*(running && Velocity.sqrMagnitude>1 ? -.082f : .14f));
             body.Drive(Velocity,vertical,grounded,running,compress>0,dodgeTime>0,focus.eulerAngles.y,rotationTime,dt,rush ? AbilityDefinition.RushFactor : 1);
-            if (transform.position.y < -6 || Mathf.Abs(transform.position.x)>48 || Mathf.Abs(transform.position.z)>32) Revive();
+            if (transform.position.y < -6 || Mathf.Abs(transform.position.x)>48 || Mathf.Abs(transform.position.z)>32) {
+                if(Gear && Gear.Match!=null)Gear.Match.Ledger.Fall(0);else Revive();
+            }
         }
         void Integrate(Vector3 goal, float dt)
         {
             if (grounded) grace=graceTime;
             if (wantDodge && Abilities.Request(Ability.Dodge,grounded && compress<=0)) {
+                Unit.Protection=0;
                 dash=intent.sqrMagnitude>.01f ? intent.normalized : body.transform.forward;
                 dodgeTime=Abilities[2].Spec.Duration;
                 body.Action("Dodge",.37f);

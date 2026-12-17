@@ -28,7 +28,7 @@ namespace StarRush
                 Scoped=false;
             }
             if(slot==1) {
-                Deal(Target,15);Target.Slow=2;Target.Dart=3;
+                Deal(Target,15);if(Target.Protection<=0 && Target.Alive){Target.Slow=2;Target.Dart=3;}
             }
             if(slot==3) {Mark=Target;Refund=false;Hunt=6;}
         }

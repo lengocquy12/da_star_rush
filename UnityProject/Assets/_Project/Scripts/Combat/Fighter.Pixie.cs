@@ -69,7 +69,7 @@ namespace StarRush
             if(cancel){Drawing=false;DrawTime=0;bowBlock=held;}
             if(!held)bowBlock=false;
             if(cancel || bowBlock || Delay>.00002f)return;
-            if(held){Drawing=true;DrawTime=Mathf.Min(1.2f,DrawTime+dt);return;}
+            if(held){Protection=0;Drawing=true;DrawTime=Mathf.Min(1.2f,DrawTime+dt);return;}
             if(!Drawing)return;
             bool full=Momentum>=99.999f;
             float hit=Mathf.Lerp(24,72,Charge);

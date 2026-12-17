@@ -26,6 +26,13 @@ namespace StarRush
         public Hero Id=>Def.Id;
         public float HP,Armor,Shield,Temporary,Stamina;
         public bool Alive=>HP>0;
+        public float Protection,AllyHealing;
+        public void EndCombat() {
+            Active=false;Target=Mark=Link=null;
+            Clock.Reset(false);
+            Shield=Temporary=Storm=RayTime=GroundWave=Impulse=AirDash=BurstTime=Hunt=Scope=Cloak=Dart=Protection=0;
+            Scoped=Block=Smash=Drawing=false;StopPunch();Silence();
+        }
         public bool Active=true;
         public Vector3 Point,Forward=Vector3.forward,Aim;
         public Fighter Target;
@@ -77,8 +84,8 @@ namespace StarRush
             float pending=Clock[3].Remaining;
             Clock.Reset();
             if(!newRound)Clock[3].Remaining=pending;
-            else {Clock.ClearUses();Attempts=Contacts=Kills=0;TotalDealt=EffectiveHeal=Controlled=0;}
-            Active=true;
+            else {Clock.ClearUses();Attempts=Contacts=Kills=0;TotalDealt=EffectiveHeal=AllyHealing=Controlled=0;}
+            Active=true;Protection=0;
             HP=MaxHP;Armor=MaxArmor;RecentHit=Shield=Temporary=Tempo=PassiveCD=Delay=Reload=Notice=0;
             Silence();Mana=100;HealFlash=Healed=0;InWard=false;
             Scope=SwapTime=Cloak=Dart=Hunt=SniperWait=PistolWait=FlashTime=Slow=Slower=0;
@@ -92,7 +99,7 @@ namespace StarRush
         public void Tick(float dt)
         {
             if(!Alive || !Active || dt<=0)return;
-            RecentHit=Down(RecentHit,dt);
+            Protection=Down(Protection,dt);RecentHit=Down(RecentHit,dt);
             Controlled+=Mathf.Min(dt,Mathf.Max(Launch,Mathf.Max(Slow,Slower)));
             Slow=Down(Slow,dt);Slower=Down(Slower,dt);Dart=Down(Dart,dt);
             if(Id==Hero.Lyra)LyraTick(dt);
@@ -118,7 +125,7 @@ namespace StarRush
             if(Launch>0)return Reject("Đang bị hất tung");
             if(Id==Hero.Pixie && slot==0 && (grounded || DoubleJump))return Reject("Q cần ở trên không");
             if(!Clock.Request((Ability)slot,slot!=2 || grounded))return Reject(slot==2 && !grounded?"Chạm đất để né":"Đang hồi chiêu");
-            Notice=0;
+            Protection=Notice=0;
             if(Id==Hero.Lyra)CastLyra(slot);
             if(Id==Hero.NYX)CastNyx(slot);
             if(Id==Hero.Bolt)StartBolt(slot);
@@ -132,7 +139,7 @@ namespace StarRush
         }
         public float Receive(float amount,Vector3 from,Fighter owner=null)
         {
-            if(!Alive || !Active || amount<=0)return 0;
+            if(!Alive || !Active || Protection>0 || amount<=0 || owner!=null && owner.Team==Team)return 0;
             if(InWard)amount*=.8f;
             if(Block && Vector3.Dot(from-Point,Forward)>0)amount*=.5f;
             float before=HP+Armor+Shield+Temporary;
@@ -162,6 +169,7 @@ namespace StarRush
         {
             if(!Alive || !Active || !Enemy(victim))return;
             float actual=victim.Receive(power,Point,this);
+            if(actual<=0)return;
             TotalDealt+=actual;
             if(!victim.Alive) {
                 Kills++;
@@ -173,8 +181,8 @@ namespace StarRush
         }
         void Release(Fighter b,float damage)
         {
-            Attempts++;
-            if(Enemy(b))Contacts++;
+            Protection=0;Attempts++;
+            if(Enemy(b) && b.Protection<=0)Contacts++;
             Fired?.Invoke(b);
             Deal(b,damage);
         }

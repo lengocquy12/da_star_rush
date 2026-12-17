@@ -85,7 +85,7 @@ namespace StarRush
             var round=runner.Gear?runner.Gear.Round:null;
             var k=Keyboard.current;
             if(k!=null && !PolishProbe.Running && !SmokeCapture.Running) {
-                if(k.f5Key.wasPressedThisFrame) { Replay();return; }
+                if(k.f5Key.wasPressedThisFrame && (round==null || round.Mode!=Drill.Match)) { Replay();return; }
                 if(round!=null && !round.Free)k=null;
                 if(k!=null && k.tKey.wasPressedThisFrame) Travel(1);
                 if(k!=null && k.gKey.wasPressedThisFrame) Travel(2);

@@ -46,8 +46,9 @@ namespace StarRush
                 ArenaPilot.Difficulty=(BotLevel)(((int)ArenaPilot.Difficulty+1)%3);
                 difficulty.GetComponentInChildren<TextMeshProUGUI>().text=DifficultyTitle;
             },"Độ khó của hai đội",S.Scope,20);
-            var card=Card(main,"Roster",573,762,774,64,20);
+            var card=Card(main,"Roster",573,721,774,105,20);
             rosterList=Label(card,"",12,6,750,52,25,White,Center,true);
+            Label(card,MatchRules.Description,12,56,750,39,21,Ice);
             LineupName();
         }
         void Choose(int index)
@@ -149,8 +150,8 @@ namespace StarRush
             if(hitMarker.gameObject.activeSelf!=(gear.Hit>0))hitMarker.gameObject.SetActive(gear.Hit>0);
             Color tint=gear.BlockedEmitter || gear.Empty>0?Red:gear.Locked?Gold:White;
             if(point.top!=tint)point.Paint(tint,tint,Navy,Navy);
-            if(points!=round.Score){points=round.Score;score.SetText("{0}",points);}
-            if(multiplier!=round.Combo){multiplier=round.Combo;streak.SetText("Combo  x{0}",multiplier);}
+            if(gear.Match==null && points!=round.Score){points=round.Score;score.SetText("{0}",points);}
+            if(gear.Match==null && multiplier!=round.Combo){multiplier=round.Combo;streak.SetText("Combo  x{0}",multiplier);}
             if(shownDrill!=round.Mode) {
                 shownDrill=round.Mode;
                 courseBox.gameObject.SetActive(round.CourseMode);
@@ -170,9 +171,12 @@ namespace StarRush
                 else taskValue.SetText("Mục tiêu    {0}",gear.Completed);
             }
             if(gear.Match!=null) {
-                taskName.text="Đội xanh   /   Đội đỏ";
-                taskValue.SetText("{0}     /     {1}",gear.Match.Score(0),gear.Match.Score(1));
-                taskHint.text=LeagueTactics.Titles[LeagueTactics.Lineup]+"   /   Đấu nội bộ";
+                var ledger=gear.Match.Ledger;
+                if(points!=ledger.Score(0)){points=ledger.Score(0);score.color=Cyan;score.SetText("Xanh  {0}",points);score.fontSize=25;}
+                if(multiplier!=ledger.Score(1)){multiplier=ledger.Score(1);streak.color=C(0xFFA3AB);streak.SetText("Đỏ   {0}",multiplier);}
+                taskName.text="Đua tới 30 mạng";
+                taskValue.SetText("K / D / A     {0} / {1} / {2}",ledger.K[0],ledger.D[0],ledger.A[0]);
+                taskHint.text="Hồi sinh 3 s    /    Tối đa 2 mỗi lớp";
                 if(unit.Id==Hero.Nova)actionHint.text="Chuột trái bắn   /   R nạp";
                 if(unit.Id==Hero.Lyra)actionHint.text="Phải nối đồng đội   /   R ngắt";
             }
@@ -182,6 +186,14 @@ namespace StarRush
             }
             ToggleLabel(startText,round.Countdown>0);
             if(round.Countdown>0)startText.SetText("Sẵn sàng    {0}",Mathf.CeilToInt(round.Countdown));
+            if(gear.Match!=null) {
+                var ledger=gear.Match.Ledger;
+                bool feed=ledger.Log.Count>0 && ledger.Now-ledger.Log[ledger.Log.Count-1].Time<3;
+                ToggleLabel(badge,feed || unit.Protection>0);
+                if(unit.Protection>0)badge.SetText("Bảo vệ   {0:1} s",unit.Protection);
+                else if(feed && badge.text!=ledger.Feed)badge.text=ledger.Feed;
+                return;
+            }
             bool warning=round.NextWave<1.5f && gear.SignalVisible;
             ToggleLabel(badge,round.BadgeLeft>0 || warning);
             if(warning && unit.Id!=Hero.Nova)badge.SetText("Né xung   /   {0:1} s",round.NextWave);
@@ -204,6 +216,7 @@ namespace StarRush
         void Results(bool final)
         {
             var g=runner.Gear;
+            if(g.Match!=null){TeamBoard(g.Match,final);return;}
             var r=g.Round;
             var p=Window(final?"Kết quả   /   "+r.Title:"Thống kê   /   "+r.Title,S.Trophy,934,700);
             if(final) {

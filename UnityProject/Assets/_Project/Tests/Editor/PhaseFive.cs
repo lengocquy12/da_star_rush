@@ -214,4 +214,72 @@ public static partial class PhaseFive
         Debug.Log("V5 Layout PASS "+count);
 
     }
+    public static void Scores()
+    {
+        count=0;
+        var p=new Fighter(Nova);var medic=new Fighter(Lyra);
+        var red=new Fighter(Pixie,1);var b=new Fighter(Bolt,1);
+        Fighter[] all={p,medic,red,b};foreach(var f in all)f.Field=all;
+        var l=new MatchLedger(all);
+        void Begin(){foreach(var f in all)f.Reset();l.Reset();}
+        void Spawn(int i){all[i].Reset(false);l.Spawn(i);}
+        void ShortHit(Fighter from,Fighter to){from.Deal(to,800);}
+        foreach(float offset in new[]{4.99f,5,5.01f}) {
+            Begin();
+            p.Deal(medic,100);Test(medic.HP==medic.MaxHP && l.Damage[0]==0,"friendly fire");
+            medic.Deal(red,4);medic.Deal(red,2);l.Now=offset;
+            ShortHit(p,red);ShortHit(p,red);
+            Test(l.Score(0)==1 && l.K[0]==1 && l.D[2]==1 && l.A[1]==(offset<=5?1:0),"assist edge");
+            Test(l.Damage[0]==red.MaxHP+red.MaxArmor-6,"overflow");
+            Spawn(2);
+            float hp=red.HP;p.Deal(red,30);Test(hp==red.HP && red.Protection==1.5f,"safe spawn");
+            Test(!red.Cast(0,true) && red.Protection>0 && red.Cast(1) && red.Protection==0,"guard cast");
+            l.Fall(2);Test(l.Score(0)==1 && l.D[2]==2,"fresh fall");
+            Spawn(2);red.Tick(1.5f);Test(red.Protection==0,"protection timeout");
+            p.Deal(red,13);medic.Deal(red,4);l.Now+=offset;l.Fall(2);
+            Test(l.K[1]==(offset<=5?1:0) && l.A[0]==l.K[1],"last hit fall");
+        }
+        Begin();
+        l.Now=MatchRules.Duration;
+        Test(l.CloseStep() && l.MVP==-1 && l.Winner==-1,"zero draw");
+        Begin();
+        medic.HP-=6;medic.Heal(90,medic);Test(l.Value(1)==0,"exclude self");
+        p.HP-=5;p.Heal(90,medic);Test(l.Value(1)==1.25f,"effective only");
+        ShortHit(red,medic);
+        l.Now=300;
+        Test(l.CloseStep() && l.Winner==1 && l.MVP==2 && !medic.Active,"time during KO");
+        foreach(int extra in new[]{0,1}){
+            Begin();
+            for(int i=0;i<30;i++) {
+                ShortHit(p,red);ShortHit(b,medic);
+                if(i<29) {
+                    Test(!l.CloseStep(),"not early");
+                    Spawn(2);Spawn(1);red.Tick(1.5f);medic.Tick(1.5f);
+                }
+            }
+            if(extra==1)ShortHit(b,p);
+            Test(l.CloseStep() && l.Winner==(extra==0?-1:1) && l.Log.Count==60+extra,"same-step threshold");
+            ShortHit(p,b);l.Fall(3);
+            Test(l.CloseStep() && l.Log.Count==60+extra && !b.Cast(1),"sealed");
+        }
+        Begin();
+        red.Storm=2;red.RainCenter=p.Point;b.Point=Vector3.right*40;medic.Point=b.Point;
+        p.HP=1;p.Armor=0;red.Tick(1);
+        Test(l.K[2]==1 && l.Log[0].Victim==0,"delayed storm");
+        Spawn(0);p.Attack(true,false,false,.05f);Test(p.Protection==0,"guard shot");
+        Begin();
+        l.Now=300;p.Deal(red,15);medic.Deal(red,15);
+        Test(l.CloseStep() && l.MVP==0,"tie ID");
+        Begin();p.Deal(red,15);medic.Deal(red,15);l.Fall(0);l.Now=300;
+        Test(l.CloseStep() && l.MVP==1,"tie death");
+        Debug.Log("V5 Scores PASS "+count);
+
+    }
+    public static void VerifyRound()
+    {
+        count=0;
+        Scores();
+        Debug.Log("V5 VerifyRound PASS "+count);
+        PolishBuild.TestBuild();
+    }
 }

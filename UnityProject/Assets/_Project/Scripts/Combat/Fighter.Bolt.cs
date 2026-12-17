@@ -28,7 +28,7 @@ namespace StarRush
         public void Area(float radius,float power,bool lift=false)
         {
             GroundWave=.44f;
-            foreach(var b in Field)if(Enemy(b) && InCircle(Point,b.Point,radius) && Visible(b)) {
+            foreach(var b in Field)if(Enemy(b) && b.Protection<=0 && InCircle(Point,b.Point,radius) && Visible(b)) {
                 Deal(b,power);
                 if(lift && b.Alive)b.Lift(.5f);
             }
@@ -88,12 +88,14 @@ namespace StarRush
             if(!aim)exhausted=false;
             Block=aim && !exhausted && Stamina>0 && Impulse<=0;
             if(Block) {
+                Protection=0;
                 Stamina=Mathf.Max(0,Stamina-25*dt);
                 if(Stamina<.001f){Stamina=0;exhausted=true;}
             }
             if(cancel || Block) {StopPunch();Smash=false;return;}
             if(stageTime>0 || Impulse>0)return;
             if(!held){StopPunch();return;}
+            Protection=0;
             if(!Grounded){Smash=true;return;}
             if(Punch==3)StopPunch();
             Punch++;touched=0;stageTime=.5f;punchQueued=true;
