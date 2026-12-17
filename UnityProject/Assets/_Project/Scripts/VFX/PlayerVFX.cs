@@ -7,6 +7,7 @@ namespace StarRush
     [DefaultExecutionOrder(230)]
     public sealed class PlayerVFX : MonoBehaviour
     {
+        int Detail=>player.Source && (eye.position-Center).sqrMagnitude>81?0:Quality;
         public VFXPool Pool {get;private set;}
         public bool BarrierVisible => bubble && bubble.enabled;
         public int GhostCount {get;private set;}
@@ -23,6 +24,7 @@ namespace StarRush
         Transform eye;
         SkinnedMeshRenderer skin;
         Material arcade,barrier,echo;
+        bool ownsMaterials;
         MeshRenderer bubble;
         readonly TrailRenderer[] trails=new TrailRenderer[3];
         sealed class Ghost
@@ -54,9 +56,10 @@ namespace StarRush
             player=GetComponent<ParkRunner>();kit=player.Abilities;
             eye=Camera.main.transform;
             skin=player.body.rig.GetComponentInChildren<SkinnedMeshRenderer>();
-            arcade=new Material(Resources.Load<Shader>("Effects/Arcade"));
-            barrier=new Material(Resources.Load<Shader>("Effects/StarBarrier"));
-            echo=new Material(Resources.Load<Shader>("Effects/Echo"));
+            ownsMaterials=!player.Source;
+            arcade=player.Source?player.Source.Fx.arcade:new Material(Resources.Load<Shader>("Effects/Arcade"));
+            barrier=player.Source?player.Source.Fx.barrier:new Material(Resources.Load<Shader>("Effects/StarBarrier"));
+            echo=player.Source?player.Source.Fx.echo:new Material(Resources.Load<Shader>("Effects/Echo"));
             Pool=new VFXPool(arcade,eye);
             var sphere=Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
             bubbleScale=1.055f/sphere.bounds.extents.y;
@@ -156,13 +159,13 @@ namespace StarRush
             bubble.transform.localScale=Vector3.one*(bubbleScale*grow);
             float warn=state.ActiveLeft<.5f?.5f+.5f*Mathf.Cos(state.ActiveLeft*26):0;
             data.Clear();
-            data.SetVector(Power,new Vector4(close*(state.Active?1:fade/.19f),warn,Quality,Time.time));
+            data.SetVector(Power,new Vector4(close*(state.Active?1:fade/.19f),warn,Detail,Time.time));
             data.SetVector(Impact,ripple);
             bubble.SetPropertyBlock(data);
         }
         void Echoes(bool dash,float dt)
         {
-            int limit=Quality==0?0:Quality+1;
+            int limit=Detail==0?0:Detail+1;
             if(limit!=0 && dash && (nextEcho-=dt)<=0 && player.Velocity.sqrMagnitude>4) {
                 var g=ghosts[current++%limit];
                 skin.BakeMesh(g.mesh);
@@ -193,7 +196,7 @@ namespace StarRush
             DrawBarrier(dt); Echoes(dash,dt);
             for(int i=0;i<trails.Length;i++) {
                 var trail=trails[i];
-                bool emit=(q || dash || flight>.3f) && (speed>.5f || flight>.3f) && (i!=2 || Quality>0);
+                bool emit=(q || dash || flight>.3f) && (speed>.5f || flight>.3f) && (i!=2 || Detail>0);
                 if(emit) {
                     if(!trail.enabled){ trail.enabled=true;trail.Clear(); }
                     trail.emitting=true;
@@ -205,7 +208,7 @@ namespace StarRush
                 }
             }
             if((nextSpark-=dt)<=0) {
-                nextSpark=Quality==0?.10f:Quality==1?.05f:.032f;
+                nextSpark=Detail==0?.10f:Detail==1?.05f:.032f;
                 var d=Random.insideUnitCircle.normalized;
                 var side=new Vector3(d.x,0,d.y);
                 if(q || flight>0) Pool.Spark(p+side*.46f+Vector3.up*Random.Range(.1f,1.25f),
@@ -229,6 +232,7 @@ namespace StarRush
             }
             if(flight>0) Pool.Floor(p+Vector3.up*.06f,.6f,.063f,Fade(Aqua,flight*2));
             if(player.Course)player.Course.Draw(Pool);
+            if(player.Gear)player.Gear.Draw(Pool);
             Pool.End();
         }
         void Clear()
@@ -242,7 +246,7 @@ namespace StarRush
         {
             Pool?.Dispose();
             foreach(var g in ghosts) if(g!=null) Destroy(g.mesh);
-            Destroy(arcade);Destroy(barrier);Destroy(echo);
+            if(ownsMaterials) {Destroy(arcade);Destroy(barrier);Destroy(echo);}
         }
     }
 }

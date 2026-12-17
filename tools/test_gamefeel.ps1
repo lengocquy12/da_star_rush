@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
-    [string]$Player = 'Builds\Windows\StarRush_v0.3\StarRush.exe',
-    [ValidateSet('feel','saveProfile','loadProfile','short','reel','stack0','stack1','stack2')][string[]]$Mode = @('feel','stack0','stack1','stack2'),
+    [string]$Player = 'Builds\Windows\StarRush_v0.4\StarRush.exe',
+    [ValidateSet('feel','combat','showcase','continuous','stress04','first','saveProfile','loadProfile','short','reel','stack0','stack1','stack2')][string[]]$Mode = @('feel','stack0','stack1','stack2'),
     [string]$Run = (Get-Date -Format 'yyyyMMdd-HHmmss-fff'),
     [ValidateSet(720,1080)][int]$Height = 720
 )
@@ -25,11 +25,17 @@ foreach ($task in $Mode) {
     if ($process.ExitCode -ne 0 -or !($lines -match $end) -or ($lines -match 'Exception:|Shader error|FEEL FAIL|Mixer parameter missing')) {
         $failed += $task
     }
-    if ($task -eq 'feel') {
-        foreach ($img in 'Q','E','QE','Ctrl','JumpPad','Absorb','Stack-0','Stack-1','Stack-2') {
+    if ($task -in 'feel','saveProfile') {
+        foreach ($img in 'Finish','Q','E','QE','Ctrl','JumpPad','Absorb','Stack-0','Stack-1','Stack-2') {
             if ((Get-Item -LiteralPath (Join-Path $folder "$img.png")).Length -lt 50000) {throw "Invalid $img.png"}
         }
     }
+    if ($task -in 'showcase','continuous') {
+        $frames = (Get-ChildItem -LiteralPath $folder -Filter '*.jpg' -File).Count
+        if ($frames -lt 24*30 -or ($task -eq 'continuous' -and $frames -lt 24*90)) {throw "Incomplete $task"}
+    }
+    if ($task -eq 'combat' -and ($lines -match '^FEEL PASS Round ').Count -ne 5) {throw 'Missing challenge'}
+    if ($task -eq 'stress04' -and ($lines -match '^STRESS ').Count -ne 20) {throw 'Missing load test'}
     if ($task -eq 'reel' -and (Get-ChildItem -LiteralPath $folder -Filter '*.jpg' -File).Count -ne 1536) {throw 'Incomplete video'}
     if ($task -like 'stack*' -and ($lines -match '^FEEL PERF ').Count -ne 2) {throw 'Missing benchmark'}
     Write-Output "$folder exit $($process.ExitCode)"

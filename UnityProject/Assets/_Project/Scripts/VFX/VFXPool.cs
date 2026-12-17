@@ -148,6 +148,13 @@ namespace StarRush
                 }
             }
         }
+        public void Stroke(Vector3 a,Vector3 b,float radius,Color tint)
+        {
+            var side=Vector3.Cross(b-a,camera.position-a);
+            if(side.sqrMagnitude<1e-8f)side=camera.right;
+            side=side.normalized*radius;
+            Quad(a-side,a+side,b+side,b-side,tint,tint);
+        }
         public void End()
         {
             mesh.Clear(false);

@@ -17,7 +17,6 @@ namespace StarRush
         ParkRunner runner;
         Transform view;
         RectTransform needle;
-        int previousSecond = -1;
         TextMeshProUGUI timer;
         Meter hp, shield, energy;
         readonly Skill[] skills = new Skill[3];
@@ -81,18 +80,19 @@ namespace StarRush
             view = cam ? cam.transform : null;
             BuildRadar();
             var goals=Card(main,"Sky Park • Practice",36,304,348,182,22);
+            courseBox=goals;
             Icon(goals,S.Star,15,15,34,Gold,C(0xFF9828));
             challenge=Label(goals,"",56,8,277,47,24,White,Left,true);
             compass=Icon(goals,S.Arrow,18,65,29,White,Cyan).rectTransform;
             practice=Label(goals,"",56,57,278,42,22,Cyan,Left);
             personal=Label(goals,"",17,95,314,36,19,Ice,Left);
-            Label(goals,"R  Chạy lại    T  Thử khiên    G  Đệm nhảy",12,134,324,39,18,White);
+            Label(goals,TrainingRound.Choice==Drill.Stars?"Nhặt 6 sao trong 60 giây":"F5  Chơi lại   T  Thử khiên   G  Đệm nhảy",12,134,324,39,18,White);
             var shieldStatus=Card(main,"Shield training",703,244,514,54,18);
             protectedInfo=Label(shieldStatus,"",12,0,490,54,25,White,Center,true);
             shieldStatus.gameObject.SetActive(false);
             var clock = Card(main, "Match time", 865, 30, 190, 79, 18);
             timer = Label(clock, "00:00", 8, 1, 174, 46, 36, White, Center, true);
-            Label(clock, "LUYỆN TẬP", 9, 44, 172, 30, 18, Gold, Center, true);
+            modeTitle=Label(clock, "LUYỆN TẬP", 9, 44, 172, 30, 18, Gold, Center, true);
             var player = Card(main, "Nova", 46, 872, 442, 161, 25);
             Avatar(player, portrait, 24, 23, 115);
             Label(player, "NOVA", 156, 12, 135, 46, 31, White, Left, true);
@@ -102,9 +102,10 @@ namespace StarRush
             var shieldValue = Label(player, "100", 189, 94, 47, 40, 21, White);
             shield = Bar(player, "Shield", 244, 103, 173, 21, Cyan, shieldValue);
 
-            var board = Card(main, "Scoreboard key", 1624, 975, 252, 52, 16);
+            var board = Card(main, "Scoreboard key", 1624, 806, 252, 52, 16);
             Label(board, "Tab   /   Bảng điểm", 12, 0, 228, 52, 23, White, Center, true);
             BuildReticle();
+            BuildCombat();
             var kit = Box(main, "Skills and energy", 798, 896, 324, 143);
             kit.gameObject.AddComponent<Canvas>();
             for (int i = 0; i < 3; i++)
@@ -160,7 +161,15 @@ namespace StarRush
         {
             var center = Box(main, "Crosshair", W / 2 - 25, H / 2 - 25, 50, 50);
             for (int i = 0; i < 4; i++) BuildCrossArm(center, 90 * i);
-            Plate(center, "Point", 21, 21, 8, 8, 4, White, White, Navy, 1);
+            sight=center;
+            point=Plate(center, "Point", 20, 20, 10, 10, 5, White, White, Navy, 1);
+            hitMarker=Box(center,"Confirmed",0,0,50,50);
+            for(int i=0;i<4;i++) {
+                var slash=Box(hitMarker,"Impact",0,0,50,50);
+                slash.localRotation=Quaternion.Euler(0,0,45+90*i);
+                Plate(slash,"Tick",22,-1,6,17,2,Gold,Gold,Navy,1.4f);
+            }
+            hitMarker.gameObject.SetActive(false);
         }
 
         void BuildRadar()
@@ -215,12 +224,7 @@ namespace StarRush
             needle.anchoredPosition = new Vector2(122 + Mathf.Clamp(pos.x, -48, 48) * RadarScale,
                 -122 + Mathf.Clamp(pos.z, -32, 32) * RadarScale);
             needle.localRotation = Quaternion.Euler(0, 0, -(view ? view.eulerAngles.y : runner.transform.eulerAngles.y));
-            int second = Mathf.FloorToInt(runner.Course?Time.time-runner.Course.RoundStart:0);
-            if (previousSecond != second)
-            {
-                previousSecond = second;
-                timer.SetText("{0:00}:{1:00}", second / 60, second % 60);
-            }
+            if(runner.Gear && runner.Gear.Round!=null)CombatHud(runner.Gear,runner.Gear.Round);
             hp.Set(runner.Health);
             shield.Set(runner.Shield);
             energy.Set(runner.Energy);
@@ -284,7 +288,8 @@ namespace StarRush
         {
             if(shownCount!=c.Collected || shownGuards!=c.Guards) {
                 shownCount=c.Collected;shownGuards=c.Guards;
-                challenge.SetText("Sao {0}/{1}    /    Đỡ {2}",c.Collected,c.Total,c.Guards);
+                if(TrainingRound.Choice==Drill.Stars)challenge.SetText("Sao   {0}/6",c.Collected);
+                else challenge.SetText("Sao {0}/{1}    /    Đỡ {2}",c.Collected,c.Total,c.Guards);
             }
             int tick=Mathf.FloorToInt(c.Lap*10);
             if(shownGate!=c.Next || lapTick!=tick) {
@@ -310,26 +315,6 @@ namespace StarRush
             }
         }
 
-        void ScorePage()
-        {
-            var p = Window("Bảng điểm", S.Trophy, 880, 578);
-            Label(p, "SKY PARK   /   " + timer.text, 198, 129, 484, 71, 33, Gold, Center, true);
-            var row = Plate(p, "Local player", 42, 236, 796, 106, 19, White, C(0xD6EEFF)).rectTransform;
-            Avatar(row, portrait, 16, 12, 79);
-            Label(row, "GióXanh", 118, 8, 208, 47, 29, Navy, Left, true);
-            Label(row, "Nova", 118, 53, 208, 40, 24, Blue, Left);
-            string[] names = { "HP", "Lá chắn", "Năng lượng" };
-            float[] values = { runner.Health, runner.Shield, runner.Energy };
-            for (int i = 0; i < 3; i++)
-            {
-                float x = 332 + 149 * i;
-                Label(row, names[i], x, 12, 141, 36, 21, Blue);
-                Label(row, Mathf.RoundToInt(values[i] * 100).ToString(), x, 47, 141, 45, 28, Navy);
-                Icon(p, SkillSymbols[i], 45 + i * 272, 381, 40, Ice);
-                Label(p, AbilityDefinition.Kit[i].Title + "   x" + skills[i].uses, 94 + i * 272, 374, 204, 54, 24, White, Left);
-            }
-            Label(p, $"Sao {runner.Course.Collected}/{runner.Course.Total}    /    Đỡ {runner.Course.Guards}    /    Trượt {runner.Course.Misses}", 37, 460, 806, 44, 24, Ice);
-            Label(p, "Tab    /    Đóng bảng điểm", 40, 509, 800, 37, 20, White);
-        }
+        void ScorePage()=>Results(false);
     }
 }

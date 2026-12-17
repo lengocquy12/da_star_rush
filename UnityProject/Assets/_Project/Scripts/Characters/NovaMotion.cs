@@ -40,6 +40,7 @@ namespace StarRush
         {
             tint=new MaterialPropertyBlock();
             rig.applyRootMotion=false;
+            if(!Application.isBatchMode)rig.cullingMode=AnimatorCullingMode.CullUpdateTransforms;
             skin=rig.GetComponentInChildren<SkinnedMeshRenderer>();
         }
         void Update()

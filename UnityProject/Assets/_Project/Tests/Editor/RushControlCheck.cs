@@ -176,6 +176,11 @@ public static class RushControlCheck
         var studio=Object.FindFirstObjectByType<LeagueStudio>();
         Check(studio && studio.model && studio.model.GetComponent<NovaMotion>().rig.isInitialized,
             "MainLobby animated Nova");
+        Click("Bứt phá");
+        yield return null;
+        Check(TrainingRound.Choice==Drill.Score,"Round selection");
+        Click("Tự do");yield return null;
+        Check(TrainingRound.Choice==Drill.Free,"Free mode selected");
         int originalOutfit=LeagueUI.Outfit;
         Click("Đổi màu trang phục Nova");
         yield return null;
@@ -211,6 +216,28 @@ public static class RushControlCheck
         Check(!GameObject.Find("Team scores") && !GameObject.Find("Training gear"),"No placeholder scores or gear");
         Check(Object.FindObjectsByType<TMPro.TextMeshProUGUI>(FindObjectsSortMode.None)
             .Any(t=>t.text=="NOVA" && t.font && t.isActiveAndEnabled),"HUD live labels");
+        var gear=runner.Gear;
+        until=Time.unscaledTime+2;
+        while(gear.Swap>0 && Time.unscaledTime<until)yield return null;
+        until=Time.unscaledTime+.8f;
+        while(gear.Shots==0 && Time.unscaledTime<until) {
+            mouse.MakeCurrent();
+            InputSystem.QueueStateEvent(mouse,new MouseState().WithButton(MouseButton.Left));
+            yield return null;
+        }
+        InputSystem.QueueStateEvent(mouse,new MouseState());
+        yield return null;yield return null;
+        Check(gear.Shots>0 && gear.Energy<gear.Spec.Capacity,$"Primary input spends energy shots={gear.Shots} swap={gear.Swap} blocked={LeagueUI.Blocked} gear={gear.isActiveAndEnabled}");
+        Press(Key.R);yield return null;Press();yield return null;yield return null;
+        Check(gear.Reload>0 && gear.Shots>0,"R recharges without replay");
+        foreach(var key in new[]{Key.Digit2,Key.Digit3,Key.Digit1}) {
+            Press(key);yield return null;Press();
+            until=Time.unscaledTime+.59f;
+            while(Time.unscaledTime<until)yield return null;
+            Check(gear.Slot==(key==Key.Digit1?0:key==Key.Digit2?1:2),"Gear "+key);
+        }
+        Press(Key.F5);yield return null;Press();yield return null;yield return null;
+        Check(gear.Shots==0 && gear.Energy==gear.Spec.Capacity,"F5 starts new round");
         var pivot = runner.focus;
         var rig = pivot.GetComponent<ShoulderView>().rig;
         var cam = Camera.main;

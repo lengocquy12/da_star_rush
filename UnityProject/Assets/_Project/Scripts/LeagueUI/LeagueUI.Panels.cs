@@ -58,6 +58,7 @@ namespace StarRush
                 case Page.Profile: ProfilePage(); break;
                 case Page.Gear: GearPage(); break;
                 case Page.Skills: SkillPage(); break;
+                case Page.Result: Results(true); break;
                 case Page.Score: ScorePage(); break;
                 case Page.Settings: SettingsPage(); break;
                 case Page.Confirm: ConfirmPage(); break;
@@ -66,6 +67,7 @@ namespace StarRush
 
         void Back()
         {
+            if(page==Page.Result){Enter("MainLobby");return;}
             if (page == Page.Confirm) { FinishScreenChange(false); return; }
             if (page == Page.Outfit) Outfit = oldOutfit;
             if (page != Page.Pause && returnToMenu) { Open(Page.Pause); return; }
@@ -166,9 +168,9 @@ namespace StarRush
             var p = Window("Hồ sơ tuyển thủ", S.Trophy, 690, 466);
             Avatar(p, portrait, 49, 139, 146);
             Label(p, "GióXanh", 226, 129, 380, 60, 40, White, Left, true);
-            Label(p, "Gold II    /    Cấp 18", 228, 192, 385, 42, 27, Gold, Left);
+            Label(p, "Sky Park    /    Cá nhân", 228, 192, 385, 42, 27, Gold, Left);
             Label(p, "Nova    /    " + OutfitNames[Outfit], 228, 241, 396, 43, 25, Ice, Left);
-            Label(p, "Hồ sơ minh họa trên máy này", 38, 311, 614, 39, 22, White);
+            Label(p, "Kỷ lục lưu trên máy này", 38, 311, 614, 39, 22, White);
             Button(p, "Đổi ngoại hình", 162, 364, 366, 66, Theme.Gold, () => Open(Page.Outfit), "Tùy chỉnh Nova", S.Shirt);
         }
 
@@ -184,8 +186,8 @@ namespace StarRush
         void GearPage()
         {
             var p = Window("Trang bị sân tập", S.Bag, 768, 463);
-            string[] names = { "Pulse Blaster", "Plasma Glove", "Energy Shield" };
-            int[] tiles = { 0, 5, 6 };
+            var names=System.Array.ConvertAll(EquipmentDefinition.Kit,item=>item.Title);
+            int[] tiles = { 0, 1, 2 };
             for (int i = 0; i < 3; i++)
             {
                 float x = 34 + i * 236;
@@ -193,7 +195,7 @@ namespace StarRush
                 Equipment(p, tiles[i], x + 32, 135, 160);
                 Label(p, names[i], x + 8, 294, 208, 40, 24, Navy, Center, true);
             }
-            Label(p, "Bộ trang bị minh họa   /   Chế độ luyện di chuyển", 32, 367, 704, 56, 23, Ice);
+            Label(p, "1   /   2   /   3     Đổi trang bị        R     Nạp năng lượng", 32, 367, 704, 56, 23, Ice);
         }
 
         void SkillPage()
@@ -216,16 +218,16 @@ namespace StarRush
         void HelpPage()
         {
             var p = Window("Điều khiển", S.Help, 976, 716);
-            string[] keys = { "W A S D", "Alt trái", "Shift trái + W", "Space", "Ctrl trái", "Q", "E", "Chuột", "Chuột phải", "V", "Tab", "F1", "F3", "Esc" };
-            string[] descriptions = { "Di chuyển", "Đi bộ", "Chạy nhanh tới trước", "Nhảy", "Né nhanh", "Nhịp sao", "Lá chắn", "Xoay góc nhìn", "Nhìn gần", "Đổi vai", "Bảng điểm", "Hướng dẫn", "FPS và ping", "Trình đơn" };
+            string[] keys = { "W A S D", "Alt trái", "Shift trái + W", "Space", "Ctrl trái", "Q", "E", "Chuột", "Chuột phải", "Chuột trái", "1   2   3", "R", "F5", "V", "Tab", "F1", "F3", "Esc" };
+            string[] descriptions = { "Di chuyển", "Đi bộ", "Chạy nhanh tới trước", "Nhảy", "Né nhanh", "Nhịp sao", "Lá chắn", "Xoay góc nhìn", "Tập trung", "Phát xung", "Đổi trang bị", "Nạp năng lượng", "Chơi lại", "Đổi vai", "Bảng điểm", "Hướng dẫn", "Hiệu năng", "Trình đơn" };
             for (int i = 0; i < keys.Length; i++)
             {
-                float x = 37 + 467 * (i / 7), y = 127 + 70 * (i % 7);
+                float x = 37 + 467 * (i / 9), y = 113 + 56 * (i % 9);
                 Plate(p, "Key", x, y, 153, 49, 12, White, C(0xD4ECFF), Ice, 1, 4);
                 Label(p, keys[i], x + 4, y, 145, 49, 23, Navy, Center, true);
                 Label(p, descriptions[i], x + 175, y, 240, 49, 25, White, Left);
             }
-            Label(p, playing ? "R   Chạy lại     /     T   Thử khiên     /     G   Đệm nhảy     /     Esc   Trở lại" : "Trong sảnh, kéo để xoay Nova và cuộn để thu phóng.", 36, 626, 904, 52, 23, Ice);
+            Label(p, playing ? "Tự do    /    T   Thử khiên     G   Đệm nhảy     /     Esc   Trở lại" : "Trong sảnh, kéo để xoay Nova và cuộn để thu phóng.", 36, 626, 904, 52, 23, Ice);
         }
     }
 }

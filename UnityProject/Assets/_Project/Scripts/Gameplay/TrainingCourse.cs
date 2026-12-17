@@ -60,6 +60,7 @@ namespace StarRush
             RoundStart=Time.time;
             ClearZone();
             FaceCourse();
+            if(runner.Gear && runner.Gear.Round!=null)runner.Gear.Restart();
         }
         // Moving between practice stations must never grant a free ability reset.
         public void Travel(int location)
@@ -81,12 +82,15 @@ namespace StarRush
         {
             if(runner.IsDown) {ClearZone();return;}
             if(LeagueUI.Blocked || Time.deltaTime<=0)return;
+            var round=runner.Gear?runner.Gear.Round:null;
             var k=Keyboard.current;
             if(k!=null && !PolishProbe.Running && !SmokeCapture.Running) {
-                if(k.rKey.wasPressedThisFrame) { Replay();return; }
-                if(k.tKey.wasPressedThisFrame) Travel(1);
-                if(k.gKey.wasPressedThisFrame) Travel(2);
+                if(k.f5Key.wasPressedThisFrame) { Replay();return; }
+                if(round!=null && !round.Free)k=null;
+                if(k!=null && k.tKey.wasPressedThisFrame) Travel(1);
+                if(k!=null && k.gKey.wasPressedThisFrame) Travel(2);
             }
+            if(round!=null && (!round.CourseMode || !round.Running))return;
             var p=transform.position;
             var mix=GameAudioManager.Current;
             for(int i=0;i<Stars.Length;i++) {
@@ -114,6 +118,7 @@ namespace StarRush
                     }
                 }
             }
+            if(round!=null && !round.Free)return;
             bool inside=Flat(p,Zone)<5.4f && p.y<1.8f;
             if(!inside || !InZone)WaveIn=1.65f;
             InZone=inside;
@@ -129,6 +134,8 @@ namespace StarRush
         }
         public void Draw(VFXPool pool)
         {
+            var round=runner.Gear?runner.Gear.Round:null;
+            if(round!=null && !round.CourseMode)return;
             float t=Time.time;
             for(int i=0;i<Stars.Length;i++)if(!taken[i] && (Stars[i]-transform.position).sqrMagnitude<760) {
                 var p=Stars[i]+Vector3.up*(.089f*Mathf.Cos(t*3+i));
@@ -142,6 +149,7 @@ namespace StarRush
                 pool.Hoop(p,right,Vector3.up,1.27f,.035f,Fade(Yellow,c.a),t*2,.33f);
                 pool.Hoop(p,right,Vector3.up,1.27f,.035f,Fade(Yellow,c.a),t*2+Mathf.PI,.33f);
             }
+            if(round!=null && !round.Free)return;
             if((Zone-transform.position).sqrMagnitude<640) {
                 var c=InZone && runner.Abilities[1].Active?Aqua:Coral;
                 pool.Floor(Zone,2.32f,.092f,c);

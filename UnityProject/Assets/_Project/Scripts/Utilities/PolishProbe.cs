@@ -68,16 +68,49 @@ namespace StarRush
             if(SceneManager.GetActiveScene().name!="MainLobby") { Application.Quit(14); yield break; }
             Debug.Log("PROBE lobby");
             Capture("Lobby.png",Screen.width,Screen.height);
+            if(mode=="first")TrainingRound.Choice=Drill.Ten;
+            bool filming=mode=="showcase" || mode=="continuous";
+            if(filming) {
+                TrainingRound.Choice=mode=="continuous"?Drill.Endurance:Drill.Score;
+                Time.captureFramerate=24;
+            }
             SceneManager.LoadScene("GameplayTest");
             yield return null;
             runner=FindFirstObjectByType<ParkRunner>();
             view=runner.focus.GetComponent<ShoulderView>();
-            yield return new WaitForSecondsRealtime(1.5f);
+            if(filming)yield return Frames(3);else yield return new WaitForSecondsRealtime(1.5f);
+            if(mode=="saveProfile" || mode=="feel" || mode=="first" || mode=="combat")Application.targetFrameRate=-1;
             var cam=Camera.main;
             var a=runner.body;
             float Height(float y)=>cam.WorldToViewportPoint(a.transform.position+Vector3.up*y).y;
             Debug.Log($"PROBE spawn {runner.transform.position} camera {cam.transform.position} FOV {cam.fieldOfView} height={(Height(1.7f)-Height(0))*100:F1}% foot={a.feet[0].position} IK={a.FootError:F3} model={a.rig.runtimeAnimatorController}");
             Capture("Spawn.png",Screen.width,Screen.height);
+            if(mode=="combat")yield return CheckCombat();
+            if(mode=="stress04")yield return Stress();
+            if(filming)yield return Demo(mode=="continuous");
+            if(mode=="first") {
+                var tool=runner.Gear;
+                var bot=tool.Bots[0];
+                Time.captureFramerate=60;
+                while(!tool.Round.Running)yield return null;
+                for(int n=0;n<45;n++) {
+                    var euler=Quaternion.LookRotation(bot.Center-cam.transform.position).eulerAngles;
+                    look=new Vector2(Mathf.DeltaAngle(view.yaw,euler.y),-Mathf.DeltaAngle(view.pitch,euler.x))*.34f;
+                    yield return null;
+                }
+                Expect(tool.Locked && bot.Ready,"Pulse sees Pip at reticle "+bot.Center+" cam "+cam.transform.rotation.eulerAngles);
+                Capture("Pip.png");
+                tool.Trigger=true;
+                yield return Frames(4);
+                Expect(bot.Life==4 && tool.Hits==1 && tool.Energy==17,"Impact on Pip, grip error "+tool.ReachError+" emitter "+tool.Origin+" impact "+tool.Impact);
+                Capture("Pulse.png");
+                yield return Frames(21);
+                tool.Trigger=false;
+                Expect(tool.Completed==1 && bot.Life==0 && GameAudioManager.Current.Count(Cue.Pop)==1,"Pip cleared, audio");
+                yield return Frames(175);
+                Expect(bot.Ready && bot.Life==6,"Pip respawn");
+                Capture("Returned.png");
+            }
             if(mode=="feel" || mode=="saveProfile")yield return CheckFeel();
             if(mode=="loadProfile") {
                 var sound=GameAudioManager.Current;
@@ -133,7 +166,7 @@ namespace StarRush
         void Rendered(ScriptableRenderContext context,Camera c) { if(c.cameraType==CameraType.Game) rendered++; }
         void Update()
         {
-            if(!runner) return;
+            if(!runner || LeagueUI.Blocked) return;
             float dt=Time.deltaTime;
             view.Look(look,aim,swap,dt);
             runner.Step(axis,sprint,jump,dodge,dt,walk);

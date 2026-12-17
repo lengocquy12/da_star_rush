@@ -19,7 +19,7 @@ namespace StarRush
         internal bool ReducedMotion { get; private set; }
 
         enum Theme { Night, Frost, Gold, Blue, Quiet }
-        enum Page { None, Pause, Settings, Outfit, Skills, Map, Gear, Help, Profile, Score, Confirm }
+        enum Page { None, Pause, Settings, Outfit, Skills, Map, Gear, Help, Profile, Score, Result, Confirm }
         const int W = 1920, H = 1080;
         const TextAlignmentOptions Left = TextAlignmentOptions.MidlineLeft;
         const TextAlignmentOptions Right = TextAlignmentOptions.MidlineRight;
@@ -194,7 +194,7 @@ namespace StarRush
             stats = Card(core, "Performance", playing ? 1562 : 51, playing ? 34 : 161, 314, 45, 14);
             statsText = Label(stats, "", 10, 0, 294, 45, 19, White);
             stats.gameObject.SetActive(metrics);
-            if (playing && !PolishProbe.Running) Notify("Sky Park   /   Bắt đầu luyện tập");
+
         }
 
         void FitSafeArea()
@@ -274,15 +274,23 @@ namespace StarRush
                 frames++;
                 if (statsTime >= .45f)
                 {
-                    statsText.SetText("{0:0} FPS   /   {1:1} ms   /   Ping  --", frames / statsTime, 1000 * statsTime / frames);
+                    statsText.SetText("{0:0} FPS   /   {1:1} ms", frames / statsTime, 1000 * statsTime / frames);
                     frames = 0;
                     statsTime = 0;
                 }
             }
             if (page == Page.Confirm) UpdateConfirmation();
+            if (playing && stats.gameObject.activeSelf!=(metrics && page!=Page.Result))stats.gameObject.SetActive(metrics && page!=Page.Result);
+            if(playing && runner && runner.Gear && runner.Gear.Round!=null && runner.Gear.Round.Ended && page==Page.None)
+                Open(Page.Result);
             if (PolishProbe.Running) return;
             var k = Keyboard.current;
             if (k == null) return;
+            if(page==Page.Result) {
+                if(k.f5Key.wasPressedThisFrame || k.enterKey.wasPressedThisFrame)ReplayRound();
+                else if(k.escapeKey.wasPressedThisFrame || k.lKey.wasPressedThisFrame)Enter("MainLobby");
+                return;
+            }
             if (k.f3Key.wasPressedThisFrame && page == Page.None) ToggleMetrics();
             if (k.escapeKey.wasPressedThisFrame)
             {

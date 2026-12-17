@@ -71,13 +71,13 @@ namespace StarRush
             Button(p,"Âm thanh và nhạc",42,389,882,59,Theme.Blue,() => {
                 ClearPopup();AudioPage();
             },"Âm lượng từng kênh",S.Settings);
-            Selector(p, 478, "FPS và ping", toggle, metrics ? 1 : 0, i => { if ((i == 1) != metrics) ToggleMetrics(); });
+            Selector(p, 478, "Hiển thị FPS", toggle, metrics ? 1 : 0, i => { if ((i == 1) != metrics) ToggleMetrics(); });
             Selector(p, 567, "Giảm chuyển động", toggle, ReducedMotion ? 1 : 0, i =>
             {
                 ReducedMotion = i == 1;
                 LocalProfile.SetInt("League.Motion", i);
             });
-            Label(p, "Ping không khả dụng khi chơi cục bộ.", 42, 661, 476, 70, 22, Ice, Left);
+            Label(p, "Hiệu ứng theo mức đồ họa.", 42, 661, 476, 70, 22, Ice, Left);
             Button(p, "Áp dụng", 594, 675, 330, 74, Theme.Gold, () =>
             {
                 if (available[res] == previous && Modes[mode] == Screen.fullScreenMode) { Back(); return; }

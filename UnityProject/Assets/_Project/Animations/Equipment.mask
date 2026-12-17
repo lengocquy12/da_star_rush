@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!319 &31900000
+AvatarMask:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Equipment
+  m_Mask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+  m_Elements:
+  - m_Path: 
+    m_Weight: 0
+  - m_Path: Nova
+    m_Weight: 0
+  - m_Path: NovaRig
+    m_Weight: 0
+  - m_Path: NovaRig/Root
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/Spine
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/Spine/Chest
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/Spine/Chest/Backpack
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/Spine/Chest/Backpack/WingL
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/Spine/Chest/Backpack/WingR
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/Spine/Chest/Neck
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/Spine/Chest/Neck/Head
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/Spine/Chest/Neck/Head/EyelidL
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/Spine/Chest/Neck/Head/EyelidR
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/Spine/Chest/Neck/Head/Fringe
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/Spine/Chest/Neck/Head/Hair
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/Spine/Chest/Scarf
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/Spine/Chest/Scarf/ScarfTip
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/Spine/Chest/ShoulderL
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/Spine/Chest/ShoulderL/UpperArmL
+    m_Weight: 1
+  - m_Path: NovaRig/Root/Hips/Spine/Chest/ShoulderL/UpperArmL/LowerArmL
+    m_Weight: 1
+  - m_Path: NovaRig/Root/Hips/Spine/Chest/ShoulderL/UpperArmL/LowerArmL/HandL
+    m_Weight: 1
+  - m_Path: NovaRig/Root/Hips/Spine/Chest/ShoulderR
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/Spine/Chest/ShoulderR/UpperArmR
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/Spine/Chest/ShoulderR/UpperArmR/LowerArmR
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/Spine/Chest/ShoulderR/UpperArmR/LowerArmR/HandR
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/UpperLegL
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/UpperLegL/LowerLegL
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/UpperLegL/LowerLegL/FootL
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/UpperLegL/LowerLegL/FootL/ToeL
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/UpperLegR
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/UpperLegR/LowerLegR
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/UpperLegR/LowerLegR/FootR
+    m_Weight: 0
+  - m_Path: NovaRig/Root/Hips/UpperLegR/LowerLegR/FootR/ToeR
+    m_Weight: 0

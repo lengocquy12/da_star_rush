@@ -119,6 +119,22 @@ def verify_effects():
     print(f'OK | {len(cues)} PCM cues, six mixer routes and URP effects')
 
 
+def verify_combat():
+    ctrl=read(GAME/'Animations/Nova.controller')
+    mask=read(GAME/'Animations/Equipment.mask')
+    require('m_Name: Equipment' in ctrl and 'UpperArmL' in mask,'Equipment overlay')
+    for name in ('Carry','Walk','Run','Sprint','Strafe','Leap','Land','Focus','Fire','Charge','Draw','Stow','Cast'):
+        require(ctrl.count("m_Name: "+name+"\n")>=2, f"Missing clip or state {name}")
+    for model in ('Pulse','Bubble','Glove','Pip','PipFar'):
+        source=ROOT/'design/Combat'/(model+'.blend')
+        data=GAME/'Resources/Combat'/(model+'.fbx')
+        require(source.stat().st_size>1000 and data.stat().st_size>10000,model)
+        with data.open('rb') as f:
+            require(f.read(18).startswith(b'Kaydara FBX Binary'),data)
+    require('UniversalPipeline' in read(GAME/'Resources/Effects/Enamel.shader'),'Toon shader')
+    print("OK | combat: 5 Blender/FBX pairs, 13 upper-body clips and mask")
+
+
 def verify_models():
     for name in ('LeagueBeacon','SkyPark','CandyFactory','ToyCity','CloudAcademy','NeonHarbor','Nova'):
         sources=ROOT/'design'/('Characters' if name=='Nova' else 'Blockouts')
@@ -205,6 +221,7 @@ if __name__=='__main__':
     verify_assets()
     verify_effects()
     verify_models()
+    verify_combat()
     verify_baselines()
     check_lfs()
     if args.build:

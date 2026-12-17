@@ -21,7 +21,11 @@ namespace StarRush
         public event System.Action<bool> OnJump;
         public event System.Action<float> OnLand;
         public event System.Action<Vector3,float> OnFootstep;
+        public bool Waiting=>Gear && Gear.Round!=null && !Gear.Round.Running;
         public bool IsDown => knocked>0;
+        internal ParkRunner Source {get;set;}
+        public int MovesBetweenStations {get;private set;}
+        public EquipmentController Gear {get;private set;}
         public PlayerVFX Fx { get; private set; }
         public TrainingCourse Course { get; private set; }
         public float Vertical => vertical;
@@ -36,8 +40,9 @@ namespace StarRush
         void Start()
         {
             Fx=gameObject.AddComponent<PlayerVFX>();
-            gameObject.AddComponent<PlayerAudio>();
-            Course=gameObject.AddComponent<TrainingCourse>();
+            if(!Source)gameObject.AddComponent<PlayerAudio>();
+            Gear=gameObject.AddComponent<EquipmentController>();
+            if(!Source)Course=gameObject.AddComponent<TrainingCourse>();
             body.FootContact += StepSound;
         }
         void StepSound(Vector3 foot)
@@ -63,7 +68,7 @@ namespace StarRush
         }
         public void UseSkill(int index)
         {
-            if(LeagueUI.Blocked || IsDown || (uint)index>2) return;
+            if(Waiting || LeagueUI.Blocked || IsDown || (uint)index>2) return;
             if(index==2) { wantDodge=true; return; }
             if(!Abilities.Request((Ability)index)) return;
             if(index==0) Energy=1; else Shield=1;
@@ -85,6 +90,7 @@ namespace StarRush
         }
         public void Reposition(Vector3 point)
         {
+            MovesBetweenStations++;
             motor.enabled=false; transform.position=point; motor.enabled=true;
             velocity=Velocity=Vector3.zero; grounded=wantDodge=false;
             dodgeTime=grace=compress=buffer=vertical=knocked=0;
@@ -105,6 +111,7 @@ namespace StarRush
                 if (knocked<=0) Revive();
                 return;
             }
+            if(Waiting) {axis=Vector2.zero;fast=jump=dodge=false;}
             if (jump) buffer=bufferTime;
             if (dodge) UseSkill(2);
             var previous=transform.position;

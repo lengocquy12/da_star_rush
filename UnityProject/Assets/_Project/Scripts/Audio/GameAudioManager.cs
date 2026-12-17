@@ -3,7 +3,7 @@ using UnityEngine.Audio;
 
 namespace StarRush
 {
-    public enum Cue { Rush, RushOut, Barrier, Shatter, Absorb, Dodge, Ready, Reject, Wave, Star, Gate, Finish,
+    public enum Cue { Rush, RushOut, Barrier, Shatter, Absorb, Dodge, Ready, Reject, Wave, Bubble, Glove, Pulse, Switch, Refill, Dry, Contact, Pop, Star, Gate, Finish,
         Step, Stride, Jump, Land, Pad, Air, Click, Wind, Park, Motor, Lobby, Track }
 
     // Scene-local sources. Mixer parameters are set from Start, after Unity loads the snapshot.
