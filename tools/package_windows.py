@@ -6,8 +6,8 @@ from zipfile import ZipFile, ZIP_DEFLATED
 import sys
 
 builds = Path(__file__).resolve().parents[1] / 'Builds/Windows'
-folder = (builds / (sys.argv[1] if len(sys.argv)>1 else 'StarRush_Polish_v0.2.1')).resolve()
-if folder.parent != builds.resolve() or not folder.name.startswith('StarRush_Polish_v'):
+folder = (builds / (sys.argv[1] if len(sys.argv)>1 else 'StarRush_v0.3')).resolve()
+if folder.parent != builds.resolve() or not folder.name.startswith(('StarRush_v', 'StarRush_Polish_v')):
     raise ValueError('Specify the name of a Windows release directory')
 target = folder.parent / (folder.name + '.zip')
 assert (folder / 'StarRush.exe').exists()

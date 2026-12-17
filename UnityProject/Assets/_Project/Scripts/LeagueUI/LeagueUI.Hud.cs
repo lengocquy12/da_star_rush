@@ -8,9 +8,11 @@ namespace StarRush
     {
         static readonly S[] SkillSymbols = { S.Star, S.Shield, S.Next };
         static readonly string[] SkillKeys = { "Q", "E", "Ctrl" };
-        static readonly string[] SkillNames = { "Nhịp sao", "Lá chắn", "Né nhanh" };
-        static readonly float[] Cooldowns = { 14, 10, 4 };
-        static readonly float[] Durations = { 3, 4, .4f };
+        TextMeshProUGUI challenge,practice,personal,protectedInfo;
+        RectTransform compass;
+        int lapTick=-1, shownCount=-1, shownGuards=-1, shownGate=-1, shownProtection=-1;
+        public AbilityPhase HudPhase(int index)=>skills[index].phase;
+        public bool DurationVisible(int index)=>skills[index].band.gameObject.activeSelf;
         const float RadarScale = 1.93f;
         ParkRunner runner;
         Transform view;
@@ -51,9 +53,13 @@ namespace StarRush
         {
             public LeaguePlate frame;
             public TextMeshProUGUI seconds;
-            public RectTransform shade;
+            public RectTransform shade,band;
+            public CooldownWheel wheel;
+            public LeagueIcon icon;
+            public TextMeshProUGUI time, retry;
+            public AbilityPhase phase=(AbilityPhase)(-1);
+            public int activeTick=-1;
             public Meter progress;
-            public float last;
             public int uses, shown;
         }
 
@@ -74,6 +80,16 @@ namespace StarRush
             Camera cam = Camera.main;
             view = cam ? cam.transform : null;
             BuildRadar();
+            var goals=Card(main,"Sky Park • Practice",36,304,348,182,22);
+            Icon(goals,S.Star,15,15,34,Gold,C(0xFF9828));
+            challenge=Label(goals,"",56,8,277,47,24,White,Left,true);
+            compass=Icon(goals,S.Arrow,18,65,29,White,Cyan).rectTransform;
+            practice=Label(goals,"",56,57,278,42,22,Cyan,Left);
+            personal=Label(goals,"",17,95,314,36,19,Ice,Left);
+            Label(goals,"R  Chạy lại    T  Thử khiên    G  Đệm nhảy",12,134,324,39,18,White);
+            var shieldStatus=Card(main,"Shield training",703,244,514,54,18);
+            protectedInfo=Label(shieldStatus,"",12,0,490,54,25,White,Center,true);
+            shieldStatus.gameObject.SetActive(false);
             var teams = Box(main, "Team scores", 701, 30, 518, 78);
             TeamScore(teams, 0, true);
             TeamScore(teams, 350, false);
@@ -103,18 +119,28 @@ namespace StarRush
             {
                 float x = 6 + 109 * i;
                 var s = skills[i] = new Skill();
-                s.frame = Plate(kit, SkillNames[i], x, 0, 94, 94, 19, C(0x226BDD), Blue, White, 3, 7);
-                Icon(kit, SkillSymbols[i], x + 21, 13, 52, White, default, 2.2f);
-                s.shade = Plate(kit, "Cooldown", x + 3, 3, 88, 88, 16, C(0x142753, 192), C(0x0A1D41, 203)).rectTransform;
-                s.seconds = Label(s.shade, "", 6, 4, 76, 55, 35, White, Center, true);
-                s.progress = Bar(s.shade, "Ready", 10, 59, 68, 10, Cyan);
+                s.frame = Plate(kit, AbilityDefinition.Kit[i].Title, x, 0, 94, 94, 19, C(0x226BDD), Blue, White, 3, 7);
+                s.icon=Icon(s.frame.transform,SkillSymbols[i],21,13,52,White,default,2.2f);
+                s.shade=Plate(s.frame.transform,"Cooldown",3,3,88,88,16,C(0x0C2452,145),C(0x0A1D41,165)).rectTransform;
+                s.wheel=Box(s.shade,"Remaining",3,3,82,82).gameObject.AddComponent<CooldownWheel>();
+                s.wheel.raycastTarget=false;s.wheel.color=C(0x031635,202);
+                s.seconds=Label(s.shade,"",3,3,82,64,35,White,Center,true);
                 s.shade.gameObject.SetActive(false);
+                s.band=Card(kit,"Active time",x-3,-54,100,47,13);
+                s.time=Label(s.band,"",2,0,96,32,22,i==0?Gold:Cyan,Center,true);
+                s.progress=Bar(s.band,"Duration",6,31,88,11,i==0?Gold:Cyan);
+                s.band.gameObject.SetActive(false);
+                var retry=Card(kit,"Recovery time",x-5,-96,104,36,11);
+                s.retry=Label(retry,"",1,0,102,36,20,White,Center,true);
+                retry.gameObject.SetActive(false);
                 float keyWidth = i == 2 ? 67 : 43;
                 Plate(kit, "Key", x + 47 - keyWidth / 2, 76, keyWidth, 29, 10, Color.white, White, Navy, 1);
                 Label(kit, SkillKeys[i], x + 47 - keyWidth / 2, 76, keyWidth, 29, 20, Navy, Center, true);
             }
             Icon(kit, S.Spark, 1, 112, 26, Navy, Gold, 1.7f);
             energy = Bar(kit, "Energy", 31, 117, 287, 17, Gold);
+            runner.Abilities.OnAbilityActivated+=id=>Activity("Nova    /    "+AbilityDefinition.Kit[(int)id].Title);
+            runner.Abilities.OnAbilityReady+=id=>Activity(AbilityDefinition.Kit[(int)id].Title+" đã sẵn sàng");
             for (int i = 0; i < feed.Length; i++)
             {
                 var row = Card(main, "Activity", 1536, 106 + i * 63, 339, 50, 16);
@@ -218,43 +244,88 @@ namespace StarRush
             hp.Set(runner.Health);
             shield.Set(runner.Shield);
             energy.Set(runner.Energy);
-            for (int i = 0; i < skills.Length; i++)
-            {
-                float left = Mathf.Max(0, i == 0 ? runner.QRemaining : i == 1 ? runner.ERemaining : runner.DodgeRemaining);
-                var s = skills[i];
-                if (left <= 0 && s.last <= 0) continue;
-                if (left > s.last)
-                {
-                    s.uses++;
-                    s.shade.gameObject.SetActive(true);
-                    Activity("Nova    /    " + SkillNames[i]);
-                }
-                if (left <= 0)
-                {
-                    s.shade.gameObject.SetActive(false);
-                    Activity(SkillNames[i] + " đã sẵn sàng");
-                }
-                int seconds = Mathf.CeilToInt(left);
-                if (seconds != s.shown)
-                {
-                    s.seconds.SetText("{0}", seconds);
-                    s.shown = seconds;
-                }
-                float boundary = Cooldowns[i] - Durations[i];
-                if ((left > boundary) != (s.last > boundary))
-                {
-                    s.frame.border = s.seconds.color = left > boundary ? Gold : White;
-                    s.frame.SetVerticesDirty();
-                }
-                s.progress.Set(1 - left / Cooldowns[i]);
-                s.last = left;
-            }
+            for(int i=0;i<skills.Length;i++) UpdateSkill(i);
+            if(runner.Course) UpdatePractice(runner.Course);
             for (int i = 0; i < expires.Length; i++)
                 if (expires[i] > 0 && expires[i] <= Time.time)
                 {
                     expires[i] = 0;
                     feed[i].transform.parent.gameObject.SetActive(false);
                 }
+        }
+
+        void UpdateSkill(int i)
+        {
+            var a=runner.Abilities[i];
+            var s=skills[i];
+            s.uses=a.Uses;
+            bool active=a.Active, shade=a.Phase==AbilityPhase.Cooldown || !a.Available;
+            Color accent=i==0?Gold:i==1?Cyan:Green;
+            if(a.Phase!=s.phase) {
+                s.phase=a.Phase;
+                s.shade.gameObject.SetActive(shade);
+                s.band.gameObject.SetActive(active);
+                s.shown=s.activeTick=-1;
+                s.icon.color=shade?C(0x7599CA):active?accent:White;
+                s.frame.stroke=active?5:3;
+                s.frame.Paint(shade?C(0x16305B):active?C(0x124A88):C(0x226BDD),shade?Dark:Blue,accent,accent);
+                if(!a.Available)s.seconds.text="--";
+            }
+            if(active) {
+                int tenth=Mathf.CeilToInt(a.ActiveLeft*10);
+                if(tenth!=s.activeTick) {
+                    s.activeTick=tenth;
+                    s.time.SetText("{0:1} s",tenth*.1f);
+                    s.progress.Set(a.ActiveLeft/a.Spec.Duration);
+                }
+            }
+            if(shade && a.Available) {
+                s.wheel.Set(a.Remaining/(a.Spec.Cooldown-a.Spec.Duration));
+                int digit=a.Remaining<1 ? Mathf.CeilToInt(a.Remaining*10) : Mathf.CeilToInt(a.Remaining)*10+1000;
+                if(digit!=s.shown) {
+                    if(digit>=1000)s.seconds.SetText("{0}",(digit-1000)*.1f);
+                    else s.seconds.SetText("{0:1}",digit*.1f);
+                    s.shown=digit;
+                }
+            }
+            bool showRetry=active && a.Reject>0;
+            if(s.retry.transform.parent.gameObject.activeSelf!=showRetry) {
+                s.retry.transform.parent.gameObject.SetActive(showRetry);
+                if(showRetry)s.retry.SetText("Hồi {0} s",Mathf.Ceil(a.Remaining));
+            }
+            float pulse=Mathf.Clamp01(a.Flash*4);
+            s.frame.transform.localScale=Vector3.one*(1+(ReducedMotion?0:pulse*.14f-a.Reject*.3f));
+            Color edge=a.Reject>0?Red:shade?C(0x7394CF):Color.Lerp(accent,White,pulse);
+            if(s.frame.border!=edge){s.frame.border=edge;s.frame.SetVerticesDirty();}
+        }
+
+        void UpdatePractice(TrainingCourse c)
+        {
+            if(shownCount!=c.Collected || shownGuards!=c.Guards) {
+                shownCount=c.Collected;shownGuards=c.Guards;
+                challenge.SetText("Sao {0}/{1}    /    Đỡ {2}",c.Collected,c.Total,c.Guards);
+            }
+            int tick=Mathf.FloorToInt(c.Lap*10);
+            if(shownGate!=c.Next || lapTick!=tick) {
+                shownGate=c.Next;lapTick=tick;
+                if(c.Finished) practice.SetText("Về đích   {0:2} s",c.Lap);
+                else practice.SetText("Vòng {0}/{1}    /    {2:1} s",c.Next+1,c.Goal,c.Lap);
+                if(c.Best>0)personal.SetText("Kỷ lục cá nhân    {0:2} s",c.Best);
+                else personal.text=c.Next==0?"Qua vòng xanh để tính giờ":"Theo mũi tên đến vòng kế";
+            }
+            compass.localRotation=Quaternion.Euler(0,0,-c.Bearing);
+            var panel=protectedInfo.transform.parent.gameObject;
+            if(panel.activeSelf!=c.InZone) panel.SetActive(c.InZone);
+            if(c.InZone) {
+                int state=Time.time-c.LastGuard<.69f?(c.Protected?-2:-3):Mathf.CeilToInt(c.WaveIn*10);
+                if(state!=shownProtection) {
+                    shownProtection=state;
+                    protectedInfo.color=state==-3?C(0xFFA89D):Cyan;
+                    if(state==-2)protectedInfo.text="Đã chặn xung   /   HP an toàn";
+                    else if(state==-3)protectedInfo.text="Trúng xung   /   Nhấn E để bảo vệ";
+                    else protectedInfo.SetText("Thử khiên   /   Xung tiếp theo   {0:1} s",state*.1f);
+                }
+            }
         }
 
         void ScorePage()
@@ -276,7 +347,7 @@ namespace StarRush
                 Label(row, names[i], x, 12, 141, 36, 21, Blue);
                 Label(row, Mathf.RoundToInt(values[i] * 100).ToString(), x, 47, 141, 45, 28, Navy);
                 Icon(p, SkillSymbols[i], 45 + i * 272, 381, 40, Ice);
-                Label(p, SkillNames[i] + "   x" + skills[i].uses, 94 + i * 272, 374, 204, 54, 24, White, Left);
+                Label(p, AbilityDefinition.Kit[i].Title + "   x" + skills[i].uses, 94 + i * 272, 374, 204, 54, 24, White, Left);
             }
             Label(p, "Luyện tập cá nhân   /   Không tính điểm đội", 37, 460, 806, 44, 24, Ice);
             Label(p, "Tab    /    Đóng bảng điểm", 40, 509, 800, 37, 20, White);

@@ -96,6 +96,16 @@ public static class RushSetup
 
     static void Art()
     {
+        var mixer=Load<UnityEngine.Audio.AudioMixer>(Root+"Resources/StarRush.mixer");
+        foreach(string bus in new[]{"Master","Music","Environment","Character","Skills","UI"}) {
+            Require(mixer.FindMatchingGroups(bus).Count(g=>g.name==bus)==1,"Audio group "+bus);
+            Require(mixer.GetFloat(bus+"Level",out _),"Missing exposed volume "+bus);
+        }
+        foreach(Cue cue in Enum.GetValues(typeof(Cue))) {
+            var clip=Load<AudioClip>(Root+"Resources/Arcade/"+cue+".wav");
+            Require(clip.samples>0 && clip.channels>=1,"Missing audio "+cue);
+        }
+        Debug.Log("STAR_RUSH Mixer 6 groups and "+Enum.GetValues(typeof(Cue)).Length+" WAV clips OK");
         int textures=0, mats=0, shaders=0;
         foreach (string p in AssetDatabase.GetAllAssetPaths().Where(p=>p.StartsWith(Root)))
         {

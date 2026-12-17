@@ -14,9 +14,16 @@ namespace StarRush
         public float Health { get; private set; } = 1;
         public float Shield { get; private set; } = .7f;
         public float Energy { get; private set; } = 1;
-        public float DodgeRemaining { get; private set; }
-        public float QRemaining { get; private set; }
-        public float ERemaining { get; private set; }
+        public readonly AbilityController Abilities = new();
+        public float DodgeRemaining => Abilities[2].Remaining;
+        public float QRemaining => Abilities[0].Remaining;
+        public float ERemaining => Abilities[1].Remaining;
+        public event System.Action<bool> OnJump;
+        public event System.Action<float> OnLand;
+        public event System.Action<Vector3,float> OnFootstep;
+        public bool IsDown => knocked>0;
+        public PlayerVFX Fx { get; private set; }
+        public TrainingCourse Course { get; private set; }
         public float Vertical => vertical;
         public bool Grounded => grounded;
         public Vector3 Velocity { get; private set; }
@@ -24,6 +31,20 @@ namespace StarRush
         Vector3 spawn, velocity, dash, intent;
         float vertical, buffer, grace, compress, dodgeTime, knocked;
         bool grounded, wantDodge, winded;
+        Collider lastSurface;
+        bool isPad;
+        void Start()
+        {
+            Fx=gameObject.AddComponent<PlayerVFX>();
+            gameObject.AddComponent<PlayerAudio>();
+            Course=gameObject.AddComponent<TrainingCourse>();
+            body.FootContact += StepSound;
+        }
+        void StepSound(Vector3 foot)
+        {
+            if(grounded && !IsDown && Velocity.sqrMagnitude>.16f && dodgeTime<=0 && Time.deltaTime>0)
+                OnFootstep?.Invoke(foot,Velocity.magnitude);
+        }
         void Awake() { motor = GetComponent<CharacterController>(); spawn = transform.position; }
         void Update()
         {
@@ -42,27 +63,29 @@ namespace StarRush
         }
         public void UseSkill(int index)
         {
-            if (knocked > 0) return;
-            if (index == 0 && QRemaining <= 0) { QRemaining=14; Energy=1; }
-            if (index == 1 && ERemaining <= 0) { ERemaining=10; Shield=1; }
-            if (index == 2 && DodgeRemaining <= 0) wantDodge=true;
+            if(LeagueUI.Blocked || IsDown || (uint)index>2) return;
+            if(index==2) { wantDodge=true; return; }
+            if(!Abilities.Request((Ability)index)) return;
+            if(index==0) Energy=1; else Shield=1;
         }
-        public void React(float damage)
+        public void React(float damage) => React(damage, transform.position+Vector3.up+body.transform.forward);
+        public void React(float damage, Vector3 source)
         {
-            if (knocked > 0 || ERemaining > 6) return;
+            if (IsDown || damage<=0 || Abilities.Protect(source)) return;
             float lost=Mathf.Max(0, damage-Shield);
             Shield=Mathf.Max(0, Shield-damage);
             Health=Mathf.Max(0, Health-lost);
             if (Health>0) body.Hit();
-            else { knocked=1.05f; body.Action("Knockout",1.05f); }
+            else { knocked=1.05f; Abilities.Reset(false); body.Action("Knockout",1.05f); }
         }
         public void Warp(Vector3 point)
         {
+            Abilities.Reset(); Shield=Mathf.Min(.7f,Shield); winded=false;
             motor.enabled=false; transform.position=point; motor.enabled=true;
             velocity=Velocity=Vector3.zero; grounded=wantDodge=false;
             dodgeTime=grace=compress=buffer=vertical=knocked=0;
         }
-        void Revive()
+        public void Revive()
         {
             Warp(spawn); Health=Energy=1; Shield=.7f;
             body.Action("Respawn",.64f);
@@ -86,24 +109,23 @@ namespace StarRush
             if(Energy>.24f) winded=false;
             bool running=fast && !slow && axis.y>0 && !winded;
             float target=slow ? walk : running ? sprint : speed;
-            if (QRemaining>11) target=Mathf.Min(sprint,target*1.24f);
+            bool rush=Abilities[0].Active;
+            if (rush) target*=AbilityDefinition.RushFactor;
             var count=Mathf.Max(1,Mathf.CeilToInt(dt*90-.0001f));
             for (int i=0;i<count;i++) Integrate(intent*target,dt/count);
             Velocity=Vector3.ProjectOnPlane((transform.position-previous)/dt,Vector3.up);
-            DodgeRemaining=Mathf.Max(0,DodgeRemaining-dt);
-            QRemaining=Mathf.Max(0,QRemaining-dt);
-            ERemaining=Mathf.Max(0,ERemaining-dt);
-            if (ERemaining<=6) Shield=Mathf.Min(Shield,.7f);
+            Abilities.Tick(dt);
+            if (!Abilities[1].Active) Shield=Mathf.Min(Shield,.7f);
             Energy=Mathf.Clamp01(Energy+dt*(running && Velocity.sqrMagnitude>1 ? -.082f : .14f));
-            body.Drive(Velocity,vertical,grounded,running,compress>0,dodgeTime>0,focus.eulerAngles.y,rotationTime,dt);
+            body.Drive(Velocity,vertical,grounded,running,compress>0,dodgeTime>0,focus.eulerAngles.y,rotationTime,dt,rush ? AbilityDefinition.RushFactor : 1);
             if (transform.position.y < -6 || Mathf.Abs(transform.position.x)>48 || Mathf.Abs(transform.position.z)>32) Revive();
         }
         void Integrate(Vector3 goal, float dt)
         {
             if (grounded) grace=graceTime;
-            if (wantDodge && grounded && compress<=0 && DodgeRemaining<=0) {
+            if (wantDodge && Abilities.Request(Ability.Dodge,grounded && compress<=0)) {
                 dash=intent.sqrMagnitude>.01f ? intent.normalized : body.transform.forward;
-                dodgeTime=.4f; DodgeRemaining=4;
+                dodgeTime=Abilities[2].Spec.Duration;
                 body.Action("Dodge",.37f);
             }
             wantDodge=false;
@@ -116,11 +138,16 @@ namespace StarRush
             if (compress>0 && (compress-=dt)<=0) {
                 vertical=Mathf.Sqrt(2*gravity*jumpHeight); launch=true;
             }
-            if (grounded && !launch && Physics.Raycast(transform.position+Vector3.up*.26f,Vector3.down,out var pad,.5f,1)
-                && pad.collider.name.StartsWith("JumpPad",System.StringComparison.Ordinal)) {
-                vertical=16; launch=true;
+            bool boosted=false;
+            if (grounded && !launch && Physics.Raycast(transform.position+Vector3.up*.26f,Vector3.down,out var pad,.5f,1)) {
+                if(lastSurface!=pad.collider) {
+                    lastSurface=pad.collider;
+                    isPad=lastSurface.name.StartsWith("JumpPad",System.StringComparison.Ordinal);
+                }
+                if(isPad) { vertical=16; boosted=launch=true; }
             }
             if (launch) {
+                OnJump?.Invoke(boosted);
                 grace=compress=0; grounded=false; body.Action("Takeoff",.115f);
             }
             float rate=Vector3.Dot(goal-velocity,velocity)<0 ? deceleration : acceleration;
@@ -135,9 +162,11 @@ namespace StarRush
             var flags=motor.Move(horizontal*dt+Vector3.up*dy);
             if ((flags & CollisionFlags.Above)!=0) vertical=Mathf.Min(0,vertical);
             bool landed=(flags & CollisionFlags.Below)!=0 && dy<=0;
-            if (landed && !grounded && vertical < -2.2f && dodgeTime<=0) {
+            if (landed && !grounded && vertical < -2.2f) {
+                OnLand?.Invoke(-vertical);
+                body.TouchDown(-vertical);
                 bool moving=velocity.sqrMagnitude>2;
-                body.Action(moving?"RunLand":"Land",moving?.125f:.20f);
+                if(dodgeTime<=0) body.Action(moving?"RunLand":"Land",moving?.125f:.20f);
             }
             grounded=landed;
             vertical=grounded ? 0 : Mathf.Max(-35,vertical-gravity*dt);

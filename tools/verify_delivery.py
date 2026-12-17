@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import zipfile
+import wave
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree as ET
@@ -99,6 +100,25 @@ def verify_assets():
     print(f'OK | {len(guids)} GUIDs, {len(shaders)} game shaders, {len(material_files)} materials, textures and scene bindings')
 
 
+def verify_effects():
+    resources=GAME/'Resources'
+    mixer=read(resources/'StarRush.mixer')
+    for name in ('Master','Music','Environment','Character','Skills','UI'):
+        require(f'm_Name: {name}\n' in mixer and f'name: {name}Level\n' in mixer,
+                f'Mixer route or exposed level missing: {name}')
+    code=read(GAME/'Scripts/Audio/GameAudioManager.cs')
+    cues=set(re.search(r'enum Cue\s*\{([^}]+)\}',code)[1].replace(',',' ').split())
+    require(len(cues)>=24 and cues=={f.stem for f in (resources/'Arcade').glob('*.wav')},'Cue library')
+    for cue in cues:
+        with wave.open(str(resources/'Arcade'/(cue+'.wav')), 'rb') as wav:
+            require(wav.getnframes()>wav.getframerate()*.05 and wav.getsampwidth()==2, cue)
+            require(any(wav.readframes(min(wav.getnframes(),48000))),f'Silent audio {cue}')
+    for effect in ('Echo','Arcade','StarBarrier'):
+        body=read(resources/f'Effects/{effect}.shader')
+        require('UniversalPipeline' in body and 'ZWrite Off' in body and f'StarRush/{effect}' in body,effect)
+    print(f'OK | {len(cues)} PCM cues, six mixer routes and URP effects')
+
+
 def verify_models():
     for name in ('LeagueBeacon','SkyPark','CandyFactory','ToyCity','CloudAcademy','NeonHarbor','Nova'):
         sources=ROOT/'design'/('Characters' if name=='Nova' else 'Blockouts')
@@ -183,6 +203,7 @@ if __name__=='__main__':
     validate()
     verify_links()
     verify_assets()
+    verify_effects()
     verify_models()
     verify_baselines()
     check_lfs()

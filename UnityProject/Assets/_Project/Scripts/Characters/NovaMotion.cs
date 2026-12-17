@@ -17,6 +17,16 @@ namespace StarRush
         readonly bool[] planted=new bool[2];
         readonly Vector3[] lockPoint=new Vector3[2], offsets=new Vector3[2];
         bool canPlant;
+        public event System.Action<Vector3> FootContact;
+        float rushLight, dive, impact;
+        public void TouchDown(float speed) => impact=Mathf.Clamp(speed*.32f,1,6);
+        public void Glow(float amount)
+        {
+            if(!skin || Mathf.Abs(rushLight-amount)<.001f) return;
+            rushLight=amount;
+            tint.SetFloat("_Rush",amount);
+            skin.SetPropertyBlock(tint);
+        }
         SkinnedMeshRenderer skin;
         MaterialPropertyBlock tint;
         static readonly int Dye=Shader.PropertyToID("_Dye");
@@ -63,7 +73,7 @@ namespace StarRush
             State=name;
             rig.CrossFadeInFixedTime("Base Layer."+name,ease,0,0);
         }
-        public void Drive(Vector3 velocity,float vertical,bool grounded,bool fast,bool compress,bool dodge,float desired,float smooth,float dt)
+        public void Drive(Vector3 velocity,float vertical,bool grounded,bool fast,bool compress,bool dodge,float desired,float smooth,float dt,float stride=1)
         {
             float angle=Mathf.DeltaAngle(transform.eulerAngles.y,desired);
             float yaw=Mathf.SmoothDampAngle(transform.eulerAngles.y,desired,ref yawSpeed,smooth,980,dt);
@@ -73,12 +83,15 @@ namespace StarRush
             lean=Mathf.Lerp(lean,Mathf.Clamp(-yawSpeed*.011f-v.x*.64f,-8,8),1-Mathf.Exp(-dt*12));
             support=lastSpeed<3.2f ? Mathf.Abs(v.x)>1.5f?.15f:.215f :
                 Mathf.Abs(v.x)>1.6f ? .108f : .131f;
-            rig.SetFloat(X,v.x,.043f,dt); rig.SetFloat(Y,v.z,.043f,dt);
+            dive=Mathf.Lerp(dive,dodge?Mathf.Clamp(v.z,-11,11):0,1-Mathf.Exp(-dt*19));
+            if(dodge) lean=Mathf.Clamp(lean-v.x*dt*30,-17,17);
+            // Match the authored stride in the tree. Cadence carries the speed multiplier.
+            rig.SetFloat(X,v.x/stride,.043f,dt); rig.SetFloat(Y,v.z/stride,.043f,dt);
             rig.SetFloat(Speed,speed); rig.SetFloat(Turn,angle); rig.SetFloat(Vertical,vertical);
             rig.SetBool(Grounded,grounded); rig.SetBool(Fast,fast);
             rig.SetBool(Jump,compress || vertical>0); rig.SetBool(Fall,!grounded && vertical<0); rig.SetBool(Dodge,dodge);
             // Running diagonally blends the cardinal and diagonal clips at equal stride.
-            float gait=speed<3.1f ? 2.5f : fast && v.z>6 ? 7.5f : 5.5f;
+            float gait=speed/stride<3.15f ? 2.5f : fast && v.z/stride>6 ? 7.5f : 5.5f;
             rig.SetFloat(Cadence,Mathf.Clamp(speed/gait,.58f,1.38f),.048f,dt);
             canPlant=grounded && !dodge && !compress && !studio;
             stateLeft-=dt;
@@ -99,7 +112,8 @@ namespace StarRush
         void LateUpdate()
         {
             if(studio || !skin || !rig.isInitialized || Time.deltaTime<=0) return;
-            spine.rotation=Quaternion.AngleAxis(lean,transform.forward)*spine.rotation;
+            spine.rotation=Quaternion.AngleAxis(dive+impact,transform.right)*Quaternion.AngleAxis(lean,transform.forward)*spine.rotation;
+            impact=Mathf.MoveTowards(impact,0,Time.deltaTime*32);
             var state=rig.GetCurrentAnimatorStateInfo(0);
             Phase=state.normalizedTime%1;
             FootError=0;
@@ -112,7 +126,10 @@ namespace StarRush
                 bool valid=Physics.Raycast(target+Vector3.up*.29f,Vector3.down,out RaycastHit ground,.67f,1,QueryTriggerInteraction.Ignore)
                     && ground.normal.y>.62f && canPlant;
                 if(!valid || !stance || rig.IsInTransition(0)) planted[i]=false;
-                else if(!planted[i]) { planted[i]=true; lockPoint[i]=target; }
+                else if(!planted[i]) {
+                    planted[i]=true; lockPoint[i]=target;
+                    if(State=="Locomotion" && lastSpeed>.4f) FootContact?.Invoke(ground.point);
+                }
                 Vector3 correction=Vector3.zero;
                 if(valid) {
                     if(planted[i]) correction=Vector3.ClampMagnitude(Vector3.ProjectOnPlane(lockPoint[i]-target,Vector3.up),.075f);

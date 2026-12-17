@@ -189,6 +189,11 @@ public static class RushControlCheck
         Click("Cài đặt");
         yield return null;
         Check(LeagueUI.Blocked,"Settings opened");
+        Click("Âm thanh và nhạc");
+        yield return null;
+        Check(GameObject.Find("Volume")!=null,"Mixer settings displayed");
+        Click("Quay lại");
+        yield return null;
         Click("Đóng  /  Esc");
         yield return null;
         Press(Key.Enter);
@@ -270,6 +275,19 @@ public static class RushControlCheck
         Press();
         yield return null;
         Check(runner.QRemaining>12 && runner.ERemaining>8 && runner.Shield>.99f,"Q + E and shield");
+        until=Time.unscaledTime+.26f;
+        while(Time.unscaledTime<until)yield return null;
+        var hud=Object.FindFirstObjectByType<LeagueUI>();
+        var fx=runner.Fx;
+        var mix=GameAudioManager.Current;
+        Check(fx.BarrierVisible && fx.Pool.Count>0 && hud.DurationVisible(0) && hud.DurationVisible(1),"Both effects and HUD timers");
+        Check(mix.Count(Cue.Rush)==1 && mix.Count(Cue.Barrier)==1 && mix.Count(Cue.Dodge)==1,"Dispatched three skill sounds");
+        float saved=runner.Health;
+        runner.React(1);
+        Check(fx.RippleAge==0 && saved==runner.Health && mix.Count(Cue.Absorb)==1,"Ripple, shield, absorb cue");
+        Press(Key.Q,Key.E);yield return null;
+        Press();yield return null;
+        Check(runner.Abilities[0].Uses==1 && runner.Abilities[1].Uses==1 && mix.Count(Cue.Reject)==1,"Cooldown rejection throttled");
         foreach(Key key in new[]{Key.Tab,Key.F1}) {
             Press(key);
             yield return null;
@@ -287,11 +305,22 @@ public static class RushControlCheck
         Press();
         yield return null;
         Check(LeagueUI.Blocked,"Esc opens pause");
+        float remaining=runner.ERemaining;
+        for(int i=0;i<4;i++) yield return null;
+        Check(fx.BarrierVisible && runner.ERemaining==remaining && AudioListener.pause,"Pause freezes skill and audio");
         Press(Key.L);
         yield return null;
         Press();
         until = Time.unscaledTime + 2;
         while (SceneManager.GetActiveScene().name == "GameplayTest" && Time.unscaledTime < until) yield return null;
         Check(SceneManager.GetActiveScene().name == "MainLobby", "Esc L -> MainLobby");
+        yield return null;
+        Check(!fx && !mix && !GameObject.Find("Star Barrier") && !GameObject.Find("Nova echo") && !AudioListener.pause,"No residual effects in lobby");
+        Press(Key.Enter); yield return null;
+        Press();until=Time.unscaledTime+3;
+        while(SceneManager.GetActiveScene().name!="GameplayTest" && Time.unscaledTime<until)yield return null;
+        yield return null;yield return null;
+        runner=Object.FindFirstObjectByType<ParkRunner>();
+        Check(runner && runner.Fx && !runner.Fx.BarrierVisible && runner.QRemaining==0 && runner.ERemaining==0,"Re-entry starts clean");
     }
 }

@@ -22,7 +22,7 @@ public static class PolishBuild
             root = root.Parent;
         string repo = root?.FullName ?? Directory.GetParent(Directory.GetCurrentDirectory()).FullName;
         string parent = Path.Combine(repo, review ? "TestResults/Windows" : "Builds/Windows");
-        string version = "StarRush_Polish_v" + PlayerSettings.bundleVersion;
+        string version = "StarRush_v" + PlayerSettings.bundleVersion;
         if (version.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
             throw new InvalidOperationException("Unsafe application version");
         string directory = Path.Combine(parent, version);

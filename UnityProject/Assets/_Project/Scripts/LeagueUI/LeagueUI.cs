@@ -32,13 +32,12 @@ namespace StarRush
         RectTransform core, main, popup, tip, notice, stats;
         TextMeshProUGUI tipText, noticeText, statsText;
         LeagueButton hovered;
-        AudioSource sound;
-        AudioClip click;
+        GameAudioManager sound;
         Page page;
         Rect safe;
         int screenW, screenH, frames;
         float tipAt, noticeUntil, statsTime, pausedAt;
-        bool playing, leaving, effects, metrics;
+        bool playing, leaving, metrics;
         GameObject lastFocus;
 
         static RectTransform Box(Transform parent, string label, float x, float y, float w, float h)
@@ -98,7 +97,7 @@ namespace StarRush
             label.enableAutoSizing = true;
             label.fontStyle = italic ? FontStyles.Italic : FontStyles.Normal;
             label.textWrappingMode = TextWrappingModes.NoWrap;
-            label.overflowMode = TextOverflowModes.Ellipsis;
+            label.overflowMode = TextOverflowModes.Truncate;
             label.alignment = align;
             label.color = ink;
             label.text = text;
@@ -164,23 +163,12 @@ namespace StarRush
         {
             Blocked = Previewing = false;
             Outfit = Mathf.Clamp(PlayerPrefs.GetInt("League.Outfit"), 0, 2);
-            effects = PlayerPrefs.GetInt("League.Click", 1) != 0;
             metrics = PlayerPrefs.GetInt("League.Metrics") != 0;
             ReducedMotion = PlayerPrefs.GetInt("League.Motion") != 0;
             playing = gameObject.scene.name == "GameplayTest";
             if (!playing) FreeCursor();
-            sound = gameObject.AddComponent<AudioSource>();
-            sound.playOnAwake = false;
-            sound.ignoreListenerPause = true;
-            var samples = new float[2688];
-            for (int i = 0; i < samples.Length; i++)
-            {
-                float t = i / 48000f;
-                samples[i] = .16f * Mathf.Sin((680 + t * 7100) * Mathf.PI * 2 * t)
-                    * Mathf.Min(i / 54f, 1) * Mathf.Exp(-t * 74);
-            }
-            click = AudioClip.Create("Star Rush • UI", samples.Length, 1, 48000, false);
-            click.SetData(samples, 0);
+            sound=gameObject.AddComponent<GameAudioManager>();
+            sound.Initialize(playing);
             var canvas = new GameObject("Star Rush • Interface", typeof(RectTransform), typeof(Canvas)).GetComponent<Canvas>();
             canvas.transform.SetParent(transform, false);
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -229,7 +217,7 @@ namespace StarRush
 
         void PlayClick()
         {
-            if (effects && sound && click) sound.PlayOneShot(click);
+            if(sound) sound.Play(Cue.Click,.38f);
         }
 
         internal void ShowHint(LeagueButton b)
@@ -256,6 +244,7 @@ namespace StarRush
         {
             if (leaving) return;
             leaving = true;
+            AudioListener.pause=false;
             Time.timeScale = 1;
             FreeCursor();
             SceneManager.LoadScene(scene);
@@ -324,7 +313,7 @@ namespace StarRush
         {
             if (Blocked && playing) Time.timeScale = 1;
             Blocked = Previewing = false;
-            if (click) Destroy(click);
+            AudioListener.pause=false;
         }
     }
 }

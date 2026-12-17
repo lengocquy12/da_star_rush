@@ -31,7 +31,7 @@ namespace StarRush
             {
                 lastFocus = EventSystem.current ? EventSystem.current.currentSelectedGameObject : null;
                 pausedAt = Time.timeScale;
-                if (playing) Time.timeScale = 0;
+                if (playing) { Time.timeScale = 0; AudioListener.pause=true; }
                 FreeCursor();
                 if (!underlay) underlay = main.gameObject.AddComponent<CanvasGroup>();
                 underlay.interactable = underlay.blocksRaycasts = false;
@@ -77,6 +77,7 @@ namespace StarRush
             if (playing)
             {
                 Time.timeScale = pausedAt;
+                AudioListener.pause=false;
                 Cursor.lockState = CursorLockMode.Locked;
                 Cursor.visible = false;
             }
@@ -198,15 +199,17 @@ namespace StarRush
         void SkillPage()
         {
             var p = Window("Kỹ năng Nova", S.Shield, 762, 510);
-            string[] names = { "Q    Nhịp sao", "E    Lá chắn", "Ctrl    Né nhanh" };
-            string[] details = { "Tăng tốc 3 giây   /   Hồi 14 giây", "Bảo vệ 4 giây   /   Hồi 10 giây", "Lướt theo hướng di chuyển   /   Hồi 4 giây" };
             for (int i = 0; i < 3; i++)
             {
+                var spec=AbilityDefinition.Kit[i];
+                string title=SkillKeys[i]+"    "+spec.Title;
+                string benefit=i==0?"Tốc độ +24% và hồi năng lượng":i==1?"Chặn xung năng lượng":"Lướt theo hướng di chuyển";
+                string detail=$"{benefit}  •  {spec.Duration:0.#} s  /  Hồi {spec.Cooldown:0.#} s";
                 float y = 123 + i * 120;
-                Plate(p, names[i], 34, y, 94, 94, 21, C(0x2878DC), Blue, White, 3);
+                Plate(p, title, 34, y, 94, 94, 21, C(0x2878DC), Blue, White, 3);
                 Icon(p, SkillSymbols[i], 52, y + 18, 58, White);
-                Label(p, names[i], 161, y + 1, 556, 49, 30, Gold, Left, true);
-                Label(p, details[i], 161, y + 48, 553, 40, 23, White, Left);
+                Label(p, title, 161, y + 1, 556, 49, 30, Gold, Left, true);
+                Label(p, detail, 161, y + 48, 553, 40, 23, White, Left);
             }
         }
 
@@ -222,7 +225,7 @@ namespace StarRush
                 Label(p, keys[i], x + 4, y, 145, 49, 23, Navy, Center, true);
                 Label(p, descriptions[i], x + 175, y, 240, 49, 25, White, Left);
             }
-            Label(p, playing ? "Nhấn Esc để trở lại" : "Trong sảnh, kéo để xoay Nova và cuộn để thu phóng.", 36, 626, 904, 52, 23, Ice);
+            Label(p, playing ? "R   Chạy lại     /     T   Thử khiên     /     G   Đệm nhảy     /     Esc   Trở lại" : "Trong sảnh, kéo để xoay Nova và cuộn để thu phóng.", 36, 626, 904, 52, 23, Ice);
         }
     }
 }

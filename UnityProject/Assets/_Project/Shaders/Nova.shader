@@ -2,6 +2,7 @@ Shader "StarRush/Nova"
 {
  Properties {
     _Finish("Finish",Vector) = (0,0,0,0)
+    _Rush("Star energy",Float)=0
     _Dye("Team colour",Color)=(0,0,0,0)
     [HideInInspector] _Cull("Cull",Float)=2
  }
@@ -19,6 +20,7 @@ Shader "StarRush/Nova"
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
    CBUFFER_START(UnityPerMaterial)
     half4 _Finish, _Dye;
+    half _Rush;
    CBUFFER_END
    struct V { float4 pos:SV_POSITION; half3 n:TEXCOORD0; half3 rgb:COLOR; float3 w:TEXCOORD1; };
    V vert(float3 p:POSITION,half3 n:NORMAL,half4 c:COLOR) {
@@ -41,6 +43,7 @@ Shader "StarRush/Nova"
       half3 rgb=i.rgb*(diffuse+_Finish.z);
       rgb+=half3(.4,.7,1)*rim*rim*rim*_Finish.y*saturate(N.y+.68);
       rgb+=sheen*half3(1,.9,.68);
+      rgb+=_Rush*lerp(half3(.06,.82,1),half3(1,.64,.035),saturate(N.y+.52))*smoothstep(.30,.91,rim)*1.65;
       return half4(saturate(rgb),1);
    }
    ENDHLSL

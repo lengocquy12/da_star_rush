@@ -13,7 +13,7 @@ namespace StarRush
 {
     // Windows player instrumentation. No scenes or capture buffers are touched in normal play.
     [DefaultExecutionOrder(-70)]
-    public sealed class PolishProbe : MonoBehaviour
+    public sealed partial class PolishProbe : MonoBehaviour
     {
         public static bool Running { get; private set; }
         ParkRunner runner;
@@ -61,7 +61,8 @@ namespace StarRush
         }
         IEnumerator Start()
         {
-            RushDisplay.SetQuality(mode=="low"?0:mode=="high"?2:1,false);
+            int tier=mode=="low" || mode=="stack0"?0:mode=="high" || mode=="stack2"?2:1;
+            RushDisplay.SetQuality(tier,false);
             yield return new WaitForSecondsRealtime(2.55f);
             if(SceneManager.GetActiveScene().name!="MainLobby") { Application.Quit(14); yield break; }
             Debug.Log("PROBE lobby");
@@ -76,6 +77,9 @@ namespace StarRush
             float Height(float y)=>cam.WorldToViewportPoint(a.transform.position+Vector3.up*y).y;
             Debug.Log($"PROBE spawn {runner.transform.position} camera {cam.transform.position} FOV {cam.fieldOfView} height={(Height(1.7f)-Height(0))*100:F1}% foot={a.feet[0].position} IK={a.FootError:F3} model={a.rig.runtimeAnimatorController}");
             Capture("Spawn.png",Screen.width,Screen.height);
+            if(mode=="feel")yield return CheckFeel();
+            if(mode=="reel" || mode=="short")yield return Reel(mode=="reel"?64:3);
+            if(mode.StartsWith("stack",StringComparison.Ordinal))yield return Performance(tier);
             if(mode=="aa") yield return Compare();
             if(mode=="movie") yield return Film();
             if(mode=="motion") yield return Terrain();
@@ -96,9 +100,15 @@ namespace StarRush
                 foreach(int fps in new[]{30,60,120}) yield return Bench(fps);
             }
             if(mode=="low" || mode=="high") yield return Bench(60);
-            if(surface) { benchmarkCam.targetTexture=null; surface.Release(); Destroy(surface); }
+            if(surface) {
+                if(benchmarkCam)benchmarkCam.targetTexture=null;
+                surface.Release();
+                Destroy(surface);
+                surface=null;
+                benchmarkCam=null;
+            }
             Debug.Log("PROBE finished "+mode);
-            Application.Quit(0);
+            Application.Quit(failures==0?0:15);
         }
         Vector2 axis, look;
         bool sprint,walk,jump,dodge,aim,swap;

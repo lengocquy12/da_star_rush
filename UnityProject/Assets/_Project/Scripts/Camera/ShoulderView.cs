@@ -14,7 +14,15 @@ namespace StarRush
         [Range(2.8f,4)] public float distance = 3.42f, focusDistance = 2.9f;
         public float pitch = 9, yaw = 90;
         bool locked;
-        float side=1;
+        float side=1, extra;
+        CinemachineCamera lens;
+        ParkRunner player;
+        void Start()
+        {
+            lens=rig.GetComponent<CinemachineCamera>();
+            player=GetComponentInParent<ParkRunner>();
+            if(!player) player=FindFirstObjectByType<ParkRunner>();
+        }
         void SetLock(bool active)
         {
             if(locked==active) return;
@@ -37,6 +45,14 @@ namespace StarRush
         }
         public void Look(Vector2 delta,bool aiming,bool swap,float dt)
         {
+            if(lens && player) {
+                float goal=!aiming && player.Abilities[0].Active
+                    ? AbilityDefinition.FieldBoost*Mathf.SmoothStep(0,1,player.Velocity.magnitude/3) : 0;
+                float next=Mathf.Lerp(extra,goal,1-Mathf.Exp(-dt*9));
+                if(Mathf.Abs(next-goal)<.005f) next=goal;
+                if(extra!=next) lens.Lens.FieldOfView+=next-extra;
+                extra=next;
+            }
             yaw=Mathf.Repeat(yaw+delta.x,360);
             pitch=Mathf.Clamp(pitch-delta.y,-32,52);
             if(swap) side=1-side;

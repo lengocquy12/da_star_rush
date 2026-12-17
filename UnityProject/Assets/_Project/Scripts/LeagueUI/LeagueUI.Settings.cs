@@ -68,12 +68,9 @@ namespace StarRush
             prev.GetComponentInChildren<LeagueIcon>().rectTransform.localRotation = Quaternion.Euler(0, 0, 180);
             Button(p, "", 855, 300, 69, 59, Theme.Blue, () => Cycle(1), "Độ phân giải sau", S.Next);
             var toggle = new[] { "Tắt", "Bật" };
-            Selector(p, 389, "Âm thanh giao diện", toggle, effects ? 1 : 0, i =>
-            {
-                effects = i == 1;
-                PlayerPrefs.SetInt("League.Click", i);
-                if (effects) PlayClick();
-            });
+            Button(p,"Âm thanh và nhạc",42,389,882,59,Theme.Blue,() => {
+                ClearPopup();AudioPage();
+            },"Âm lượng từng kênh",S.Settings);
             Selector(p, 478, "FPS và ping", toggle, metrics ? 1 : 0, i => { if ((i == 1) != metrics) ToggleMetrics(); });
             Selector(p, 567, "Giảm chuyển động", toggle, ReducedMotion ? 1 : 0, i =>
             {
@@ -89,6 +86,30 @@ namespace StarRush
                 RushDisplay.SetScreen(available[res].x, available[res].y, Modes[mode]);
                 Open(Page.Confirm);
             }, "Áp dụng chế độ màn hình", S.Check, 28);
+        }
+
+        void AudioPage()
+        {
+            var p=Window("Âm thanh",S.Settings,964,788);
+            string[] labels={"Tổng","Nhạc nền","Hiệu ứng và kỹ năng","Môi trường","Giao diện"};
+            for(int i=0;i<labels.Length;i++) {
+                int channel=i;
+                float y=120+86*i;
+                Label(p,labels[i],42,y,267,60,25,White,Left);
+                var read=Label(p,"",823,y,98,59,25,Ice);
+                var bar=Bar(p,"Volume",389,y+18,344,22,channel==1?Gold:Cyan);
+                void Display() {
+                    float level=sound.Level(channel);
+                    read.SetText("{0}%",Mathf.RoundToInt(100*level));bar.Set(level);
+                }
+                void Adjust(float by) {sound.Set(channel,sound.Level(channel)+by); Display();}
+                Button(p,"-",307,y,63,58,Theme.Frost,()=>Adjust(-.05f),"Giảm âm lượng");
+                Button(p,"+",753,y,63,58,Theme.Frost,()=>Adjust(.05f),"Tăng âm lượng");
+                Display();
+            }
+            Selector(p,558,"Tắt mọi âm thanh",new[]{"Không","Có"},sound.Muted?1:0,i=>sound.Mute(i==1));
+            Label(p,"Tự lưu khi điều chỉnh",42,668,428,77,23,Ice,Left);
+            Button(p,"Quay lại",594,673,330,72,Theme.Gold,()=>{ClearPopup();SettingsPage();},"Cài đặt",S.Turn);
         }
 
         void ConfirmPage()
