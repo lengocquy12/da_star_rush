@@ -6,6 +6,8 @@ namespace StarRush
     public sealed class NovaMotion : MonoBehaviour
     {
         public Animator rig;
+        public AppearanceDefinition Look { get; internal set; }
+        void Start() { if(Look.Class==null) LeagueRoster.Dress(this,LeagueRoster.Current); }
         public bool studio;
         public Transform spine;
         public Transform[] upper, lower, feet;
@@ -112,6 +114,13 @@ namespace StarRush
         }
         void LateUpdate()
         {
+            if(studio && Look.Class!=null) {
+                float sign=Look.Female?-1:1;
+                var id=(int)Look.Class.Id;
+                float beat=Mathf.Sin(Time.time*(1.6f+id*.24f));
+                spine.rotation=Quaternion.AngleAxis(sign*(3+beat*2),transform.forward)*
+                    Quaternion.AngleAxis(beat*2+(id==1?10:id==2?6:-3),transform.right)*spine.rotation;
+            }
             if(studio || !skin || !rig.isInitialized || Time.deltaTime<=0) return;
             spine.rotation=Quaternion.AngleAxis(dive+impact,transform.right)*Quaternion.AngleAxis(lean,transform.forward)*spine.rotation;
             impact=Mathf.MoveTowards(impact,0,Time.deltaTime*32);

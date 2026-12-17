@@ -95,7 +95,7 @@ namespace StarRush
             modeTitle=Label(clock, "LUYỆN TẬP", 9, 44, 172, 30, 18, Gold, Center, true);
             var player = Card(main, "Nova", 46, 872, 442, 161, 25);
             Avatar(player, portrait, 24, 23, 115);
-            Label(player, "NOVA", 156, 12, 135, 46, 31, White, Left, true);
+            Label(player, LeagueRoster.Profile.Id.ToString().ToUpperInvariant(), 156, 12, 135, 46, 31, White, Left, true);
             var health = Label(player, "100 / 100", 290, 13, 126, 45, 22, White, Right);
             hp = Bar(player, "Health", 154, 62, 263, 24, Green, health, true);
             Icon(player, S.Shield, 155, 99, 30, White);
@@ -112,7 +112,7 @@ namespace StarRush
             {
                 float x = 6 + 109 * i;
                 var s = skills[i] = new Skill();
-                s.frame = Plate(kit, AbilityDefinition.Kit[i].Title, x, 0, 94, 94, 19, C(0x226BDD), Blue, White, 3, 7);
+                s.frame = Plate(kit, LeagueRoster.Profile.Kit[i].Title, x, 0, 94, 94, 19, C(0x226BDD), Blue, White, 3, 7);
                 s.icon=Icon(s.frame.transform,SkillSymbols[i],21,13,52,White,default,2.2f);
                 s.shade=Plate(s.frame.transform,"Cooldown",3,3,88,88,16,C(0x0C2452,145),C(0x0A1D41,165)).rectTransform;
                 s.wheel=Box(s.shade,"Remaining",3,3,82,82).gameObject.AddComponent<CooldownWheel>();
@@ -138,8 +138,8 @@ namespace StarRush
                     if(feed[i])feed[i].transform.parent.gameObject.SetActive(false);
                 }
             };
-            runner.Abilities.OnAbilityActivated+=id=>Activity("Nova    /    "+AbilityDefinition.Kit[(int)id].Title);
-            runner.Abilities.OnAbilityReady+=id=>Activity(AbilityDefinition.Kit[(int)id].Title+" đã sẵn sàng");
+            runner.Abilities.OnAbilityActivated+=id=>Activity(LeagueRoster.Profile.Id+"    /    "+LeagueRoster.Profile.Kit[(int)id].Title);
+            runner.Abilities.OnAbilityReady+=id=>Activity(LeagueRoster.Profile.Kit[(int)id].Title+" đã sẵn sàng");
             for (int i = 0; i < feed.Length; i++)
             {
                 var row = Card(main, "Activity", 1536, 106 + i * 63, 339, 50, 16);

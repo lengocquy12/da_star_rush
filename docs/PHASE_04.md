@@ -1,0 +1,13 @@
+# Star Rush Online • Năm lớp ở Sky Park
+
+Nhánh `feature/combat-04` kế thừa `d2be69c`, đã có bản sửa v0.3 `b1bf6b8` và bản GitHub `ed4cc98`. Đã fetch origin và kiểm tra LFS. Không có AGENTS.md trong dự án. Tiếp tục với Unity 6000.3.30f1, Blender 4.5.18. Giữ các bản Windows cũ.
+
+## Tiến độ theo thiết kế 1.3
+
+| Mốc | Hạng mục | Đã làm | Bằng chứng | Giới hạn và giả định | Bước tiếp theo |
+|---|---|---|---|---|---|
+| 0.4.0 | Đội hình | Năm cấu hình chung, mười mesh có rig, chân dung, chọn lớp và giới tính, lưu riêng, kéo xoay và thử động tác | Milestone40.log · Play Mode PASS. 10 mẫu nạp đúng, giới hạn hai người cùng lớp, ID sai, lưu riêng, vào sân, đổi vai, F5, trở về | Model thử Blender, giữ khung Nova. Âm báo chọn đổi cao độ | Bổ sung chỉ số và vũ khí Nova |
+
+## Trước khi sửa
+
+Bản gốc gắn ba kỹ năng cố định, lá chắn miễn toàn bộ sát thương, HP quy về 1, đạn 18 và chưa có lớp nhân vật. Có một khung 71,93 ms trong thử tải bốn Nova. Luồng đi từ Input System tới ParkRunner, AbilityController và EquipmentController. NovaMotion đặt chân theo chuyển động thực. TrainingCourse quản lý đường chạy. PlayerVFX, VFXPool và PlayerAudio nhận sự kiện, GameAudioManager trộn âm. LeagueUI dựng HUD và điều hướng. Các log Unity cục bộ nằm trong `local/combat04/`. Bản sao dùng batchmode giữ nguyên Assets, Packages và ProjectSettings của dự án.

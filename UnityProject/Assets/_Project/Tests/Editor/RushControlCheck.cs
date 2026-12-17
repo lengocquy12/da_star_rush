@@ -176,6 +176,28 @@ public static class RushControlCheck
         var studio=Object.FindFirstObjectByType<LeagueStudio>();
         Check(studio && studio.model && studio.model.GetComponent<NovaMotion>().rig.isInitialized,
             "MainLobby animated Nova");
+        var picker=Object.FindFirstObjectByType<LeagueUI>();
+        var roster=new Hero[5];
+        Check(LeagueRoster.Accept(roster,1,new AppearanceDefinition(0,1)) &&
+            !LeagueRoster.Accept(roster,2,new AppearanceDefinition(0,0)) &&
+            LeagueRoster.Accept(roster,2,new AppearanceDefinition(1,1)) &&
+            !LeagueRoster.Accept(roster,5,new AppearanceDefinition(2,0)),"Lineup 2+3 and capacity");
+        Check(new AppearanceDefinition(90,47).Key=="NovaM","Old or invalid ID");
+        if(Application.isBatchMode) {
+            for(int i=0;i<5;i++)for(int j=0;j<2;j++) {
+                picker.ChooseLook(i,j);
+                yield return null;
+                LeagueRoster.Load();
+                var actor=studio.model.GetComponent<NovaMotion>();
+                Check(LeagueRoster.Current.Key==actor.Look.Key && actor.Look.Portrait &&
+                    actor.rig.GetComponentInChildren<SkinnedMeshRenderer>().sharedMesh.vertexCount>5000 &&
+                    LeagueRoster.Current.Class==ClassDefinition.Get(i) && LeagueRoster.Current.Female==(j==1),
+                    "Saved and rigged "+actor.Look.Key);
+            }
+            picker.ChooseLook(0);yield return null;
+            Check(LeagueRoster.Current.Key=="NovaF","Independent looks");
+            picker.ChooseLook(0,0);yield return null;
+        }
         Click("Bứt phá");
         yield return null;
         Check(TrainingRound.Choice==Drill.Score,"Round selection");

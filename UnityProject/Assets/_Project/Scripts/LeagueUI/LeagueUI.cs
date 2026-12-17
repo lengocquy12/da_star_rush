@@ -159,6 +159,7 @@ namespace StarRush
             return b;
         }
 
+        void Awake()=>LeagueRoster.Load();
         void Start()
         {
             Blocked = Previewing = false;

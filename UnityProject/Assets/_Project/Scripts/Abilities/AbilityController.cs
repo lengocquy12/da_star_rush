@@ -3,20 +3,17 @@ using UnityEngine;
 
 namespace StarRush
 {
-    public enum Ability { Rush, Barrier, Dodge }
+    public enum Ability { Rush, Barrier, Dodge, Ultimate }
     public enum AbilityPhase { Ready, Activated, Active, Cooldown, Disabled }
 
     public readonly struct AbilityDefinition
     {
-        public readonly string Title;
+        public readonly string Title, Hint;
         public readonly float Duration, Cooldown;
         public const float RushFactor = 1.24f;
         public const float FieldBoost = 4;
-        AbilityDefinition(string title, float duration, float cooldown)
-        { Title=title; Duration=duration; Cooldown=cooldown; }
-        public static readonly AbilityDefinition[] Kit = {
-            new("Nhịp sao",3,14), new("Lá chắn",4,10), new("Né nhanh",.4f,4)
-        };
+        public AbilityDefinition(string title, float duration, float cooldown, string hint)
+        { Title=title; Duration=duration; Cooldown=cooldown; Hint=hint; }
     }
 
     public sealed class AbilityState
@@ -24,7 +21,8 @@ namespace StarRush
         public readonly AbilityDefinition Spec;
         public float Remaining { get; internal set; }
         public float ActiveLeft => Mathf.Max(0,Remaining-(Spec.Cooldown-Spec.Duration));
-        public bool Active => ActiveLeft>0;
+        public bool Active => Uses>0 && ActiveLeft>0 && !Ended;
+        internal bool Ended;
         public AbilityPhase Phase => !Available ? AbilityPhase.Disabled : Remaining<=0 ? AbilityPhase.Ready :
             !Active ? AbilityPhase.Cooldown : Spec.Duration-ActiveLeft<.18f ? AbilityPhase.Activated : AbilityPhase.Active;
         public bool Available { get; internal set; }=true;
@@ -38,7 +36,14 @@ namespace StarRush
     // The simulation owns this clock. Cooldown starts on the same tick as activation.
     public sealed class AbilityController
     {
-        readonly AbilityState[] states=Array.ConvertAll(AbilityDefinition.Kit,d=>new AbilityState(d));
+        readonly AbilityState[] states=new AbilityState[4];
+        public AbilityController(){Configure(Hero.Nova);}
+        public void Configure(Hero hero)
+        {
+            var kit=ClassDefinition.Get((int)hero).Kit;
+            for(int i=0;i<states.Length;i++)states[i]=new AbilityState(kit[i]);
+            Reset();
+        }
         public AbilityState this[int i]=>states[i];
         public AbilityState this[Ability a]=>states[(int)a];
         public event Action<Ability> OnAbilityActivated, OnAbilityExpired, OnAbilityReady, OnAbilityRejected;
@@ -56,6 +61,7 @@ namespace StarRush
                 return false;
             }
             state.Remaining=state.Spec.Cooldown;
+            state.Ended=false;
             state.Uses++;
             state.Flash=.23f; state.Reject=0;
             OnAbilityActivated?.Invoke(id);
@@ -97,9 +103,10 @@ namespace StarRush
         public void Reset(bool enabled=true)
         {
             foreach(var s in states) {
-                s.Available=enabled;
+                s.Ended=true; s.Available=enabled;
                 s.Remaining=s.Flash=s.feedback=s.Reject=0;
             }
+            states[3].Remaining=states[3].Spec.Cooldown;
             OnReset?.Invoke();
         }
     }

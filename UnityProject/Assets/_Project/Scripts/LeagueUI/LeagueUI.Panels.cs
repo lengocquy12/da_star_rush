@@ -169,7 +169,7 @@ namespace StarRush
             Avatar(p, portrait, 49, 139, 146);
             Label(p, "GióXanh", 226, 129, 380, 60, 40, White, Left, true);
             Label(p, "Sky Park    /    Cá nhân", 228, 192, 385, 42, 27, Gold, Left);
-            Label(p, "Nova    /    " + OutfitNames[Outfit], 228, 241, 396, 43, 25, Ice, Left);
+            Label(p, LeagueRoster.Profile.Id+"    /    " + OutfitNames[Outfit], 228, 241, 396, 43, 25, Ice, Left);
             Label(p, "Kỷ lục lưu trên máy này", 38, 311, 614, 39, 22, White);
             Button(p, "Đổi ngoại hình", 162, 364, 366, 66, Theme.Gold, () => Open(Page.Outfit), "Tùy chỉnh Nova", S.Shirt);
         }
@@ -200,12 +200,12 @@ namespace StarRush
 
         void SkillPage()
         {
-            var p = Window("Kỹ năng Nova", S.Shield, 762, 510);
+            var p = Window("Kỹ năng "+LeagueRoster.Profile.Id, S.Shield, 762, 510);
             for (int i = 0; i < 3; i++)
             {
-                var spec=AbilityDefinition.Kit[i];
+                var spec=LeagueRoster.Profile.Kit[i];
                 string title=SkillKeys[i]+"    "+spec.Title;
-                string benefit=i==0?"Tốc độ +24% và hồi năng lượng":i==1?"Chặn xung năng lượng":"Lướt theo hướng di chuyển";
+                string benefit=spec.Hint;
                 string detail=$"{benefit}  •  {spec.Duration:0.#} s  /  Hồi {spec.Cooldown:0.#} s";
                 float y = 123 + i * 120;
                 Plate(p, title, 34, y, 94, 94, 21, C(0x2878DC), Blue, White, 3);

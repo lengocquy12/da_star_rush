@@ -50,7 +50,11 @@ namespace StarRush
             if(grounded && !IsDown && Velocity.sqrMagnitude>.16f && dodgeTime<=0 && Time.deltaTime>0)
                 OnFootstep?.Invoke(foot,Velocity.magnitude);
         }
-        void Awake() { motor = GetComponent<CharacterController>(); spawn = transform.position; }
+        void Awake() {
+            var def=LeagueRoster.Profile;
+            Abilities.Configure(def.Id);
+            speed=def.Run;sprint=def.Sprint;
+            motor = GetComponent<CharacterController>(); spawn = transform.position; }
         void Update()
         {
             if (LeagueUI.Blocked || PolishProbe.Running) return;
