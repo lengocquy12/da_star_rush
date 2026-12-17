@@ -52,26 +52,12 @@ namespace StarRush
         }
         public Fighter Trace(Ray ray,ref float range,bool friends)
         {
-            Fighter best=null;
-            foreach(var p in actors) {
-                var f=p.unit;
-                if(!f.Alive || (!friends && f.Team==host.Team) || !f.SeenBy(host))continue;
-                // Shared capsule approximation. Identical dimensions for every skin.
-                for(int part=-1;part<=1;part++) {
-                    var delta=f.Point+Vector3.up*(part*.43f)-ray.origin;
-                    float dist=Vector3.Dot(delta,ray.direction);
-                    float h=.34f*.34f-delta.sqrMagnitude+dist*dist;
-                    if(h<0 || dist<0)continue;
-                    float entry=Mathf.Max(.001f,dist-Mathf.Sqrt(h));
-                    if(entry>=range)continue;
-                    range=entry;best=f;
-                }
-            }
-            return best;
+            return ArenaPilot.Intersect(host,ray,ref range,friends);
         }
         sealed class Actor
         {
             public readonly Fighter unit;
+            public readonly ArenaPilot pilot;
             readonly int index;
             readonly LocalMatch arena;
             readonly NovaMotion body;
@@ -84,6 +70,7 @@ namespace StarRush
             public Actor(LocalMatch match,int seq,Fighter f,Vector3 spawn)
             {
                 arena=match;unit=f;home=spawn;index=seq;
+                pilot=new ArenaPilot(f,seq,ArenaPilot.Seed,ArenaPilot.Difficulty);
                 var root=new GameObject("League "+seq+" "+f.Id);
                 root.layer=2;
                 root.transform.SetParent(match.art.transform.parent,false);
@@ -108,7 +95,7 @@ namespace StarRush
                     else {revival=2.5f;body.Action("Knockout",1.05f);}
                 };
                 f.Fired+=victim=>{
-                    flash=.125f;shotEnd=victim!=null?victim.Point:f.Point+f.Forward*1.45f;
+                    flash=.125f;shotEnd=victim!=null?victim.Point:f.Id==Hero.Bolt?f.Point+f.Forward*1.45f:f.Aim;
                     GameAudioManager.Current.ClassSound(unit.Id,0,.09f);
                 };
                 f.Clock.OnAbilityActivated+=skill=>{
@@ -122,7 +109,7 @@ namespace StarRush
                 motor.enabled=false;
                 motor.transform.position=home-Vector3.up;motor.enabled=true;
                 unit.Point=home;unit.Forward=unit.Team==0?Vector3.right:Vector3.left;
-                flash=fall=revival=0;
+                pilot.Reset();flash=fall=revival=0;
                 skin.enabled=true;
                 if(!fresh)body.Action("Respawn",.5f);
             }
@@ -137,15 +124,15 @@ namespace StarRush
                 }
                 u.Tick(dt);
                 bool before=u.Scoped;
-                Vector3 move=LeagueTactics.Plan(u,index,now,dt);
-                if(!before && u.Scoped)GameAudioManager.Current.Play(Cue.Ready,.21f,.65f);
+                Vector3 move=pilot.Plan(now,dt);
+                if(!before && u.Scoped && u.SeenBy(arena.host))GameAudioManager.Current.Play(Cue.ScopeBell,.21f);
                 if(u.Impulse>0) {
                     float wall=Physics.SphereCast(u.Point,.32f,u.Force,out var stop,dt*30+.03f,1,QueryTriggerInteraction.Ignore)
                         ?Mathf.Max(0,stop.distance-.02f):100;
                     move=u.RushStep(dt,wall)/dt;
                 }
                 var old=motor.transform.position;
-                fall=u.Launch>0?24*(u.Launch-.25f):motor.isGrounded?-2:Mathf.Max(-16,fall-dt*24);
+                fall=pilot.Air>0?15*(pilot.Air-.44f):u.Launch>0?24*(u.Launch-.25f):motor.isGrounded?-2:Mathf.Max(-16,fall-dt*24);
                 motor.Move((move+Vector3.up*fall)*dt);
                 u.Point=motor.transform.position+Vector3.up;
                 if(u.Point.y< -3){Spawn(false);return;}

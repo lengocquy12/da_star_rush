@@ -33,3 +33,9 @@ Windows Models51B và Motion52 đều qua `feet,league` với 50 kiểm tra ngo�
 ## v0.5.3 • Âm thanh và tín hiệu
 
 VFX53.log, `-executeMethod PhaseFive.Feedback` đã qua 61 ca vòng đời kỹ năng và âm thanh, 271 hợp đồng và 410 kiểm tra lớp. `python tools/combat_audio05.py` tạo 6 WAV mới, tổng 68. PlayerAudio, GameAudioManager, EquipmentLeague và PlayerVFX tách âm nứt khiên, hiện hình, găng, tín hiệu ngắm, hồi hữu ích và đứt tia. Tín hiệu trúng đọc sát thương thực. Thêm vệt hướng ray, viền đỡ, tia nứt và xung thi triển. LeagueUI.Settings và ShoulderView áp dụng giảm rung, chớp. Bài Player chụp kỹ năng, kiểm tra chữ và video năm lớp chạy lại với build cuối. Tiếp theo thử bot theo hạt giống.
+
+## v0.5.4 • Phản xạ và chiến thuật
+
+ArenaPilot, LocalMatch, Fighter và LeagueUI.Combat dùng ba mức phản xạ, tốc độ xoay, đoán vị trí, độ tản và trí nhớ hữu hạn. Cùng truy vết mắt và nòng trên lớp va chạm của sân. Bot ngắm hụt thật, không bù sát thương. Có bảo vệ khi tiếp cận, tìm vật che, đỡ, né, giữ góc, ưu tiên đồng minh và thoát kẹt. LeagueTactics.Plan giữ cho phép thử logic.
+
+`PhaseFive.Pilots` lần đầu thấy Khó bắn đón quá xa với súng hitscan (6/24). Giảm dự đoán cho cả ba mức. Pilot54B.log qua 9 điều kiện, mục tiêu đảo chiều trên cùng 10 seed 88–97 cho Dễ 39/215, Vừa 102/231, Khó 188/242. Đã kiểm tra vách chắn, ẩn, hồi máu riêng, ngắm và phát bắn trễ. Kiểm tra đường đi trên collider thật và xuất trace ở hai mốc sau.

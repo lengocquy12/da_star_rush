@@ -8,9 +8,12 @@ namespace StarRush
     {
         readonly LeagueButton[] choices=new LeagueButton[TrainingRound.Titles.Length];
         TextMeshProUGUI brief;
-        LeagueButton formation;
+        LeagueButton formation,difficulty;
+        static readonly string[] Levels={"Dễ","Vừa","Khó"};
+        static string DifficultyTitle=>"Bot   /   "+Levels[(int)ArenaPilot.Difficulty]+"   >";
         TextMeshProUGUI rosterList;
         void LineupName() {
+            difficulty.gameObject.SetActive(TrainingRound.Choice==Drill.Match);
             formation.gameObject.SetActive(TrainingRound.Choice==Drill.Match);
             formation.GetComponentInChildren<TextMeshProUGUI>().text="Đội   /   "+LeagueTactics.Titles[LeagueTactics.Lineup]+"   >";
             brief.gameObject.SetActive(TrainingRound.Choice!=Drill.Match);
@@ -39,6 +42,10 @@ namespace StarRush
                 LeagueTactics.Lineup=(LeagueTactics.Lineup+1)%LeagueTactics.Titles.Length;
                 LineupName();
             },"Chọn đội hình kế tiếp",S.Friends,23);
+            difficulty=Button(main,DifficultyTitle,1156,847,232,61,Theme.Frost,()=>{
+                ArenaPilot.Difficulty=(BotLevel)(((int)ArenaPilot.Difficulty+1)%3);
+                difficulty.GetComponentInChildren<TextMeshProUGUI>().text=DifficultyTitle;
+            },"Độ khó của hai đội",S.Scope,20);
             var card=Card(main,"Roster",573,762,774,64,20);
             rosterList=Label(card,"",12,6,750,52,25,White,Center,true);
             LineupName();

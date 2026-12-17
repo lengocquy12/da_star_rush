@@ -117,4 +117,58 @@ public static partial class PhaseFive
         Debug.Log("V5 Feedback PASS "+count);
         After();
     }
+    public static void Pilots()
+    {
+        count=0;
+        bool Clear(Vector3 a,Vector3 b)=>!Physics.Linecast(a,b,1,QueryTriggerInteraction.Ignore);
+        var start=Vector3.up*520;
+        var a=new Fighter(Nova);var b=new Fighter(Pixie,1);
+        a.Field=b.Field=new[]{a,b};a.Clear=b.Clear=Clear;
+        void Setup() {
+            a.Reset();b.Reset();a.Point=start;a.Forward=Vector3.forward;
+            b.Point=start+Vector3.forward*15;
+        }
+        Setup();
+        var wall=new GameObject("Sight break");
+        try {
+            var obstacle=wall.AddComponent<BoxCollider>();obstacle.size=new Vector3(6,4,1);
+            wall.transform.position=start+Vector3.forward*5;
+            Physics.SyncTransforms();
+            var ai=new ArenaPilot(a,0,18,BotLevel.Normal);
+            for(int i=0;i<30;i++)ai.Plan(i/30f,1f/30);
+            Test(!ai.HasSight && a.Attempts==0 && ai.Detours>0,"blind corner");
+            wall.transform.position=start+new Vector3(.4f,0,.3f);
+            obstacle.size=new Vector3(.25f,1,.21f);Physics.SyncTransforms();
+            Test(ArenaPilot.FireLine(a,a.Point+Vector3.up*.94f,a.Point+Vector3.right*.8f+Vector3.forward*.6f,Vector3.forward,false,out _)==null,"muzzle caught");
+            obstacle.enabled=false;Physics.SyncTransforms();
+            float last=100;
+            foreach(BotLevel tier in Enum.GetValues(typeof(BotLevel))) {
+                int hits=0,shots=0;
+                for(int seed=88;seed<98;seed++){
+                Setup();
+                ai=new ArenaPilot(a,0,seed,tier);
+                for(int i=0;i<120;i++) {
+                    b.Point=start+Vector3.forward*15+Vector3.right*Mathf.Sin(i*.17f)*3;
+                    a.Tick(1f/30);ai.Plan(i/30f,1f/30);
+                    if(!b.Alive)b.Reset(false);
+                }
+                hits+=a.Contacts;shots+=a.Attempts;
+                }
+                Debug.Log($"V5 ten seeds {tier} result={hits}/{shots}");
+                Debug.Log($"V5 moving {tier} fire={ai.FirstFire} hits={a.Contacts}/{a.Attempts} error={ai.Error}");
+                Test(ai.FirstFire>0 && ai.FirstFire<last && a.Attempts>0 && a.Contacts<a.Attempts,"latency and true misses");
+                last=ai.FirstFire;
+                var seen=ai.LastSeen;b.Cloak=2;b.Point+=Vector3.right*7;
+                ai.Plan(5,.1f);Test(!ai.HasSight && ai.LastSeen==seen,"hidden position");
+            }
+            var lyra=new Fighter(Lyra);lyra.Point=start;
+            a.Point=start+Vector3.forward*3;a.HP=4;
+            lyra.Field=new[]{lyra,a};
+            ai=new ArenaPilot(lyra,4,9,BotLevel.Normal);
+            for(int j=0;j<45;j++){lyra.Tick(1f/30);ai.Plan(j/30f,1f/30);Fighter.Support(lyra.Field,1f/30);}
+            Test(a.HP>4 && lyra.EffectiveHeal>0,"heal without foe");
+        } finally {UnityEngine.Object.DestroyImmediate(wall);}
+        Debug.Log("V5 Pilots PASS "+count);
+
+    }
 }
