@@ -135,8 +135,9 @@ namespace StarRush
                 speed=Unit.Def.Run;sprint=Unit.Def.Sprint;
                 Gear.ReplacePrimary();
             } else Unit.Reset(false);
-            winded=false;Reposition(spawn);
-            Unit.Point=spawn+Vector3.up;
+            winded=false;
+            Unit.Point=Gear && Gear.Match!=null?ArenaLayout.Select(Gear.Match.Team,0):spawn+Vector3.up;
+            Reposition(Unit.Point-Vector3.up);
             body.Action("Respawn",.64f);
         }
         // Subdivide long frames. Animation and foot placement use measured displacement,

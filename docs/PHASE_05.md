@@ -39,3 +39,9 @@ VFX53.log, `-executeMethod PhaseFive.Feedback` đã qua 61 ca vòng đời kỹ 
 ArenaPilot, LocalMatch, Fighter và LeagueUI.Combat dùng ba mức phản xạ, tốc độ xoay, đoán vị trí, độ tản và trí nhớ hữu hạn. Cùng truy vết mắt và nòng trên lớp va chạm của sân. Bot ngắm hụt thật, không bù sát thương. Có bảo vệ khi tiếp cận, tìm vật che, đỡ, né, giữ góc, ưu tiên đồng minh và thoát kẹt. LeagueTactics.Plan giữ cho phép thử logic.
 
 `PhaseFive.Pilots` lần đầu thấy Khó bắn đón quá xa với súng hitscan (6/24). Giảm dự đoán cho cả ba mức. Pilot54B.log qua 9 điều kiện, mục tiêu đảo chiều trên cùng 10 seed 88–97 cho Dễ 39/215, Vừa 102/231, Khó 188/242. Đã kiểm tra vách chắn, ẩn, hồi máu riêng, ngắm và phát bắn trễ. Kiểm tra đường đi trên collider thật và xuất trace ở hai mốc sau.
+
+## v0.5.5 • Các tuyến Sky Park
+
+ArenaLayout + SkyParkArt.Match dùng chung tọa độ mười khối chắn, trạm hỗ trợ, hai làn chính cạnh đài phun nước, hai cánh và mép sàn. Giới hạn ray Pixie theo bán kính cơ thể. Điểm vào lại tính khoảng cách, đường bắn và chồng lấn trên mười phương án mỗi đội. LocalMatch và ParkRunner dùng chung luật chọn.
+
+`PhaseFive.Layout` trên GameplayTest đã phát hiện collider Star cũ ở x −21,32 z 4 chắn đường. Chỉ bỏ collider trang trí thấp trong trận. Layout55C.log qua 78 điều kiện gồm hai hướng, quét bán kính 31 cm, góc máy sau lưng, 25 cặp spawn không thấy nhau, mặt đỡ, rail và đường sân tập. Mẫu quét mỗi 0,5 m lưu trong log. Khoảng cách tới đụng độ và sơ đồ sự kiện theo seed sẽ lấy từ loạt scene.

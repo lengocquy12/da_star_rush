@@ -261,7 +261,7 @@ namespace StarRush
             if(!a.Alive || !a.Active || a.Launch>0)return Vector3.zero;
             Air=Fighter.Down(Air,dt);nextHop-=dt;
             Sense(dt);
-            var roam=new Vector3(a.Team==0?4:-4,1,(slot%3-1)*6);
+            var roam=ArenaLayout.Patrol(a,slot,now);
             bool medic=a.Id==Lyra && patient!=null && a.Mana>1;
             Vector3 goal=medic?patient.Point:HasSight?watch+estimate*lead:until>0?LastSeen:roam;
             Vector3 d=Vector3.ProjectOnPlane(goal-a.Point,Vector3.up);

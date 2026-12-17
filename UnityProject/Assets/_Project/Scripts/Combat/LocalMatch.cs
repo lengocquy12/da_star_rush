@@ -25,13 +25,14 @@ namespace StarRush
             runner=player;art=palette;eye=camera;host=player.Unit;
             var blue=LeagueTactics.Team(LeagueTactics.Lineup,host.Id);
             var red=LeagueTactics.Team(0);
+            ArenaLayout.Install();
             team[0]=host;
             for(int slot=1;slot<10;slot++) {
                 int side=slot/5,index=slot%5;
                 var id=side==0?blue[index]:red[index];
                 var f=team[slot]=new Fighter(id,side);
                 f.Field=team;f.Clear=host.Clear;
-                var home=new Vector3(side==0?-19.3f:-7.4f,1.05f,-2+(index==0?0:(index%2==0?1:-1)*((index+1)/2)*2.05f));
+                var home=ArenaLayout.Post(slot);
                 actors[slot-1]=new Actor(this,slot,f,home);
             }
             Reset();
@@ -39,6 +40,8 @@ namespace StarRush
         public void Reset()
         {
             host.Field=team;
+            host.Point=ArenaLayout.Post(0);host.Forward=Vector3.right;
+            runner.Reposition(host.Point-Vector3.up);
             foreach(var pawn in actors)pawn.Spawn(true);
         }
         public void Tick(float now,float dt)
@@ -107,8 +110,9 @@ namespace StarRush
             {
                 unit.Reset(fresh);
                 motor.enabled=false;
-                motor.transform.position=home-Vector3.up;motor.enabled=true;
-                unit.Point=home;unit.Forward=unit.Team==0?Vector3.right:Vector3.left;
+                unit.Point=fresh?home:ArenaLayout.Select(arena.team,index);
+                motor.transform.position=unit.Point-Vector3.up;motor.enabled=true;
+                unit.Forward=unit.Team==0?Vector3.right:Vector3.left;
                 pilot.Reset();flash=fall=revival=0;
                 skin.enabled=true;
                 if(!fresh)body.Action("Respawn",.5f);

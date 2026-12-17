@@ -29,6 +29,7 @@ namespace StarRush
         {
             if(RayTime<=0)return false;
             var v=RayEnd-RayStart;
+            if(v.sqrMagnitude<.01f)return false;
             var k=Vector3.Dot(p-RayStart,v)/v.sqrMagnitude;
             return k>=-.02f && k<.999f && (p-RayStart-Mathf.Clamp01(k)*v).sqrMagnitude<.8f;
         }
@@ -41,7 +42,13 @@ namespace StarRush
         void CastPixie(int s)
         {
             if(s==0){DoubleJump=true;AirDash=.32f;DashDir=Forward;}
-            if(s==1){RayStart=Point;RayEnd=Point+Forward*12;RayTime=5;RailSerial++;Board(this);}
+            if(s==1){RayStart=Point;
+                Vector3 dir=Vector3.ProjectOnPlane(Forward,Vector3.up).normalized;
+                float length=12;
+                if(Clear!=null && Physics.SphereCast(Point,.31f,dir,out var wall,length,1,QueryTriggerInteraction.Ignore))
+                    length=Mathf.Max(0,wall.distance-.05f);
+                RayEnd=Point+dir*length;
+                if(length>.1f){RayTime=5;RailSerial++;Board(this);}}
             if(s==3){RainCenter=Target!=null?Target.Point:Aim;Storm=4;rainBeat=0;}
         }
         void PixieTick(float dt)

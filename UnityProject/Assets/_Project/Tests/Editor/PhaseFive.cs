@@ -171,4 +171,47 @@ public static partial class PhaseFive
         Debug.Log("V5 Pilots PASS "+count);
 
     }
+    public static void Layout()
+    {
+        count=0;
+        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Project/Scenes/GameplayTest.unity");
+        var root=ArenaLayout.Install();
+        for(float z=-16;z<=16;z+=.5f){
+            if(Mathf.Abs(z)<3 || Mathf.Abs(z)>6 && Mathf.Abs(z)<13)continue;
+            string blockers="";
+            foreach(var hit in Physics.RaycastAll(new Vector3(-22.5f,1,z),Vector3.right,45,1,QueryTriggerInteraction.Ignore))
+                blockers+=hit.collider.name+" x="+hit.point.x+" ";
+            Debug.Log("V5 line "+z+" "+blockers);
+        }
+        bool Solid(Vector3 a,Vector3 b)=>Physics.Linecast(a,b,1,QueryTriggerInteraction.Ignore);
+        var roster=new Fighter[10];
+        for(int i=0;i<10;i++) {
+            var p=ArenaLayout.Post(i);
+            var actor=roster[i]=new Fighter((Hero)(i%5),i/5);
+            actor.Point=p;actor.Field=roster;
+            Test(!Physics.CheckSphere(p,.36f,1,QueryTriggerInteraction.Ignore),"inside "+i);
+            Test(Physics.Raycast(p,Vector3.down,1.4f,1,QueryTriggerInteraction.Ignore),"floor "+i);
+            Test(Solid(p,ArenaLayout.Post((i+5)%10)),"mirror "+i);
+            Test(!Solid(p,p+new Vector3(i<5?-2:2,.84f,0)),"chase camera "+i);
+        }
+        for(int s=-1;s<=1;s+=2) {
+            var a=new Vector3(s*22.5f,1,0);
+            foreach(int t in new[]{-1,1}) {
+                var b=new Vector3(0,1,4*t);
+                Test(!Physics.SphereCast(a+b-Vector3.up,.31f,-s*Vector3.right,out _,22.5f,1,QueryTriggerInteraction.Ignore),"main "+s+" "+t);
+                Test(!Solid(new Vector3(s*15,1,14.7f*t),new Vector3(-s*15,1,14.7f*t)),"wing "+t);
+            }
+            var pixie=roster[s<0?1:6];pixie.Point=a;pixie.Forward=Vector3.left*s;
+            pixie.Clear=(p,q)=>!Solid(p,q);
+            Test(pixie.Cast(1) && !Solid(a,pixie.RayEnd) && (pixie.RayEnd-a).magnitude<3,"rail");
+            var safe=ArenaLayout.Select(roster,s<0?0:5);
+            Test(!Physics.CheckSphere(safe,.31f,1,QueryTriggerInteraction.Ignore),"fallback");
+        }
+        for(int i=0;i<5;i++)for(int j=5;j<10;j++)
+            Test(Solid(ArenaLayout.Post(i),ArenaLayout.Post(j)),"crossfire "+i+" vs "+j);
+        UnityEngine.Object.DestroyImmediate(root);
+        Test(!Solid(new Vector3(-22.5f,1,0),new Vector3(-15,1,0)),"training");
+        Debug.Log("V5 Layout PASS "+count);
+
+    }
 }

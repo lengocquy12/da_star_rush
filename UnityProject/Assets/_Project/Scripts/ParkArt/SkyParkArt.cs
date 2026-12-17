@@ -71,6 +71,7 @@ namespace StarRush
             BuildRoutes();
             BuildPromenade();
             BuildAttractions();
+            if(TrainingRound.Choice==Drill.Match)BuildMatch();
             m.Distant = true;
             BuildHorizon();
             m = null;
