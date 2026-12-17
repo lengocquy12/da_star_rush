@@ -53,7 +53,7 @@ public static class LeagueMatrix
         }
         for(int i=0;i<grid.Length;i++) {
             string data=Summary(grid[i],tag[i],pilot[i]);
-            log.WriteLine(FormattableString.Invariant($"0.4.6,SkyPark-open,{id},{swap},{(swap%2==0?"west":"east")},15,60,{blast},{winner},{Mathf.Min(1800,frame+1)*Dt:F3},{first[i]:F3},{data}"));
+            log.WriteLine(FormattableString.Invariant($"{Application.version},SkyPark-open,{id},{swap},{(swap%2==0?"west":"east")},15,60,{blast},{winner},{Mathf.Min(1800,frame+1)*Dt:F3},{first[i]:F3},{data}"));
         }
     }
     static void MeasureApproach(string folder)

@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [string]$Player = 'Builds\Windows\StarRush_v0.4.6\StarRush.exe',
-    [ValidateSet('feet','motion','league','teams','classFilm','feel','combat','showcase','continuous','stress04','first','saveProfile','loadProfile','short','reel','stack0','stack1','stack2')][string[]]$Mode = @('feel','stack0','stack1','stack2'),
+    [ValidateSet('bench','matchFilm','feet','motion','league','teams','classFilm','feel','combat','showcase','continuous','stress04','first','saveProfile','loadProfile','short','reel','stack0','stack1','stack2')][string[]]$Mode = @('feel','stack0','stack1','stack2'),
     [string]$Run = (Get-Date -Format 'yyyyMMdd-HHmmss-fff'),
     [ValidateSet(720,1080)][int]$Height = 720
 )

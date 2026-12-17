@@ -282,4 +282,12 @@ public static partial class PhaseFive
         Debug.Log("V5 VerifyRound PASS "+count);
         PolishBuild.TestBuild();
     }
+    public static void VerifyAndShip()
+    {
+        Pilots();
+        Scores();
+        Feedback();
+        Layout();
+        LeagueMatrix.Release();
+    }
 }

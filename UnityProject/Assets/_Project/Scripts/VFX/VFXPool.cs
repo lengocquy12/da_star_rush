@@ -157,7 +157,7 @@ namespace StarRush
         }
         public void End()
         {
-            mesh.Clear(false);
+            mesh.Clear(true);
             mesh.SetVertices(points);mesh.SetColors(colors);mesh.SetTriangles(indices,0,true);
         }
     }

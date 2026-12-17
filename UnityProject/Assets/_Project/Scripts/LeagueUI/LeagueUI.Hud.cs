@@ -272,6 +272,7 @@ namespace StarRush
             }
         }
 
+        int lastArmor=-1,lastShield=-1,lastTemp=-1;
         void LateUpdate()
         {
             if (!playing || !runner || Blocked) return;
@@ -287,7 +288,11 @@ namespace StarRush
             float capacity=u.MaxArmor+u.Shield+u.Temporary;
             shield.Set((u.Armor+u.Shield+u.Temporary)/capacity,capacity);
             energy.Set(runner.Energy);
-            duelSummary.SetText("Giáp   {0}     Khiên   {1}     Tạm   {2}",Mathf.Ceil(u.Armor),Mathf.Ceil(u.Shield),Mathf.Ceil(u.Temporary));
+            int plate=Mathf.CeilToInt(u.Armor),shell=Mathf.CeilToInt(u.Shield),temp=Mathf.CeilToInt(u.Temporary);
+            if(lastArmor!=plate || lastShield!=shell || lastTemp!=temp) {
+                lastArmor=plate;lastShield=shell;lastTemp=temp;
+                duelSummary.SetText("Giáp   {0}     Khiên   {1}     Tạm   {2}",plate,shell,temp);
+            }
             var g=runner.Gear;
             if(g && g.Round!=null) {
                 var v=u.Target;

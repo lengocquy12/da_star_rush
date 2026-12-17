@@ -28,7 +28,7 @@ namespace StarRush
             axis=look=Vector2.zero;jump=swap=aim=sprint=dodge=walk=false;
             TrainingRound.Choice=team?Drill.Match:Drill.Free;
             var ui=FindFirstObjectByType<LeagueUI>();
-            ui.ChooseLook(id,sex);
+            ui.ChooseLook(id,sex);if(team)ui.PreviewTeam();
             yield return Frames(13);
             var lookKey=LeagueRoster.Current.Key;
             Expect(LeagueRoster.Profile.Id==(Hero)id && LeagueRoster.Current.Female==(sex==1),"Preview "+lookKey);

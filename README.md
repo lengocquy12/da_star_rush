@@ -1,16 +1,20 @@
 # Star Rush Online • Unity Windows PC
 
-Star Rush Online v0.4.6 là bản thử TPS chibi 3D cho Windows x64. Chọn một trong năm lớp, luyện tập ở Sky Park hoặc chơi 5v5 cùng chín bot trên máy. Điểm và hồ sơ được lưu cục bộ.
+Star Rush Online v0.5.7 là bản thử TPS chibi 3D cho Windows x64. Chọn một trong năm lớp, luyện tập ở Sky Park hoặc chơi 5v5 cùng chín bot trên máy. Điểm và hồ sơ được lưu cục bộ.
+
+[Báo cáo v0.5 và hướng dẫn kiểm thử](docs/PHASE_05.md) · [10 ngoại hình](evidence/Phase05/Lineup.png) · [Kết quả bot](evidence/Phase05/results.csv) · [Bản đồ sự kiện](evidence/Phase05/events.svg)
 
 [Tiến độ và kiểm thử v0.4.6](docs/PHASE_04.md) · [Dữ liệu từng lượt](evidence/League/matrix.csv) · [Sân tập Nova v0.4](docs/PHASE_04_COMBAT.md) · [Âm thanh và điều khiển v0.3](docs/PHASE_03_GAME_FEEL.md)
 
-![Chọn Pixie nữ trong sảnh Unity](evidence/League/Lobby.png)
+![Nova giao tranh trong Sky Park, Windows 1280 × 720](evidence/Phase05/Match.jpg)
 
 ## Chơi trên Windows
 
-Mở `D:\AvatarStar\Builds\Windows\StarRush_v0.4.6\StarRush.exe`. Nếu chuyển máy, giải nén toàn bộ `StarRush_v0.4.6.zip` rồi chạy EXE bên trong. Giữ nguyên thư mục dữ liệu và thư viện đi kèm. Video thử kỹ năng và 5v5 lưu tại `TestResults/Feel/Release46/StarRush_v0.4.6_Gameplay.mp4`.
+Mở `D:\AvatarStar\Builds\Windows\StarRush_v0.5.7\StarRush.exe`. Nếu chuyển máy, giải nén toàn bộ `StarRush_v0.5.7.zip` rồi chạy EXE bên trong. Giữ nguyên thư mục dữ liệu và thư viện đi kèm. Video kỹ năng lưu tại `TestResults/Feel/Ship57/StarRush_v0.5.7_Gameplay.mp4`. Trận đủ từ sảnh đến kết quả ở `TestResults/Feel/Film57/StarRush_v0.5.7_TDM.mp4`. Các sản phẩm này chỉ lưu cục bộ.
 
-Trong sảnh, chọn lớp, chọn Nam hoặc Nữ, kéo để xoay, cuộn để thu phóng rồi chọn **Thử động tác**. Mỗi lớp lưu ngoại hình riêng. Bấm **Vào sân** hoặc **Enter**. Bắt đầu bằng **Tự do** để thử với Pip. **Đấu 5v5** có nút đổi đội hình. Trận kéo dài 100 giây. Khi bị hạ, bấm phím số từ 1 đến 5 theo thứ tự bảng để đổi lớp lúc hồi sinh. Tối đa hai người cùng lớp ở mỗi đội. F hồi từ đầu khi bắt đầu trận hoặc đổi lớp.
+Trong sảnh, chọn lớp, chọn Nam hoặc Nữ, kéo để xoay, cuộn để thu phóng rồi chọn **Thử động tác**. Mỗi lớp lưu ngoại hình riêng. Bấm **Vào sân** hoặc **Enter**. Bắt đầu bằng **Tự do** để thử với Pip. Chọn **Đấu 5v5**, bấm **Đội** để chọn một trong sáu đội hình và **Bot** để chọn Dễ, Vừa hoặc Khó. Kiểm tra danh sách năm thành viên dưới nhân vật trước khi vào. Bạn chơi cùng bốn bot và đối đầu năm bot.
+
+Sau 3 giây chuẩn bị, đội nào đạt 30 mạng hoặc dẫn điểm khi hết 5 phút sẽ thắng. Nếu hai đội cùng chạm mốc trong một bước, so điểm sau bước đó. Bằng điểm thì hòa. Hồi sinh sau 3 giây, có bảo vệ tối đa 1,5 giây tới khi tấn công hoặc dùng chiêu. Khi bị hạ, bấm phím số từ 1 đến 5 theo thứ tự bảng để đổi lớp lúc hồi sinh. Tối đa hai người cùng lớp ở mỗi đội. F hồi từ đầu khi bắt đầu trận hoặc đổi lớp.
 
 | Lớp | Thử vũ khí | Q / E / F |
 |---|---|---|
@@ -21,11 +25,11 @@ Trong sảnh, chọn lớp, chọn Nam hoặc Nữ, kéo để xoay, cuộn đ�
 | Lyra | Trái đánh, giữ phải khi ngắm đồng minh để truyền máu, R ngắt. Trong Tự do nhấn H để đặt lại HP của Pip đồng minh | Sóng làm chậm / Vùng hồi / Kết giới |
 
 - **WASD** chạy, **Alt trái** đi bộ, **Shift trái + W** tăng tốc, **Space** nhảy, **Ctrl trái** né. Di chuột để nhìn, **V** đổi vai.
-- **F5** chơi lại. Trong Tự do, **T** tới khu thử lá chắn, **G** tới đệm nhảy. Giữ W để rời đệm. Chạy qua các vòng xanh để tính giờ.
+- **F5** chơi lại. Trong đấu đội, nhấn **Enter** xác nhận hoặc **Esc** hủy. **Tab** hiện K/D/A, sát thương, hồi máu đồng minh và điểm cá nhân. Trong Tự do, **T** tới khu thử lá chắn, **G** tới đệm nhảy. Giữ W để rời đệm. Chạy qua các vòng xanh để tính giờ.
 - **Tab** bảng điểm, **F1** trợ giúp, **F3** thông số. **Esc** tạm dừng, **L** trong menu để về sảnh. Từ sảnh bấm **Esc** và chọn **Thoát trò chơi**.
 - Trong **Cài đặt → Âm thanh và nhạc** có năm mức âm lượng và nút tắt tiếng.
 
-Máy đã kiểm thử dùng Windows 11 x64, Direct3D 11, Core i5-10400, RAM 16 GB và UHD 630. Chưa xác định cấu hình tối thiểu. Trên máy này, nên chọn 720p mức Vừa. 1080p mức Vừa có thể giảm dưới 60 FPS khi dùng nhiều kỹ năng.
+Máy đã kiểm thử dùng Windows 11 x64, Direct3D 11, Core i5-10400, RAM 16 GB và UHD 630. Chưa xác định cấu hình tối thiểu. Nên chọn **1280 × 720, mức Vừa** trên UHD 630. Khi đo ngoài màn hình, 720p đạt trung bình 68,51 FPS, 1080p đạt 41,34 FPS. Một số khung hình vẫn chậm ở cả hai độ phân giải. Xem [số đo qua sáu lượt](evidence/Phase05/performance.csv).
 
 <a id="development"></a>
 
@@ -35,7 +39,7 @@ Dùng Unity **6000.3.30f1** với đích Windows x64, URP 17.3.0, Cinemachine 3.
 
 ### Lấy mã và tài nguyên
 
-Lệnh dưới lấy nhánh mặc định của GitHub. Để lấy nhánh đang phát triển từ máy này, có thể thay dòng đầu bằng `git clone --no-local --branch feature/combat-04 D:\AvatarStar da_star_rush` sau khi các thay đổi đã được commit. Kiểm tra nhánh bằng `git branch --show-current` trước khi mở Unity.
+Lệnh dưới lấy nhánh mặc định của GitHub. Để lấy nhánh đang phát triển từ máy này, có thể thay dòng đầu bằng `git clone --no-local --branch feature/combat-05 D:\AvatarStar da_star_rush` sau khi các thay đổi đã được commit. Kiểm tra nhánh bằng `git branch --show-current` trước khi mở Unity.
 
 ```powershell
 git clone https://github.com/lengocquy12/da_star_rush.git
@@ -53,7 +57,7 @@ Nếu chỉ có file con trỏ nhỏ thay cho FBX, ảnh hoặc BLEND, cần ho�
 
 Thêm thư mục **UnityProject** vào Unity Hub. Mở [Boot](UnityProject/Assets/_Project/Scenes/Boot.unity), nhấn Play để qua [MainLobby](UnityProject/Assets/_Project/Scenes/MainLobby.unity) và [GameplayTest](UnityProject/Assets/_Project/Scenes/GameplayTest.unity). Lưu các scene đang chỉnh trước khi kiểm tra.
 
-Chọn **Star Rush → Validate Windows** rồi **Star Rush → Build Windows**. Mỗi bản xuất dùng thư mục riêng dưới `Builds/Windows`. Nếu tên đã tồn tại, công cụ thêm hậu tố số. Có thể dùng `python tools/package_windows.py StarRush_v0.4.6` để đóng gói và đối chiếu từng tệp. Thay tên bằng thư mục thực vừa build nếu có hậu tố.
+Chọn **Star Rush → Validate Windows** rồi **Star Rush → Build Windows**. Mỗi bản xuất dùng thư mục riêng dưới `Builds/Windows`. Nếu tên đã tồn tại, công cụ thêm hậu tố số. Có thể dùng `python tools/package_windows.py StarRush_v0.5.7` để đóng gói và đối chiếu từng tệp. Thay tên bằng thư mục thực vừa build nếu có hậu tố.
 
 ### Kiểm thử
 
@@ -65,15 +69,16 @@ $blender = 'D:\Tools\Blender\blender-4.5.18-windows-x64\blender.exe'
 & $blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python tools/nova_check.py
 python tools/verify_delivery.py
 .\tools\test_windows.ps1 -Editor 'D:\Unity\Hub\Editor\6000.3.30f1\Editor\Unity.exe'
-python tools/verify_delivery.py --build Builds/Windows/StarRush_v0.4.6
-.\tools\test_gamefeel.ps1 -Player .\Builds\Windows\StarRush_v0.4.6\StarRush.exe -Run Check46 -Mode teams,league,first,saveProfile,loadProfile,combat,motion,classFilm
-python tools/package_gameplay.py TestResults/Feel/Check46/classFilm
-python tools/verify_league.py TestResults/Feel/Check46 evidence/League/matrix.csv
+python tools/verify_delivery.py --build Builds/Windows/StarRush_v0.5.7
+.\tools\test_gamefeel.ps1 -Player .\Builds\Windows\StarRush_v0.5.7\StarRush.exe -Run Check57 -Mode teams,league,first,saveProfile,loadProfile,combat,motion,classFilm
+python tools/package_gameplay.py TestResults/Feel/Check57/classFilm --version 0.5.7
+$matrix = Get-ChildItem TestResults/League -Filter matrix.csv -Recurse | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+python tools/verify_league.py TestResults/Feel/Check57 $matrix.FullName
 ```
 
-Để chạy lại kiểm tra logic và ma trận 128 lượt, chọn **Star Rush → Check league and export matrix** trong Unity. Thay đường dẫn CSV lưu mẫu trong lệnh trên bằng tệp vừa sinh tại `TestResults/League/<lần chạy>/matrix.csv`. Dùng tên mới cho mỗi lần chạy PowerShell. Cần Pillow và FFmpeg để kiểm tra ảnh và đóng gói video. Có thể chỉ định đường dẫn FFmpeg qua `--ffmpeg`.
+Lệnh kiểm tra video cần ma trận do phiên hiện tại xuất. Để chạy lại kiểm tra logic và ma trận 128 lượt, chọn **Star Rush → Check league and export matrix** trong Unity. Kiểm tra tệp vừa sinh tại `TestResults/League/<lần chạy>/matrix.csv`. Dùng tên mới cho mỗi lần chạy PowerShell. Cần Pillow và FFmpeg để kiểm tra ảnh và đóng gói video. Có thể chỉ định đường dẫn FFmpeg qua `--ffmpeg`.
 
-Script PowerShell chạy kiểm tra tham chiếu, Control Test, build và smoke test. Để chỉ thử bản chạy đã có, dùng `.\tools\test_windows.ps1 -Player .\Builds\Windows\StarRush_v0.4.6\StarRush.exe`. Kết quả mới nằm trong `TestResults/`. Chỉ đưa bằng chứng đại diện đã chọn vào [evidence](evidence/).
+Script PowerShell chạy kiểm tra tham chiếu, Control Test, build và smoke test. Để chỉ thử bản chạy đã có, dùng `.\tools\test_windows.ps1 -Player .\Builds\Windows\StarRush_v0.5.7\StarRush.exe`. Kết quả mới nằm trong `TestResults/`. Chỉ đưa bằng chứng đại diện đã chọn vào [evidence](evidence/).
 
 ## Cấu trúc mã và tài nguyên
 
@@ -89,4 +94,4 @@ Script PowerShell chạy kiểm tra tham chiếu, Control Test, build và smoke 
 
 ## Lộ trình
 
-Ưu tiên tiếp xúc chân trên bậc thang, va chạm cảnh vật và chi phí render trên GPU tích hợp. Các hạng mục nhiều người chơi và dịch vụ tài khoản thuộc [kế hoạch phát triển](docs/Roadmap/12_DEVELOPMENT_ROADMAP.md).
+Ưu tiên kiểm tra thiên lệch MVP theo lớp, trượt chân ngang của Lyra, tính dễ đọc khi chín bot cùng giao tranh và chi phí render trên GPU tích hợp. Các hạng mục nhiều người chơi và dịch vụ tài khoản thuộc [kế hoạch phát triển](docs/Roadmap/12_DEVELOPMENT_ROADMAP.md).

@@ -75,7 +75,7 @@ public static class RushControlCheck
         if (change != PlayModeStateChange.EnteredPlayMode || !SessionState.GetBool(Token, false)) return;
         SessionState.EraseBool(Token);
         frame = -1;
-        deadline = EditorApplication.timeSinceStartup + 50;
+        deadline = EditorApplication.timeSinceStartup + 95;
         routine = Test();
         EditorApplication.update += Tick;
     }
@@ -372,5 +372,55 @@ public static class RushControlCheck
         yield return null;yield return null;
         runner=Object.FindFirstObjectByType<ParkRunner>();
         Check(runner && runner.Fx && !runner.Fx.BarrierVisible && runner.QRemaining==0 && runner.ERemaining==0,"Re-entry starts clean");
+        if(!Application.isBatchMode)yield break;
+
+        Press(Key.Escape);yield return null;Press();yield return null;
+        Press(Key.L);yield return null;Press();
+        while(SceneManager.GetActiveScene().name!="MainLobby")yield return null;
+        for(int i=0;i<10;i++)yield return null;
+        Click("Đấu 5v5");yield return null;
+        Click("Đội hình");yield return null;
+        Click("Bot   /   Vừa   >");yield return null;
+        Check(TrainingRound.Choice==Drill.Match && LeagueTactics.Lineup==1 && ArenaPilot.Difficulty==BotLevel.Hard,"TDM roster / difficulty");
+        int priorQuality=QualitySettings.GetQualityLevel();
+        RushDisplay.SetQuality(0,false);
+        Time.captureFramerate=30;
+        Press(Key.Enter);yield return null;Press();
+        while(SceneManager.GetActiveScene().name!="GameplayTest")yield return null;
+        for(int i=0;i<8;i++)yield return null;
+        runner=Object.FindFirstObjectByType<ParkRunner>();
+        var g=runner.Gear;
+        Check(g.Match.Team.Length==10 && !g.Round.Running && !runner.Unit.Ultimate,"TDM countdown");
+        Press(Key.Q);yield return null;Press();yield return null;
+        Check(runner.QRemaining==0,"Countdown rejects Q");
+        while(!g.Round.Running)yield return null;
+        Press(Key.W,Key.Q,Key.E);yield return null;Press();yield return null;
+        Check(runner.QRemaining>0 && runner.ERemaining>0 && QualitySettings.GetQualityLevel()==0,"Low / rush and shield");
+        Press(Key.F5);yield return null;Press();yield return null;
+        Check(LeagueUI.Blocked && g.Round.Running,"F5 confirmation");
+        Press(Key.Escape);yield return null;Press();yield return null;
+        Check(!LeagueUI.Blocked && runner.QRemaining>0,"F5 cancel preserves cooldown");
+        runner.Reposition(new Vector3(-49,-8,0));
+        yield return null;yield return null;
+        Check(runner.IsDown && g.Match.Ledger.D[0]==1 && g.Match.Score(1)==0,"Unassisted fall");
+        Press(Key.Digit2);yield return null;Press();yield return null;
+        Press(Key.Tab);yield return null;Press();yield return null;
+        float pause=runner.RespawnTime;
+        for(int i=0;i<5;i++)yield return null;
+        Check(LeagueUI.Blocked && runner.RespawnTime==pause,"TDM Tab holds KO");
+        Press(Key.Tab);yield return null;Press();yield return null;
+        for(int i=0;i<100 && runner.IsDown;i++)yield return null;
+        Check(!runner.IsDown && runner.Unit.Id==Hero.Pixie && runner.Unit.Protection>0,"Keyboard class change and protection");
+        Press(Key.F5);yield return null;Press();yield return null;
+        Press(Key.Enter);yield return null;Press();yield return null;
+        Check(g.Round.Countdown>2 && g.Match.Ledger.Log.Count==0 && !LeagueUI.Blocked,"F5 restart");
+        Press(Key.Escape);yield return null;Press();yield return null;
+        Press(Key.L);yield return null;Press();
+        while(SceneManager.GetActiveScene().name!="MainLobby")yield return null;
+        for(int i=0;i<5;i++)yield return null;
+        Check(!AudioListener.pause && !Object.FindFirstObjectByType<ParkRunner>(),"TDM to lobby");
+        Object.FindFirstObjectByType<LeagueUI>().ChooseLook(0,0);
+        TrainingRound.Choice=Drill.Free;ArenaPilot.Difficulty=BotLevel.Normal;LeagueTactics.Lineup=0;
+        RushDisplay.SetQuality(priorQuality,false);Time.captureFramerate=0;
     }
 }

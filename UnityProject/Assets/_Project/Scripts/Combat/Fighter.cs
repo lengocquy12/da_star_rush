@@ -43,7 +43,7 @@ namespace StarRush
         public event Action<Fighter,float,bool> Damage;
         public event Action<Fighter> Hurt;
         public event Action<Fighter> Fired;
-        public int Ammo,Streak,Attempts,Contacts,Kills;
+        public int Ammo,Streak,Attempts,Contacts,Kills,AlternateShots,AlternateHits;
         public float RecentHit;
         public float Reload,Delay,Tempo,PassiveCD,TotalDealt,EffectiveHeal,Controlled;
         public string Reason;
@@ -84,7 +84,7 @@ namespace StarRush
             float pending=Clock[3].Remaining;
             Clock.Reset();
             if(!newRound)Clock[3].Remaining=pending;
-            else {Clock.ClearUses();Attempts=Contacts=Kills=0;TotalDealt=EffectiveHeal=AllyHealing=Controlled=0;}
+            else {Clock.ClearUses();Attempts=Contacts=Kills=AlternateShots=AlternateHits=0;TotalDealt=EffectiveHeal=AllyHealing=Controlled=0;}
             Active=true;Protection=0;
             HP=MaxHP;Armor=MaxArmor;RecentHit=Shield=Temporary=Tempo=PassiveCD=Delay=Reload=Notice=0;
             Silence();Mana=100;HealFlash=Healed=0;InWard=false;
@@ -182,6 +182,9 @@ namespace StarRush
         void Release(Fighter b,float damage)
         {
             Protection=0;Attempts++;
+            if(Id==Hero.NYX && !Scoped || Id==Hero.Pixie && damage>72) {
+                AlternateShots++;if(Enemy(b) && b.Protection<=0)AlternateHits++;
+            }
             if(Enemy(b) && b.Protection<=0)Contacts++;
             Fired?.Invoke(b);
             Deal(b,damage);

@@ -176,6 +176,9 @@ namespace StarRush
                     Quaternion.AngleAxis(beat*2+(id==1?10:id==2?6:-3),transform.right)*spine.rotation;
             }
             if(studio || !skin || !rig.isInitialized || Time.deltaTime<=0) return;
+            // Skip the procedural post-pass when the bot animator is culled as well.
+            if(Combat!=null && Combat.Field.Length==10 && Combat.Field[0]!=Combat && !skin.isVisible &&
+                rig.cullingMode==AnimatorCullingMode.CullUpdateTransforms)return;
             spine.rotation=Quaternion.AngleAxis(dive+impact,transform.right)*Quaternion.AngleAxis(lean,transform.forward)*spine.rotation;
             impact=Mathf.MoveTowards(impact,0,Time.deltaTime*32);
             var state=rig.GetCurrentAnimatorStateInfo(0);

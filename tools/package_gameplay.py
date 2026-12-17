@@ -11,6 +11,7 @@ root=Path(__file__).resolve().parents[1]
 arg=argparse.ArgumentParser()
 arg.add_argument('folder',type=Path)
 arg.add_argument('--ffmpeg',default=shutil.which('ffmpeg'))
+arg.add_argument('--version',help='Override build version, for example 0.5.7')
 args=arg.parse_args()
 ffmpeg=args.ffmpeg or next((root/'local/phase2deps/imageio_ffmpeg/binaries').glob('ffmpeg*.exe'))
 run=args.folder.resolve(strict=True)
@@ -40,6 +41,9 @@ with sound.open('rb') as source:
         peak=max(peak,max(data),-min(data))
 print('source',count,'frames',duration,'seconds, audio',pcm,'seconds',rate,'Hz, peak',peak,'RMS',math.sqrt(power/int(pcm)))
 target=run.parent/('StarRush_v0.4.6_Gameplay.mp4' if run.name=='classFilm' else f'StarRush_v0.4_{run.name}.mp4' if run.name in ('showcase','continuous') else 'StarRush_v0.3_SkyPark.mp4')
+if args.version:
+    if not re.fullmatch(r'\d+\.\d+\.\d+',args.version): raise ValueError('version')
+    target=run.parent/f"StarRush_v{args.version}_{'TDM' if run.name=='matchFilm' else 'Gameplay'}.mp4"
 subprocess.run([str(ffmpeg),'-hide_banner','-loglevel','error','-n','-framerate','24','-i',str(run/'%04d.jpg'),
     '-f','f32le','-ar',str(rate),'-ac',str(channels),'-i',str(sound),
     '-vcodec','libx264','-threads','4','-crf','17','-preset','veryfast','-pix_fmt','yuv420p',

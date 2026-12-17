@@ -67,7 +67,7 @@ namespace StarRush
             }
             if(activeWindow>0) {
                 foreach(var b in Field) {
-                    if(!Enemy(b) || !Visible(b))continue;
+                    if(!Enemy(b) || b.Protection>0 || !Visible(b))continue;
                     var d=b.Point-Point;
                     if(d.sqrMagnitude>6.2501f || Vector3.Dot(d.normalized,Forward)<.32f)continue;
                     bool previous=false;

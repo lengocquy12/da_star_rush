@@ -91,7 +91,8 @@ def verify(root):
             print('5v5 FPS %.2f p95 %.2f p99 %.2f'%(320000/sum(times),times[303],times[316]))
         if mode=='classFilm':
             require(log.count('FEEL CLASS ')==5 and 'FEEL REEL complete frames=1344' in log,'showcase')
-            clip=root/'StarRush_v0.4.6_Gameplay.mp4'
+            clip=root/'StarRush_v0.5.7_Gameplay.mp4'
+            if not clip.exists():clip=root/'StarRush_v0.4.6_Gameplay.mp4'
             with clip.open('rb') as f:print('MP4',hashlib.file_digest(f,'sha256').hexdigest())
 if __name__=='__main__':
     table=summarize(Path(sys.argv[2]))

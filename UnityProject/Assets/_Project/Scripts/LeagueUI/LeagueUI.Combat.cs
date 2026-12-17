@@ -51,6 +51,7 @@ namespace StarRush
             Label(card,MatchRules.Description,12,56,750,39,21,Ice);
             LineupName();
         }
+        internal void PreviewTeam()=>Choose((int)Drill.Match);
         void Choose(int index)
         {
             void Highlight(LeagueButton b,bool on) {
@@ -78,6 +79,10 @@ namespace StarRush
         static readonly S[] GearMarks={S.Pulse,S.Bubble,S.Glove};
         void BuildCombat()
         {
+            if(PolishProbe.Showcase && TrainingRound.Choice!=Drill.Match) {
+                var demo=Card(main,"Showcase",1410,201,444,48,16);
+                Label(demo,"QA    /    F được nạp trước khi quay",5,1,434,46,21,Gold);
+            }
             var left=Card(main,"Solo points",669,38,188,64,16);
             Icon(left,S.Star,13,14,36,Gold,C(0xFF8F17));
             score=Label(left,"",53,2,120,58,31,White,Center,true);
