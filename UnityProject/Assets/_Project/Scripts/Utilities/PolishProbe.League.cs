@@ -79,7 +79,8 @@ namespace StarRush
                                 yield return null;
                             }
                             var end=runner.transform.position;
-                            string signature=$"{end.x:F3}/{end.y:F3}/{end.z:F3}/{peak:F3}/{u.Def.Range}/{view.yaw:F3}";
+                            var capsule=runner.GetComponent<CharacterController>();
+                            string signature=$"{capsule.radius:F4}/{capsule.height:F4}/{capsule.center:F3}/{end.x:F3}/{end.y:F3}/{end.z:F3}/{peak:F3}/{u.Def.Range}/{view.yaw:F3}";
                             if(sex==0)prior=signature;
                             else Expect(prior==signature,"Same movement "+key+" "+signature+" / "+prior);
                             axis=Vector2.zero;aim=false;

@@ -12,6 +12,10 @@ namespace StarRush
         public Transform spine;
         public Transform[] upper, lower, feet;
         public string State { get; private set; }="Idle";
+        readonly Vector3[] plantedAt=new Vector3[2];
+        public float Slip { get; private set; }
+        public int Supports { get; private set; }
+        public int Unsupported { get; private set; }
         public float FootError { get; private set; }
         public float Phase { get; private set; }
         float support, yawSpeed, lean, stateLeft, idleTime, lastSpeed, hitTime;
@@ -131,7 +135,7 @@ namespace StarRush
             impact=Mathf.MoveTowards(impact,0,Time.deltaTime*32);
             var state=rig.GetCurrentAnimatorStateInfo(0);
             Phase=state.normalizedTime%1;
-            FootError=0;
+            FootError=Slip=0;Supports=Unsupported=0;
             for(int i=0;i<2;i++) {
                 Transform ankle=feet[i];
                 float distance=Mathf.Abs(Mathf.Repeat(Phase+.5f-.5f*i,1)-.5f);
@@ -140,6 +144,8 @@ namespace StarRush
                 Vector3 target=ankle.position;
                 bool valid=Physics.Raycast(target+Vector3.up*.29f,Vector3.down,out RaycastHit ground,.67f,1,QueryTriggerInteraction.Ignore)
                     && ground.normal.y>.62f && canPlant;
+                bool priorContact=planted[i];
+                if(!valid && stance && canPlant && !rig.IsInTransition(0))Unsupported++;
                 if(!valid || !stance || rig.IsInTransition(0)) planted[i]=false;
                 else if(!planted[i]) {
                     planted[i]=true; lockPoint[i]=target;
@@ -155,6 +161,11 @@ namespace StarRush
                     var rot=ankle.rotation;
                     Solve(upper[i],lower[i],ankle,target+offsets[i]);
                     ankle.rotation=valid && stance ? Quaternion.Slerp(Quaternion.identity,Quaternion.FromToRotation(Vector3.up,ground.normal),.65f)*rot : rot;
+                }
+                if(planted[i]) {
+                    Supports++;
+                    if(!priorContact)plantedAt[i]=ankle.position;
+                    else Slip=Mathf.Max(Slip,Vector3.ProjectOnPlane(ankle.position-plantedAt[i],Vector3.up).magnitude);
                 }
                 if(valid && stance && !rig.IsInTransition(0)) FootError=Mathf.Max(FootError,Mathf.Abs(ankle.position.y-ground.point.y-.14f));
             }

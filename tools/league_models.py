@@ -128,6 +128,8 @@ def build(name,girl):
         RGB['skin']=old
         sneaker(s,side)
         accents(name,s,side)
+    from star_style import detailing
+    detailing(name,girl)
     bind_mesh(rig)
     cam=studio()
     look(cam,(.22,-1,.09),1.436)

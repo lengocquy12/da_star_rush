@@ -17,3 +17,9 @@ Bắt đầu v0.5.0 bằng LeagueMatrix.Run trên bản sao đồng bộ của U
 | Dấu, hồi F, dọn trạng thái | Chưa tái hiện lỗi mốc 8 m, bắn, lộ với phi tiêu, dấu xuyên tường chỉ chủ thấy | Kiểm tra góc nhìn logic hai phe, chết, bị hất, khóa, đồng hồ F. Kiểm tra UI và cuối trận tiếp tục ở v0.5.6 |
 
 `PhaseFive.Before` trong Before50.log, `PhaseFive.After` trong After50B.log có 271 kiểm tra mới + 410 cũ đạt. Lần sửa đầu bị kẹt trạng thái ẩn khi thử chỉ chạy đồng hồ. Đã sửa bằng cách cập nhật thời gian tại điểm dừng thực, giữ nguyên kiểm tra tụ nhanh. Tiếp theo làm model và đo chân trụ.
+
+## v0.5.1 • Mười mẫu và trang bị
+
+Đã chỉnh trong tools/league_models.py, star_style.py và league_arms.py, giữ GUID và 31 xương. Tạo lại 10 BLEND/FBX, bốn trang bị, chân dung, tách trọng số cổ tay và gấu áo. `blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python tools/league_models.py`. Lặp cùng lệnh với `league_arms.py`, thêm hai lần với `-- --nyx` và `-- --lyra`, sau đó `turntable05.py`. Bằng chứng models510…514.log.
+
+[Ảnh 5 × 2](../evidence/Phase05/Lineup.png) và 30 hình trước, sau, nghiêng ở `TestResults/Looks51/`. Blender xác nhận đủ nhóm vật liệu và trọng số. `PhaseFive.Models` trong Models51B.log đạt 20/20 kiểm tra Unity và build thử 0 lỗi. Lỗi thiếu namespace System trong bài đo đã sửa. Dùng `-Mode feet,league` để đo trước IK và so sánh hai ngoại hình trên EXE. Cả mười là mẫu 3D cần duyệt mỹ thuật. Chưa xác nhận mọi góc giao giữa tóc, vũ khí và mặt.

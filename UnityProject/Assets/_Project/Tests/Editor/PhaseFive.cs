@@ -78,4 +78,16 @@ public static partial class PhaseFive
         Debug.Log("V5 CONTRACT PASS "+count);
         LeagueChecks.Run();
     }
+    public static void Models()
+    {
+        count=0;
+        for(int i=0;i<5;i++)for(int k=0;k<2;k++){
+            var key=new AppearanceDefinition(i,k).Key;
+            var m=Resources.Load<GameObject>("League/"+key).GetComponentInChildren<SkinnedMeshRenderer>();
+            Test(m && m.sharedMesh.vertexCount>5000 && m.sharedMesh.subMeshCount==6,key);
+            Test(m.bones.Length>=20 && !Array.Exists(m.bones,t=>!t),key+" weights");
+        }
+        Debug.Log("V5 Models PASS "+count);
+        PolishBuild.TestBuild();
+    }
 }

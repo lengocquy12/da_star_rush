@@ -67,8 +67,9 @@ namespace StarRush
             yield return new WaitForSecondsRealtime(2.55f);
             if(SceneManager.GetActiveScene().name!="MainLobby") { Application.Quit(14); yield break; }
             Debug.Log("PROBE lobby");
-            if(Application.isBatchMode && (mode=="league" || mode=="classFilm" || mode=="teams")) {
-                if(mode=="teams")yield return MatchTest(false);
+            if(Application.isBatchMode && (mode=="feet" || mode=="league" || mode=="classFilm" || mode=="teams")) {
+                if(mode=="feet")yield return Footwork();
+                else if(mode=="teams")yield return MatchTest(false);
                 else yield return ClassTrial(mode=="classFilm");
                 Debug.Log("PROBE finished "+mode);
                 Application.Quit(failures==0?0:15);yield break;

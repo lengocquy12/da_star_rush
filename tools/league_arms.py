@@ -22,6 +22,10 @@ def starbow():
         badge((.05,.158*s,.097),.057,(1,0,0))
     segment((0,0,-.2),(0,0,.27),.012,mint)
     shell((0,0,.21),[(0,.052),(.117,.001)],glow,n=6)
+    for s in (-1,1):
+        for j in (0,1):
+            segment((0,s*.234,.12),(0,s*(.302+j*.047),.212-j*.047),.014,pink if j else gold)
+        badge((-.051,s*.158,.097),.051,(-1,0,0))
     export('Starbow')
 
 if '--nyx' not in sys.argv and '--lyra' not in sys.argv:starbow()
@@ -39,12 +43,18 @@ def sniper():
         badge((.09*s,.08,.122),.06,(s,0,0))
     for z,c,d,r in [(0,dark,.245,.047),(-.121,red,.032,.055),(.14,red,.071,.064),(.18,glow,.013,.048)]:
         ring((0,.196,z),r,d,c)
+    for s in (-1,1):
+        segment((s*.049,.087,-.087),(s*.049,.052,-.28),.03,dark)
+        segment((s*.049,.052,-.28),(s*.049,.139,-.284),.034,red)
+        for i in range(3):
+            segment((s*.06,.147,.17+i*.038),(s*.06,.122,.193+i*.038),.011,red)
     export('Night')
     grip()
     ring((0,.095,.07),.055,.264,dark)
     ring((0,.095,.192),.059,.084,red)
     ring((0,.095,.24),.039,.014,glow)
     for s in (-1,1):badge((.055*s,.09,.069),.046,(s,0,0))
+    segment((0,.164,-.014),(0,.17,.127),.012,glow)
     export('Sidearm')
 
 if '--nyx' in sys.argv:sniper()
@@ -61,5 +71,8 @@ def halo():
         ring(a,.055,.02,gold,(0,1,0))
     ball((0,.164,0),(.048,.069,.048),glow)
     badge((0,.224,0),.073,(0,0,1))
+    for j in (0,8,16):
+        segment(p(j-2,.215),p(j,.301),.012,gold)
+        segment(p(j,.301),p(j+2,.215),.012,gold)
     export('Halo')
 if '--lyra' in sys.argv:halo()
