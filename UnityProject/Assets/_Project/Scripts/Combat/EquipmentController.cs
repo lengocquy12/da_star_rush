@@ -12,7 +12,7 @@ namespace StarRush
         public readonly Vector3 Muzzle;
         public readonly Color Tint;
         public readonly Cue Sound;
-        EquipmentDefinition(string name,string model,int capacity,int power,float interval,float refill,float reach,Vector3 muzzle,Color tint,Cue sound)
+        public EquipmentDefinition(string name,string model,int capacity,int power,float interval,float refill,float reach,Vector3 muzzle,Color tint,Cue sound)
         {
             Title=name;Model=model;Capacity=capacity;Power=power;Interval=interval;Recharge=refill;Reach=reach;
             Muzzle=muzzle;Tint=tint;Sound=sound;
@@ -27,7 +27,8 @@ namespace StarRush
     [DefaultExecutionOrder(185)]
     public sealed partial class EquipmentController : MonoBehaviour
     {
-        public EquipmentDefinition Spec=>EquipmentDefinition.Kit[Slot];
+        EquipmentDefinition primary;
+        public EquipmentDefinition Spec=>Slot==0?primary:EquipmentDefinition.Kit[Slot];
         public int Slot {get;private set;}
         public int Energy=>Slot==0?runner.Unit.Ammo:ammo[Slot];
         public float Reload {get;private set;}
@@ -81,8 +82,9 @@ namespace StarRush
             runner=GetComponent<ParkRunner>();
             eye=Camera.main;
             var art=runner.Source?runner.Source.GetComponent<CombatArt>():gameObject.AddComponent<CombatArt>();
+            primary=Loadout(Unit.Id);
             animationRig=new EquipmentAnimation(runner);
-            for(int i=0;i<models.Length;i++)models[i]=art.Model(EquipmentDefinition.Kit[i].Model,animationRig.Grip);
+            for(int i=0;i<models.Length;i++)models[i]=art.Model(i==0?primary.Model:EquipmentDefinition.Kit[i].Model,animationRig.Grip);
             Bots=new TrainingBot[runner.Source?0:5];
             for(int i=0;i<Bots.Length;i++)Bots[i]=new TrainingBot(art,eye.transform);
             Round=new TrainingRound(runner,this);
@@ -143,7 +145,7 @@ namespace StarRush
             Hit=Mathf.Max(0,Hit-dt); Flash=Mathf.Max(0,Flash-dt);
             Empty=Mathf.Max(0,Empty-dt);cooldown=Mathf.Max(0,cooldown-dt);
             if(runner.IsDown) {Trigger=Refill=false;Select=-1;Reload=0;}
-            if(Select>=0 && Select<models.Length && Select!=Slot && Swap<=0) {
+            if(Unit.Id==Hero.Nova && Select>=0 && Select<models.Length && Select!=Slot && Swap<=0) {
                 pending=Select;Reload=runner.Unit.Reload=0;Swap=.42f;mix.Play(Cue.Switch,.51f);
             }
             Select=-1;
@@ -222,6 +224,7 @@ namespace StarRush
         public void Draw(VFXPool pool)
         {
             if(Bots==null)return;
+            DrawClass(pool);
             foreach(var bot in Bots)bot.Draw(pool);
             if(StressBots!=null)foreach(var bot in StressBots)bot.Draw(pool);
             if(beacon!=null && beacon.Ready && Round.NextWave<1.45f) {

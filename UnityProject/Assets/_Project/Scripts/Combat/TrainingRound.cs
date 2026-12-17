@@ -114,7 +114,7 @@ namespace StarRush
             }
             if((Limit>0 && TimePlayed>=Limit) || (Mode==Drill.Ten && weapon.Completed>=10) ||
                (Mode==Drill.Slide && Sliders>=6) || (Mode==Drill.Stars && stars>=6) ||
-               (Mode==Drill.Link && Linked && Guards>=1))Finish();
+               (Mode==Drill.Link && Linked && (Guards>=1 || actor.Unit.Id!=Hero.Nova)))Finish();
         }
         void Finish()
         {

@@ -50,11 +50,35 @@ public static partial class LeagueChecks
         Near(a.Rate,7.2f,"F rate");a.Attack(true,false,false,.01f);
         Check(a.Ammo==30,"F ammo");a.Reset();Check(!a.Cast(3),"replay");
     }
+    static void Archer(int gender)
+    {
+        foreach(int hz in new[]{30,60,120}) {
+            var a=Make(Pixie,gender);var b=Dummy();var peer=Make(Pixie,1-gender);var c=Dummy();
+            a.Field=new[]{a,b,c,peer};a.Target=b;
+            float dt=1f/hz;
+            for(int i=0;i<2*hz;i++)a.Skate(4,true,dt);
+            Near(a.Momentum,100,"moving");
+            a.Attack(true,false,false,dt);a.Attack(true,false,true,dt);a.Attack(false,false,false,dt);
+            Check(a.Momentum==100 && a.Attempts==0,"cancel");
+            for(int i=0;i<hz*3/5;i++)a.Attack(true,false,false,dt);
+            a.Attack(false,false,false,dt);
+            Near(5000-b.HP,87,"charged hit");Near(5000-c.HP,15,"splash");
+            Check(!a.Cast(0,true) && a.Cast(0,false),"air");
+            a.Cast(1);peer.Cast(1);
+            a.Momentum=0;
+            Check(a.OnRail(a.Point) && !a.Board(a) && !a.Board(peer) && a.Momentum==0,"crossing / no duplicate");
+            for(int i=0;i<hz;i++)a.Skate(0,true,dt);
+            Near(a.Momentum,0,"wall");
+            Wait(a,81);a.Target=Dummy(20);a.Field=new[]{a,a.Target};a.Cast(3);Wait(a,4);
+            Check(!a.Target.Alive && a.Momentum==100,"rain");
+        }
+    }
     public static void Run()
     {
         passed=0;
         for(int sex=0;sex<=1;sex++) {
             Shooter(sex);
+            Archer(sex);
         }
         Debug.Log("LEAGUE PASS checks="+passed);
     }

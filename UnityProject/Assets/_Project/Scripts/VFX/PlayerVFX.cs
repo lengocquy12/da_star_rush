@@ -149,6 +149,7 @@ namespace StarRush
         }
         void DrawBarrier(float dt)
         {
+            if(player.Unit.Id!=Hero.Nova){bubble.enabled=false;return;}
             var state=kit[1];
             fade=Mathf.Max(0,fade-dt);
             ripple.w+=dt;

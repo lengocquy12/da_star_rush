@@ -73,6 +73,7 @@ namespace StarRush
                 sound.Play(Cue.Jump,.55f,LeagueRoster.Current.Voice);
             },"Kéo để xoay, cuộn để thu phóng",S.Turn,22);
             Button(main,"Bản đồ",310,840,173,61,Theme.Night,()=>Open(Page.Map),"Sky Park",S.Map,22);
+            if(hero.Id!=Hero.Nova && TrainingRound.Choice==Drill.Link)TrainingRound.Choice=Drill.Free;
             BuildDrills();
             var play = Button(main, "", 1419, 784, 454, 119, Theme.Gold, () => Enter("GameplayTest"), "Vào sân tập  /  Enter", S.None, 26, 13);
             play.face.lipHeight = 8;

@@ -8,6 +8,7 @@ Nhánh `feature/combat-04` kế thừa `d2be69c`, đã có bản sửa v0.3 `b1b
 |---|---|---|---|---|---|
 | 0.4.0 | Đội hình | Năm cấu hình chung, mười mesh có rig, chân dung, chọn lớp và giới tính, lưu riêng, kéo xoay và thử động tác | Milestone40.log · Play Mode PASS. 10 mẫu nạp đúng, giới hạn hai người cùng lớp, ID sai, lưu riêng, vào sân, đổi vai, F5, trở về | Model thử Blender, giữ khung Nova. Âm báo chọn đổi cao độ | Bổ sung chỉ số và vũ khí Nova |
 | 0.4.1 | Nova | HP, giáp và khiên theo điểm, đạn 30, nạp 1,6 giây, bắn từ nòng, nội tại, F hồi đầu trận, Pip hồi sinh, báo sát thương và cự ly | Nova41B.log · LeagueChecks và Play Mode đạt. Nhận 85 còn 120 HP + 15 giáp. Nhận 102 còn 118 HP. Q chạy nhanh 9,3 m/s. Bắn cơ bản 30/60/120 Hz | Pip tự do 80 + 20. Xung trạm 55. Cộng tuyến tính nội tại với F. Tách thử nội tại khỏi 72 DPS cơ bản | Tích đà và ray Pixie |
+| 0.4.2 | Pixie | Starbow 3D, giữ và thả, R hủy, tích theo vận tốc thực. Nhảy khí, ray theo chủ và số lần đặt, mưa sao, bộ đếm nguồn đà | Pixie42.log · 124 kiểm tra tích lũy, hai mẫu × 30/60/120 Hz. 4 m/s × 2 giây, đứng yên, trở lại ray và ray khác, 87 trực tiếp và 15 lan | Nổ +15 mặc định. Giữ đà dưới 4 m/s khi còn chuyển động, không giảm sát thương ngoài 30 m | Chuỗi đấm và phòng thủ Bolt |
 
 ## Trước khi sửa
 

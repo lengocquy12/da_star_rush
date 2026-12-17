@@ -86,6 +86,12 @@ namespace StarRush
                 gearIcon.SetVerticesDirty();
                 gearName.text=gear.Spec.Title;
             }
+            var unit=runner.Unit;
+            if(unit.Id==Hero.Pixie) {
+                ammo.SetText("Đà    {0} / 100",Mathf.Floor(unit.Momentum));
+                chargeBar.Set(unit.Drawing?unit.Charge:unit.Momentum*.01f);
+                actionHint.text=unit.Drawing?"Thả để bắn    /    R hủy":"Giữ chuột trái để kéo cung";
+            } else {
             if(ammoValue!=gear.Energy) {
                 ammoValue=gear.Energy;
                 ammo.SetText("{0} / {1}",ammoValue,gear.Spec.Capacity);
@@ -95,6 +101,7 @@ namespace StarRush
             string hint=gear.Swap>0?"Đổi trang bị":gear.Reload>0?"Đang nạp năng lượng":ammoValue==0?
                 "Hết năng lượng   /   R để nạp":"1   2   3   Đổi      /      R   Nạp";
             if(actionHint.text!=hint)actionHint.text=hint;
+            }
             actionHint.color=gear.Empty>0?Red:Ice;
             sight.localScale=Vector3.one*(1-gear.Focus*.21f+gear.Flash*2.25f+Mathf.Min(.17f,runner.Velocity.magnitude*.022f));
             if(hitMarker.gameObject.activeSelf!=(gear.Hit>0))hitMarker.gameObject.SetActive(gear.Hit>0);
@@ -127,7 +134,8 @@ namespace StarRush
             if(round.Countdown>0)startText.SetText("Sẵn sàng    {0}",Mathf.CeilToInt(round.Countdown));
             bool warning=round.NextWave<1.5f && gear.SignalVisible;
             ToggleLabel(badge,round.BadgeLeft>0 || warning);
-            if(warning) {
+            if(warning && unit.Id!=Hero.Nova)badge.SetText("Né xung   /   {0:1} s",round.NextWave);
+            else if(warning) {
                 var barrier=runner.Abilities[Ability.Barrier];
                 string status=barrier.ActiveLeft>round.NextWave ? "Đã có khiên   /   Xung sau {0:1} s" :
                     barrier.Active ? "Khiên sắp hết   /   Xung sau {0:1} s" :

@@ -8,6 +8,42 @@ namespace StarRush
         public float LastDamage,LastRange,ReportLeft;
         public Fighter Unit=>runner.Unit;
         Vector3 emitter,endpoint;
+        public static EquipmentDefinition Loadout(Hero id)
+        {
+            if(id==Hero.Pixie)return new("Starbow","Starbow",100,24,.35f,1.2f,TrialRules.TraceLimit,new(0,0,.25f),new Color(1,.14f,.56f),Cue.Bubble);
+            return EquipmentDefinition.Kit[0];
+        }
+        void DrawClass(VFXPool pool)
+        {
+            var u=Unit;
+            float t=Time.time;
+            if(u.Ultimate) {
+                pool.Floor(transform.position+Vector3.up*.12f,.84f,.06f,Yellow,t*3,.81f);
+                pool.Star(transform.position+Vector3.up*1.98f,.155f,Yellow,t*3,true);
+            }
+            if(u.Id!=Hero.Pixie)return;
+            if(u.RayTime>0) {
+                Vector3 a=u.RayStart-Vector3.up*.89f,b=u.RayEnd-Vector3.up*.89f;
+                var side=Vector3.Cross(Vector3.up,(b-a).normalized)*.25f;
+                for(int i=-1;i<2;i+=2)pool.Stroke(a+side*i,b+side*i,.065f,Aqua);
+                for(int i=0;i<12;i++)pool.Star(Vector3.Lerp(a,b,(i+t*2)%12/12),.12f,Spec.Tint,t*3);
+            }
+            if(u.Drawing) {
+                var grip=animationRig.Grip;
+                var cord=grip.position-grip.forward*(.17f+.25f*u.Charge);
+                for(int i=-1;i<=1;i+=2)pool.Stroke(grip.position+grip.up*i*.47f,cord,.012f,Ice);
+                pool.Star(grip.position+grip.forward*.28f,.095f+.16f*u.Charge,Yellow,t*5);
+            }
+            if(u.BurstTime>0)pool.Floor(u.BurstPoint,2-u.BurstTime*4,.085f,Spec.Tint,t,.92f);
+            if(u.Storm>0) {
+                var center=u.RainCenter;center.y=.12f;
+                pool.Floor(center,4,.09f,Spec.Tint,t);
+                for(int i=0;i<14;i++) {
+                    var p=center+new Vector3(Mathf.Sin(13*i)*3,Mathf.Repeat(2.34f*i-t*7,5),Mathf.Cos(i*7)*2.36f);
+                    pool.Stroke(p,p+Vector3.up*.84f,.049f,Spec.Tint);pool.Star(p,.16f,Yellow,t);
+                }
+            }
+        }
         void BindLeague()
         {
             Unit.Clear=(a,b)=>!Physics.Linecast(a,b,1,QueryTriggerInteraction.Ignore);
@@ -41,7 +77,7 @@ namespace StarRush
             Reload=Unit.Reload;
             if(before==0 && Reload>0)GameAudioManager.Current.Play(Cue.Refill,.52f);
             if(before>0 && Reload==0)GameAudioManager.Current.Play(Cue.Ready,.32f);
-            if(Trigger && !Unit.Ultimate && Unit.Ammo==0 && Reload<=0 && Empty<=0 && Unit.Delay<=0) {
+            if(Unit.Id==Hero.Nova && Trigger && !Unit.Ultimate && Unit.Ammo==0 && Reload<=0 && Empty<=0 && Unit.Delay<=0) {
                 Empty=.5f;GameAudioManager.Current.Play(Cue.Dry,.48f);
             }
         }
@@ -66,7 +102,7 @@ namespace StarRush
                 Round.Shot(bot,cleared);
                 break;
             }
-            if(!runner.Source && Round.Free)
+            if(!runner.Source && Round.Free && damage>=1)
                 Debug.Log($"DUEL {Unit.Id} hit={damage:0.##} range={LastRange:0.00} HP={target.HP:0.#} armor={target.Armor:0.#}");
             GameAudioManager.Current.Play(cleared?Cue.Pop:Cue.Contact,.48f);
         }

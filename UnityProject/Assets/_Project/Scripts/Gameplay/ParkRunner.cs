@@ -77,7 +77,10 @@ namespace StarRush
         {
             if(Waiting || LeagueUI.Blocked || IsDown || (uint)index>3) return;
             if(index==2) { wantDodge=true; return; }
-            Unit.Cast(index,grounded);
+            if(Unit.Cast(index,grounded) && Unit.Id==Hero.Pixie && index==0) {
+                vertical=8.4f;grounded=false;grace=0;Unit.DashDir=intent.sqrMagnitude>.1f?intent.normalized:Unit.Forward;
+                body.Action("Takeoff",.13f);OnJump?.Invoke(false);
+            }
         }
         public void React(float damage) => React(damage, transform.position+Vector3.up+body.transform.forward);
         public void React(float damage,Vector3 source)=>Unit.Receive(damage,source);
@@ -129,7 +132,10 @@ namespace StarRush
             for (int i=0;i<count;i++) Integrate(intent*target,dt/count);
             Velocity=Vector3.ProjectOnPlane((transform.position-previous)/dt,Vector3.up);
             Unit.Point=transform.position+Vector3.up;Unit.Forward=Quaternion.Euler(0,focus.eulerAngles.y,0)*Vector3.forward;
-            if(!Waiting)Unit.Tick(dt);
+            if(!Waiting) {
+                if(Unit.Id==Hero.Pixie)Unit.Skate(Velocity.magnitude,grounded,dt);
+                Unit.Tick(dt);
+            }
             Energy=Mathf.Clamp01(Energy+dt*(running && Velocity.sqrMagnitude>1 ? -.082f : .14f));
             body.Drive(Velocity,vertical,grounded,running,compress>0,dodgeTime>0,focus.eulerAngles.y,rotationTime,dt,rush ? AbilityDefinition.RushFactor : 1);
             if (transform.position.y < -6 || Mathf.Abs(transform.position.x)>48 || Mathf.Abs(transform.position.z)>32) Revive();
@@ -171,6 +177,13 @@ namespace StarRush
             if (dodgeTime>0) {
                 horizontal=Vector3.Lerp(horizontal,dash*12,Mathf.SmoothStep(0,1,dodgeTime/.15f));
                 dodgeTime-=dt;
+            }
+            if(Unit.Id==Hero.Pixie && dodgeTime<=0) {
+                if(Unit.AirDash>0) horizontal=Unit.DashDir*10;
+                else if(Unit.OnRail(transform.position+Vector3.up)) {
+                    Unit.Board(Unit);
+                    horizontal=(Unit.RayEnd-Unit.RayStart).normalized*10;
+                }
             }
             float dy=grounded ? -Mathf.Max(.03f,horizontal.magnitude*dt*.7f) : (vertical-.5f*gravity*dt)*dt;
             var flags=motor.Move(horizontal*dt+Vector3.up*dy);

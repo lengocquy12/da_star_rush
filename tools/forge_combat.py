@@ -135,7 +135,8 @@ def bot():
 
 import sys
 far='--lod' in sys.argv
-if far:
+if __name__!='__main__':pass
+elif far:
     bot()
 elif '--extra' not in sys.argv:
     pulse()
@@ -179,6 +180,6 @@ def glove():
     ring((0,.129,.035),.05,.025,mint,(0,1,0))
     export('Glove')
 
-if not far and '--first' not in sys.argv:
+if __name__=='__main__' and not far and '--first' not in sys.argv:
     bubble()
     glove()

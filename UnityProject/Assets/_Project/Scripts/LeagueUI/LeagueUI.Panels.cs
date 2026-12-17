@@ -185,6 +185,15 @@ namespace StarRush
 
         void GearPage()
         {
+            if(LeagueRoster.Profile.Id!=Hero.Nova) {
+                var info=LeagueRoster.Profile;
+                var card=Window(info.Weapon,S.Bag,760,432);
+                Avatar(card,portrait,43,153,158);
+                Label(card,info.Id+"   /   "+info.Passive,227,138,469,58,28,Gold,Left,true);
+                Label(card,info.Controls,227,212,508,61,21,White,Left);
+                Label(card,"Tầm hiệu quả    "+info.Range+" m",227,281,414,46,25,Cyan,Left);
+                return;
+            }
             var p = Window("Trang bị sân tập", S.Bag, 768, 463);
             var names=System.Array.ConvertAll(EquipmentDefinition.Kit,item=>item.Title);
             int[] tiles = { 0, 1, 2 };

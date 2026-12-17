@@ -6,6 +6,7 @@ namespace StarRush
     // Experimental numbers are deliberately separate from the approved class data.
     public static class TrialRules
     {
+        public const float PixieBlast=15;
         public const float TraceLimit=96;
         public const float NovaExtra=.10f; // additional speed when passive and ultimate overlap
         public const float TargetHp=80,TargetArmor=20;
@@ -54,12 +55,15 @@ namespace StarRush
             if(!newRound)Clock[3].Remaining=pending;
             else {Clock.ClearUses();Attempts=Contacts=Kills=0;TotalDealt=EffectiveHeal=Controlled=0;}
             HP=MaxHP;Armor=MaxArmor;Shield=Temporary=Tempo=PassiveCD=Delay=Reload=Notice=0;
+            Momentum=DrawTime=RayTime=Storm=AirDash=BurstTime=FromRain=FromRail=FromSpeed=stopped=0;
+            DoubleJump=Drawing=bowBlock=false;
             Target=null;Stamina=100;Streak=0;Ammo=30;
         }
         public static float Down(float value,float dt)=>value<=dt+.000025f?0:value-dt;
         public void Tick(float dt)
         {
             if(!Alive || dt<=0)return;
+            if(Id==Hero.Pixie)PixieTick(dt);
             Clock.Tick(dt);Notice=Down(Notice,dt);
             Delay=Mathf.Max(-dt,Delay-dt);
             PassiveCD=Down(PassiveCD,dt);Tempo=Down(Tempo,dt);
@@ -73,8 +77,10 @@ namespace StarRush
         public bool Cast(int slot,bool grounded=true)
         {
             if(!Alive || !Active || (uint)slot>3)return false;
+            if(Id==Hero.Pixie && slot==0 && (grounded || DoubleJump))return Reject("Q cần ở trên không");
             if(!Clock.Request((Ability)slot,slot!=2 || grounded))return Reject("Đang hồi chiêu");
             Notice=0;
+            if(Id==Hero.Pixie)CastPixie(slot);
             if(Id==Hero.Nova) {
                 if(slot==0)Stamina=100;
                 if(slot==1)Shield=60;
@@ -123,6 +129,7 @@ namespace StarRush
         public void Attack(bool held,bool aim,bool cancel,float dt)
         {
             if(!Alive || !Active)return;
+            if(Id==Hero.Pixie){Bow(held,cancel,dt);return;}
             if(cancel && Ammo<30 && !Ultimate && Reload==0) {Reload=1.6f;return;}
             if(!held || Reload>0 || Delay>.00002f)return;
             if(!Ultimate && Ammo==0){Reject("Hết đạn   /   R nạp");return;}
