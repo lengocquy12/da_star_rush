@@ -4,6 +4,7 @@ using UnityEngine.Audio;
 namespace StarRush
 {
     public enum Cue { Rush, RushOut, Barrier, Shatter, Absorb, Dodge, Ready, Reject, Wave, Bubble, Glove, Pulse, Switch, Refill, Dry, Contact, Pop, Star, Gate, Finish,
+        NovaBasic, NovaQ, NovaE, NovaF, PixieBasic, PixieQ, PixieE, PixieF, BoltBasic, BoltQ, BoltE, BoltF, NYXBasic, NYXQ, NYXE, NYXF, LyraBasic, LyraQ, LyraE, LyraF, VoiceNovaM, VoiceNovaF, VoicePixieM, VoicePixieF, VoiceBoltM, VoiceBoltF, VoiceNYXM, VoiceNYXF, VoiceLyraM, VoiceLyraF,
         Step, Stride, Jump, Land, Pad, Air, Click, Wind, Park, Motor, Lobby, Track }
 
     // Scene-local sources. Mixer parameters are set from Start, after Unity loads the snapshot.
@@ -63,6 +64,11 @@ namespace StarRush
         {
             if(air)air.volume=Mathf.MoveTowards(air.volume,Mathf.Clamp01(amount)*.17f,Time.deltaTime);
         }
+        public void ClassSound(Hero hero,int index,float volume=.51f)
+        {
+            Play((Cue)((int)Cue.NovaBasic+(int)hero*4+index),volume);
+        }
+        public void Call(AppearanceDefinition look)=>Play((Cue)((int)Cue.VoiceNovaM+2*(int)look.Class.Id+(look.Female?1:0)),.55f);
         public void Play(Cue cue,float volume=.65f,float pitch=1)
         {
             int id=(int)cue;

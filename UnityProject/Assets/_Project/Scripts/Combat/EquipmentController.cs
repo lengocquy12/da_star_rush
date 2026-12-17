@@ -112,6 +112,12 @@ namespace StarRush
             Bots[1].Spawn(new Vector3(-10.6f,1.67f,.54f),RobotKind.Slider,1.3f);
             Bots[2].Spawn(new Vector3(-11.6f,1.52f,-6.48f),moving?RobotKind.Slider:RobotKind.Flicker,2);
             if(Round.Free && Unit.Id==Hero.NYX)PracticeDistance(8);
+            if(Unit.Id==Hero.Lyra) {
+                var ally=new Fighter(Hero.Bolt,0,null,180,0);
+                ally.Field=Unit.Field;Unit.Field[3]=ally;
+                Bots[2].Spawn(new Vector3(-16.83f,1.34f,-1.38f),RobotKind.Anchor,0,ally);
+                ally.HP=32;
+            }
             if(!Round.Free) {
                 beacon=Bots[3];
                 beacon.Spawn(new Vector3(-9.5f,2.49f,-3.8f),RobotKind.Beacon,3);
@@ -184,6 +190,7 @@ namespace StarRush
             runner.Unit.Aim=end;
             if(Slot==0) {
                 FireLeague(start,end,dt,reloadInput);
+                if(Unit.Id==Hero.Lyra)Fighter.Support(Unit.Field,dt);
                 return;
             }
             if(!Trigger || Swap>0 || Reload>0 || cooldown>0 || runner.IsDown)return;

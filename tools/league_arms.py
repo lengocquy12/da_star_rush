@@ -48,3 +48,18 @@ def sniper():
     export('Sidearm')
 
 if '--nyx' in sys.argv:sniper()
+
+def halo():
+    from math import sin,cos,tau
+    def p(i,r):return (r*sin(i*tau/24),.153+.035*cos(i*tau/24),r*cos(i*tau/24))
+    for j in range(24):
+        for radius,col,thick in [(.238,gold,.019),(.201,mint,.007)]:
+            segment(p(j,radius),p(j+1,radius),thick,col)
+    for j in range(0,24,8):
+        a=p(j,.238)
+        ball(a,(.051,.051,.051),mint)
+        ring(a,.055,.02,gold,(0,1,0))
+    ball((0,.164,0),(.048,.069,.048),glow)
+    badge((0,.224,0),.073,(0,0,1))
+    export('Halo')
+if '--lyra' in sys.argv:halo()

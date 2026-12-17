@@ -128,11 +128,41 @@ public static partial class LeagueChecks
         a.Reset();Check(!a.Cast(3) && a.Mark==null,"class reset");
         a.Ammo=0;a.Attack(false,false,true,.01f);Wait(a,2.22f);Check(a.Ammo==4,"magazine");
     }
+    static void Medic(int gender)
+    {
+        foreach(int hz in new[]{30,60,120}) {
+            var a=Make(Lyra,gender);var b=Dummy(350,0);var c=Make(Lyra,1-gender);
+            float dt=1f/hz;
+            var group=new[]{a,b,c};
+            foreach(var f in group)f.Field=group;
+            b.HP=1;a.Target=b;
+            for(int j=0;j<5*hz;j++){a.Tick(dt);a.Attack(true,true,false,dt);Fighter.Support(group,dt);}
+            Near(a.Mana,25,"beam mana");Near(b.HP,91,"beam healing");Near(a.Attempts,0,"exclusive");
+            a.Clear=(x,y)=>false;a.Tick(dt);Check(a.Link==null,"occlusion");
+            a.Clear=null;a.Attack(false,true,false,dt);Check(a.Link==null,"release after break");
+            a.Attack(false,false,false,dt);a.Attack(false,true,false,dt);b.Point=Vector3.right*16;
+            a.Tick(dt);Check(a.Link==null,"range");
+            b.Point=Vector3.zero;a.Reset();a.Target=a;a.Attack(false,true,false,dt);Check(a.Link==null,"self");
+            a.Reset();a.Cast(1);c.Cast(1);
+            for(int j=0;j<4*hz;j++)Fighter.Support(group,dt);
+            Near(b.HP,139,"two E");Near(b.Armor,0,"no armor");
+            a.Reset();c.Reset();Wait(a,91);Wait(c,91);
+            a.Target=b;a.Cast(1);a.Cast(3);c.Cast(3);
+            for(int j=0;j<hz;j++){a.Tick(dt);a.Attack(false,true,false,dt);Fighter.Support(group,dt);}
+            Near(b.HP,179,"40/s");b.Receive(72,Vector3.back);Near(b.HP,121.4f,"20% only");
+            b.HP=349;Near(b.Heal(40,a),1,"overheal");a.Attack(false,true,true,dt);Check(a.Link==null,"R disconnect");
+            a.Reset();a.Mana=60;a.Target=Dummy();a.Attack(true,false,false,dt);
+            Near(a.Mana,64,"on hit");
+            a.Reset();a.Mana=.1f;a.Target=b;a.Attack(false,true,false,dt);Fighter.Support(group,dt);
+            Check(a.Link==null && a.Mana==0,"empty");
+        }
+    }
     public static void Run()
     {
         passed=0;
         for(int sex=0;sex<=1;sex++) {
             Shooter(sex);
+            Medic(sex);
             Scout(sex);
             Brawler(sex);
             Archer(sex);

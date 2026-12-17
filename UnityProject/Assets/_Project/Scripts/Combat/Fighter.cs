@@ -6,6 +6,7 @@ namespace StarRush
     // Experimental numbers are deliberately separate from the approved class data.
     public static class TrialRules
     {
+        public const float Ward=5;
         public const float Landing=3;
         public const float PixieBlast=15;
         public const float TraceLimit=96;
@@ -56,6 +57,7 @@ namespace StarRush
             if(!newRound)Clock[3].Remaining=pending;
             else {Clock.ClearUses();Attempts=Contacts=Kills=0;TotalDealt=EffectiveHeal=Controlled=0;}
             HP=MaxHP;Armor=MaxArmor;Shield=Temporary=Tempo=PassiveCD=Delay=Reload=Notice=0;
+            Silence();Mana=100;HealFlash=Healed=0;InWard=false;
             Scope=SwapTime=Cloak=Dart=Hunt=SniperWait=PistolWait=FlashTime=Slow=Slower=0;
             Scoped=Refund=false;Mark=null;
             Impulse=GroundWave=Launch=0;Block=Smash=exhausted=false;StopPunch();
@@ -69,6 +71,7 @@ namespace StarRush
             if(!Alive || dt<=0)return;
             if(Slow>0 || Slower>0)Controlled+=Mathf.Min(dt,Mathf.Max(Slow,Slower));
             Slow=Down(Slow,dt);Slower=Down(Slower,dt);Dart=Down(Dart,dt);
+            if(Id==Hero.Lyra)LyraTick(dt);
             if(Id==Hero.NYX)NyxTick(dt);
             GroundWave=Down(GroundWave,dt);
             if(Launch>0){Controlled+=Mathf.Min(dt,Launch);Launch=Down(Launch,dt);}
@@ -92,6 +95,7 @@ namespace StarRush
             if(Id==Hero.Pixie && slot==0 && (grounded || DoubleJump))return Reject("Q cần ở trên không");
             if(!Clock.Request((Ability)slot,slot!=2 || grounded))return Reject("Đang hồi chiêu");
             Notice=0;
+            if(Id==Hero.Lyra)CastLyra(slot);
             if(Id==Hero.NYX)CastNyx(slot);
             if(Id==Hero.Bolt)StartBolt(slot);
             if(Id==Hero.Pixie)CastPixie(slot);
@@ -105,6 +109,7 @@ namespace StarRush
         public float Receive(float amount,Vector3 from,Fighter owner=null)
         {
             if(!Alive || !Active || amount<=0)return 0;
+            if(InWard)amount*=.8f;
             if(Block && Vector3.Dot(from-Point,Forward)>0)amount*=.5f;
             float before=HP+Armor+Shield+Temporary;
             if(Shield>0) {
@@ -122,7 +127,7 @@ namespace StarRush
                 float pending=Clock[3].Remaining;
                 Clock.Reset(false);Clock[3].Remaining=pending;
                 Reload=Tempo=Storm=RayTime=Impulse=GroundWave=AirDash=BurstTime=0;
-                Mark=null;Cloak=Scope=Hunt=0;Scoped=false;
+                Silence();Mark=null;Cloak=Scope=Hunt=0;Scoped=false;
                 Drawing=Block=Smash=false;StopPunch();
             }
             Hurt?.Invoke(owner);
@@ -152,6 +157,7 @@ namespace StarRush
         {
             if(!Alive || !Active)return;
             if(Launch>0)return;
+            if(Id==Hero.Lyra){Orb(held,aim,cancel,dt);return;}
             if(Id==Hero.NYX){Rifle(held,aim,cancel,dt);return;}
             if(Id==Hero.Bolt){Fist(held,aim,cancel,dt);return;}
             if(Id==Hero.Pixie){Bow(held,cancel,dt);return;}

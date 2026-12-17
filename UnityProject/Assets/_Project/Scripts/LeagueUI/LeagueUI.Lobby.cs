@@ -30,7 +30,7 @@ namespace StarRush
             var actor=FindFirstObjectByType<LeagueStudio>().model.GetComponent<NovaMotion>();
             LeagueRoster.Dress(actor,LeagueRoster.Current);
             actor.Action("IdleAlt",1.2f);
-            sound.Play(Cue.Gate,.36f,LeagueRoster.Current.Voice);
+            sound.Call(LeagueRoster.Current);
             for(int i=main.childCount-1;i>=0;i--) {
                 var child=main.GetChild(i).gameObject;
                 child.SetActive(false);Destroy(child);

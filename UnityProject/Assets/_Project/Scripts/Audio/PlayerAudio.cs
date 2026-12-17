@@ -11,7 +11,11 @@ namespace StarRush
             mix=GameAudioManager.Current;
             runner=GetComponent<ParkRunner>();
             var kit=runner.Abilities;
-            kit.OnAbilityActivated+=id=>mix.Play(id==Ability.Ultimate?Cue.Finish:id==Ability.Rush?Cue.Rush:id==Ability.Barrier?Cue.Barrier:Cue.Dodge);
+            kit.OnAbilityActivated+=id=>{
+                if(id==Ability.Dodge)mix.Play(Cue.Dodge);
+                else if(runner.Unit.Id==Hero.Nova && id!=Ability.Ultimate)mix.Play(id==Ability.Rush?Cue.Rush:Cue.Barrier);
+                else mix.ClassSound(runner.Unit.Id,id==Ability.Ultimate?3:(int)id+1);
+            };
             kit.OnAbilityExpired+=id=>{if(id!=Ability.Dodge)mix.Play(id==Ability.Rush?Cue.RushOut:Cue.Shatter,.41f);};
             kit.OnAbilityReady+=id=>Feedback(Cue.Ready);
             kit.OnAbilityRejected+=id=>Feedback(Cue.Reject);

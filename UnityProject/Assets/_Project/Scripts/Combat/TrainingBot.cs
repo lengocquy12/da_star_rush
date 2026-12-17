@@ -88,7 +88,7 @@ namespace StarRush
         public void Draw(VFXPool pool)
         {
             if(!Visible || size<=0)return;
-            var color=Kind==RobotKind.Beacon?Coral:Kind==RobotKind.Slider?Yellow:Aqua;
+            var color=Unit.Team==0?new Color(.12f,1,.42f):Kind==RobotKind.Beacon?Coral:Kind==RobotKind.Slider?Yellow:Aqua;
             for(int i=-1;i<=1;i+=2) {
                 var eye=art.TransformPoint(new Vector3(.156f*i,.024f,.479f));
                 var spread=art.right*.036f*i*size;
@@ -97,6 +97,12 @@ namespace StarRush
                 pool.Stroke(eye-height+tilt,eye+height+tilt,.039f*size,react>0?Yellow:Aqua);
             }
             if(!Ready)return;
+            if(Unit.Team==0) {
+                var cross=Center+Vector3.up*.99f;
+                pool.Stroke(cross-camera.right*.115f,cross+camera.right*.115f,.045f,color);
+                pool.Stroke(cross-Vector3.up*.115f,cross+Vector3.up*.115f,.045f,color);
+                if(Unit.HealFlash>0)pool.Hoop(Center,camera.right,camera.up,.66f,.043f,color,age*4,.68f);
+            }
             var a=Center+Vector3.up*.78f-camera.right*.55f;
             pool.Stroke(a-camera.right*.03f,a+camera.right*1.13f,.077f,new Color(.012f,.029f,.122f));
             pool.Stroke(a,a+camera.right*(1.1f*(Unit.HP+Unit.Armor)/(Unit.MaxHP+Unit.MaxArmor)),.044f,color);

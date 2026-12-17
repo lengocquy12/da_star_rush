@@ -11,6 +11,7 @@ namespace StarRush
         Vector3 emitter,endpoint;
         public static EquipmentDefinition Loadout(Hero id)
         {
+            if(id==Hero.Lyra)return new("Echo Halo","Halo",100,22,.5f,1,TrialRules.TraceLimit,new(0,.156f,0),Aqua,Cue.LyraBasic);
             if(id==Hero.NYX)return new("Night Sight","Night",4,45,1.4f,2.2f,TrialRules.TraceLimit,new(0,.082f,.69f),Coral,Cue.Pulse);
             if(id==Hero.Bolt)return new("Titan Fist","Glove",100,24,.5f,1,2.5f,new(0,0,.105f),Yellow,Cue.Glove);
             if(id==Hero.Pixie)return new("Starbow","Starbow",100,24,.35f,1.2f,TrialRules.TraceLimit,new(0,0,.25f),new Color(1,.14f,.56f),Cue.Bubble);
@@ -30,6 +31,27 @@ namespace StarRush
             if(u.Scoped) {
                 var lens=animationRig.Grip.TransformPoint(new Vector3(0,.196f,.18f));
                 pool.Star(lens,.10f+.12f*u.AimFraction,Coral,t*3);
+            }
+            if(u.Id==Hero.Lyra) {
+                Color green=new(.18f,1,.55f);
+                if(u.Link!=null) {
+                    var a=animationRig.Grip.position+Vector3.up*.16f;
+                    pool.Stroke(a,u.Link.Point,.078f,Fade(green,.5f));
+                    pool.Stroke(a,u.Link.Point,.024f,Ice);
+                    pool.Star(Vector3.Lerp(a,u.Link.Point,Mathf.Repeat(t*2,1)),.145f,Ice,t);
+                }
+                for(int j=0;j<2;j++) {
+                    bool song=j==0;if((song?u.Song:u.Sanctuary)<=0)continue;
+                    var center=(song?u.FieldE:u.FieldF)-Vector3.up*.9f;
+                    float radius=song?4:TrialRules.Ward;
+                    pool.Floor(center,radius,.1f,song?green:Yellow,t);
+                    pool.Floor(center,radius-.21f,.035f,Aqua,-t,.69f);
+                    for(int i=0;i<10;i++) {
+                        float a=t*.6f+.6283f*i;
+                        var p=center+new Vector3(radius*Mathf.Sin(a),Mathf.Repeat(t+i*.51f,1.72f),radius*Mathf.Cos(a));
+                        pool.Star(p,.13f,song?Ice:Yellow,t*.92f,true);
+                    }
+                }
             }
             if(u.Id!=Hero.Pixie)return;
             if(u.RayTime>0) {
@@ -86,6 +108,8 @@ namespace StarRush
         }
         void Synchronize()
         {
+            if(Unit.Id==Hero.Lyra && !runner.Source && !PolishProbe.Running && Keyboard.current!=null &&
+                Keyboard.current.hKey.wasPressedThisFrame && Bots[2].Unit.Team==0)Bots[2].Unit.HP=32;
             if(sidearm) {
                 var k=Keyboard.current;
                 if(k!=null && Round.Free && !runner.IsDown && !PolishProbe.Running) {
@@ -119,7 +143,8 @@ namespace StarRush
             Origin=emitter;Impact=Unit.Id==Hero.Bolt?Unit.Point+Unit.Forward*.95f:endpoint;
             Flash=.122f;Shots++;
             animationRig.Recoil(.85f);
-            GameAudioManager.Current.Play(Spec.Sound,.5f,Unit.Ultimate?1.25f:Unit.Tempo>0?1.14f:1);
+            if(Unit.Id==Hero.Nova)GameAudioManager.Current.Play(Spec.Sound,.5f,Unit.Ultimate?1.25f:Unit.Tempo>0?1.14f:1);
+            else GameAudioManager.Current.ClassSound(Unit.Id,0);
             runner.Fx.Pool.Burst(Origin,4,Spec.Tint,.38f);
             runner.Fx.Pool.Burst(Impact,target!=null?10:4,target!=null?Yellow:Spec.Tint,.7f);
             if(Unit.Id==Hero.Bolt){Hits=Unit.Contacts;return;}
