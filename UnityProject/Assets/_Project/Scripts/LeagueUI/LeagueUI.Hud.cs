@@ -6,8 +6,8 @@ namespace StarRush
 {
     public sealed partial class LeagueUI
     {
-        static readonly S[] SkillSymbols = { S.Star, S.Shield, S.Next };
-        static readonly string[] SkillKeys = { "Q", "E", "Ctrl" };
+        static readonly S[] SkillSymbols = { S.Star, S.Shield, S.Next, S.Spark };
+        static readonly string[] SkillKeys = { "Q", "E", "Ctrl", "F" };
         TextMeshProUGUI challenge,practice,personal,protectedInfo;
         RectTransform compass;
         int lapTick=-1, shownCount=-1, shownGuards=-1, shownGate=-1, shownProtection=-1;
@@ -18,8 +18,9 @@ namespace StarRush
         Transform view;
         RectTransform needle;
         TextMeshProUGUI timer;
+        TextMeshProUGUI duelSummary,duelFeedback;
         Meter hp, shield, energy;
-        readonly Skill[] skills = new Skill[3];
+        readonly Skill[] skills = new Skill[4];
         readonly TextMeshProUGUI[] feed = new TextMeshProUGUI[2];
         readonly float[] expires = new float[2];
 
@@ -31,16 +32,16 @@ namespace StarRush
             public bool isHealth;
             int value = -1;
 
-            public void Set(float amount)
+            public void Set(float amount,float maximum=100)
             {
-                int next = Mathf.RoundToInt(Mathf.Clamp01(amount) * 100f);
+                int next = Mathf.RoundToInt(Mathf.Clamp01(amount) * maximum);
                 if (value == next) return;
                 value = next;
                 fill.gameObject.SetActive(next > 0);
-                fill.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width * next * .01f);
+                fill.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width * next / maximum);
                 if (isHealth)
                 {
-                    label.SetText("{0} / 100", next);
+                    label.SetText("{0} / {1}",next,maximum);
                     var bar = fill.GetComponent<LeaguePlate>();
                     bar.Paint(next < 30 ? Red : C(0x66F7BB), next < 30 ? C(0xE32458) : C(0x23C086), default, default);
                 }
@@ -106,9 +107,11 @@ namespace StarRush
             Label(board, "Tab   /   Bảng điểm", 12, 0, 228, 52, 23, White, Center, true);
             BuildReticle();
             BuildCombat();
-            var kit = Box(main, "Skills and energy", 798, 896, 324, 143);
+            duelSummary=Label(Card(main,"Class state",45,810,443,49,16),"",5,0,433,49,21,Ice);
+            duelFeedback=Label(Card(main,"Contact",1430,743,446,51,16),"",4,0,438,51,21,Gold);
+            var kit = Box(main, "Skills and energy", 743, 896, 434, 143);
             kit.gameObject.AddComponent<Canvas>();
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < skills.Length; i++)
             {
                 float x = 6 + 109 * i;
                 var s = skills[i] = new Skill();
@@ -131,7 +134,7 @@ namespace StarRush
                 Label(kit, SkillKeys[i], x + 47 - keyWidth / 2, 76, keyWidth, 29, 20, Navy, Center, true);
             }
             Icon(kit, S.Spark, 1, 112, 26, Navy, Gold, 1.7f);
-            energy = Bar(kit, "Energy", 31, 117, 287, 17, Gold);
+            energy = Bar(kit, "Energy", 31, 117, 396, 17, Gold);
             runner.Abilities.OnReset+=()=> {
                 for(int i=0;i<feed.Length;i++) {
                     expires[i]=0;
@@ -225,9 +228,21 @@ namespace StarRush
                 -122 + Mathf.Clamp(pos.z, -32, 32) * RadarScale);
             needle.localRotation = Quaternion.Euler(0, 0, -(view ? view.eulerAngles.y : runner.transform.eulerAngles.y));
             if(runner.Gear && runner.Gear.Round!=null)CombatHud(runner.Gear,runner.Gear.Round);
-            hp.Set(runner.Health);
-            shield.Set(runner.Shield);
+            var u=runner.Unit;
+            hp.Set(runner.Health,u.MaxHP);
+            float capacity=u.MaxArmor+u.Shield+u.Temporary;
+            shield.Set((u.Armor+u.Shield+u.Temporary)/capacity,capacity);
             energy.Set(runner.Energy);
+            duelSummary.SetText("Giáp   {0}     Khiên   {1}     Tạm   {2}",Mathf.Ceil(u.Armor),Mathf.Ceil(u.Shield),Mathf.Ceil(u.Temporary));
+            var g=runner.Gear;
+            if(g && g.Round!=null) {
+                var v=u.Target;
+                if(u.Notice>0)duelFeedback.text=u.Reason;
+                else if(g.ReportLeft>0)duelFeedback.SetText("Trúng   {0:1}     /     {1:1} m",g.LastDamage,g.LastRange);
+                else if(v!=null && v.Alive)duelFeedback.SetText("HP   {0}    Giáp   {1}     /     {2:1} m",Mathf.Ceil(v.HP),Mathf.Ceil(v.Armor),Vector3.Distance(u.Point,v.Point));
+                else if(u.Tempo>0)duelFeedback.SetText("Nhịp chiến đấu   +10%    {0:1} s",u.Tempo);
+                else duelFeedback.text=u.Def.Weapon;
+            }
             for(int i=0;i<skills.Length;i++) UpdateSkill(i);
             if(runner.Course) UpdatePractice(runner.Course);
             for (int i = 0; i < expires.Length; i++)

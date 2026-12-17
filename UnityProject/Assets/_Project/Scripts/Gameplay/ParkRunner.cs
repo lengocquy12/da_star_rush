@@ -11,9 +11,10 @@ namespace StarRush
         public float walk = 2.5f, speed = 5.5f, sprint = 7.5f, gravity = 24f;
         public float acceleration = 30, deceleration = 35, rotationTime = .08f;
         public float jumpHeight = 1.4f, graceTime = .1f, bufferTime = .1f;
-        public float Health { get; private set; } = 1;
-        public float Shield { get; private set; } = .7f;
-        public float Energy { get; private set; } = 1;
+        public Fighter Unit {get;private set;}
+        public float Health=>Unit.HP/Unit.MaxHP;
+        public float Shield=>Unit.Shield/60;
+        public float Energy {get=>Unit.Stamina*.01f;private set=>Unit.Stamina=value*100;}
         public readonly AbilityController Abilities = new();
         public float DodgeRemaining => Abilities[2].Remaining;
         public float QRemaining => Abilities[0].Remaining;
@@ -52,7 +53,8 @@ namespace StarRush
         }
         void Awake() {
             var def=LeagueRoster.Profile;
-            Abilities.Configure(def.Id);
+            Unit=new Fighter(def.Id,0,Abilities);
+            Unit.Hurt+=OnDamage;
             speed=def.Run;sprint=def.Sprint;
             motor = GetComponent<CharacterController>(); spawn = transform.position; }
         void Update()
@@ -66,30 +68,27 @@ namespace StarRush
             if (k != null) {
                 if (k.qKey.wasPressedThisFrame) UseSkill(0);
                 if (k.eKey.wasPressedThisFrame) UseSkill(1);
+                if (k.fKey.wasPressedThisFrame) UseSkill(3);
             }
             Step(axis, k != null && k.leftShiftKey.isPressed, k != null && k.spaceKey.wasPressedThisFrame,
                 k != null && k.leftCtrlKey.wasPressedThisFrame, Time.deltaTime, k != null && k.leftAltKey.isPressed);
         }
         public void UseSkill(int index)
         {
-            if(Waiting || LeagueUI.Blocked || IsDown || (uint)index>2) return;
+            if(Waiting || LeagueUI.Blocked || IsDown || (uint)index>3) return;
             if(index==2) { wantDodge=true; return; }
-            if(!Abilities.Request((Ability)index)) return;
-            if(index==0) Energy=1; else Shield=1;
+            Unit.Cast(index,grounded);
         }
         public void React(float damage) => React(damage, transform.position+Vector3.up+body.transform.forward);
-        public void React(float damage, Vector3 source)
+        public void React(float damage,Vector3 source)=>Unit.Receive(damage,source);
+        void OnDamage(Fighter attacker)
         {
-            if (IsDown || damage<=0 || Abilities.Protect(source)) return;
-            float lost=Mathf.Max(0, damage-Shield);
-            Shield=Mathf.Max(0, Shield-damage);
-            Health=Mathf.Max(0, Health-lost);
-            if (Health>0) body.Hit();
-            else { knocked=1.05f; Abilities.Reset(false); body.Action("Knockout",1.05f); }
+            if (Unit.Alive) {if(!Abilities[1].Active)body.Hit();}
+            else {knocked=1.05f;body.Action("Knockout",1.05f);}
         }
         public void Warp(Vector3 point)
         {
-            Abilities.Reset(); Shield=Mathf.Min(.7f,Shield); winded=false;
+            Unit.Reset();winded=false;
             Reposition(point);
         }
         public void Reposition(Vector3 point)
@@ -101,7 +100,7 @@ namespace StarRush
         }
         public void Revive()
         {
-            Warp(spawn); Health=Energy=1; Shield=.7f;
+            Unit.Reset(false);winded=false;Reposition(spawn);
             body.Action("Respawn",.64f);
         }
         // Subdivide long frames. Animation and foot placement use measured displacement,
@@ -124,13 +123,13 @@ namespace StarRush
             if(Energy>.24f) winded=false;
             bool running=fast && !slow && axis.y>0 && !winded;
             float target=slow ? walk : running ? sprint : speed;
-            bool rush=Abilities[0].Active;
-            if (rush) target*=AbilityDefinition.RushFactor;
+            bool rush=Unit.Id==Hero.Nova && Abilities[0].Active;
+            target*=Unit.SpeedFactor;
             var count=Mathf.Max(1,Mathf.CeilToInt(dt*90-.0001f));
             for (int i=0;i<count;i++) Integrate(intent*target,dt/count);
             Velocity=Vector3.ProjectOnPlane((transform.position-previous)/dt,Vector3.up);
-            Abilities.Tick(dt);
-            if (!Abilities[1].Active) Shield=Mathf.Min(Shield,.7f);
+            Unit.Point=transform.position+Vector3.up;Unit.Forward=Quaternion.Euler(0,focus.eulerAngles.y,0)*Vector3.forward;
+            if(!Waiting)Unit.Tick(dt);
             Energy=Mathf.Clamp01(Energy+dt*(running && Velocity.sqrMagnitude>1 ? -.082f : .14f));
             body.Drive(Velocity,vertical,grounded,running,compress>0,dodgeTime>0,focus.eulerAngles.y,rotationTime,dt,rush ? AbilityDefinition.RushFactor : 1);
             if (transform.position.y < -6 || Mathf.Abs(transform.position.x)>48 || Mathf.Abs(transform.position.z)>32) Revive();

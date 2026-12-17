@@ -69,6 +69,12 @@ namespace StarRush
             return true;
         }
 
+        public void End(Ability id)
+        {
+            if(!this[id].Active)return;
+            this[id].Ended=true;
+            OnAbilityExpired?.Invoke(id);
+        }
         public bool Protect(Vector3 source)
         {
             if(!this[Ability.Barrier].Active) return false;
@@ -86,7 +92,7 @@ namespace StarRush
                 if(s.Remaining<=0) continue;
                 bool active=s.Active;
                 s.Remaining=Mathf.Max(0,s.Remaining-dt);
-                if(s.Remaining<.0001f) s.Remaining=0;
+                if(s.Remaining<.0005f) s.Remaining=0;
                 float boundary=s.Spec.Cooldown-s.Spec.Duration;
                 if(active && s.Remaining<=boundary+.0001f) {
                     s.Remaining=Mathf.Min(boundary,s.Remaining);

@@ -252,10 +252,10 @@ namespace StarRush
             for(int i=0;i<14;i++)yield return null;
             for(int i=0;i<rate*6;i++) {
                 axis=i<54?F:i<83?L:Vector2.zero;
-                if(i==10)runner.React(.15f);
+                if(i==10)runner.React(15);
                 if(i==29)jump=true;
                 if(i==58)dodge=true;
-                if(i==96)runner.React(2);
+                if(i==96)runner.React(200);
                 yield return null;
                 Capture((frame++).ToString("D4")+".jpg");
             }

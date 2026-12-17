@@ -200,8 +200,8 @@ namespace StarRush
 
         void SkillPage()
         {
-            var p = Window("Kỹ năng "+LeagueRoster.Profile.Id, S.Shield, 762, 510);
-            for (int i = 0; i < 3; i++)
+            var p = Window("Kỹ năng "+LeagueRoster.Profile.Id, S.Shield, 762, 637);
+            for (int i = 0; i < 4; i++)
             {
                 var spec=LeagueRoster.Profile.Kit[i];
                 string title=SkillKeys[i]+"    "+spec.Title;

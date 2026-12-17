@@ -119,7 +119,9 @@ namespace StarRush
         void Activate(Ability id)
         {
             var p=transform.position;
-            if(id==Ability.Rush) {
+            if(id==Ability.Ultimate) {
+                Pool.Wave(p,3.7f,Yellow,.55f);Pool.Burst(Center,30,Yellow,1.45f);
+            } else if(id==Ability.Rush) {
                 Pool.Wave(p,1.65f,Yellow);Pool.Wave(p,1.31f,Aqua,.61f);
                 Pool.Burst(p,26,Aqua);player.body.Glow(1);
             } else if(id==Ability.Barrier) {

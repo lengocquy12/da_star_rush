@@ -1,0 +1,136 @@
+using System;
+using UnityEngine;
+
+namespace StarRush
+{
+    // Experimental numbers are deliberately separate from the approved class data.
+    public static class TrialRules
+    {
+        public const float TraceLimit=96;
+        public const float NovaExtra=.10f; // additional speed when passive and ultimate overlap
+        public const float TargetHp=80,TargetArmor=20;
+        public const float Wave=55;
+    }
+
+    // One copy per participant. This simulation is shared by the Player, Pip and the match runner.
+    public sealed partial class Fighter
+    {
+        public readonly ClassDefinition Def;
+        public readonly AbilityController Clock;
+        public readonly int Team;
+        public readonly float MaxHP,MaxArmor;
+        public Hero Id=>Def.Id;
+        public float HP,Armor,Shield,Temporary,Stamina;
+        public bool Alive=>HP>0;
+        public bool Active=true;
+        public Vector3 Point,Forward=Vector3.forward,Aim;
+        public Fighter Target;
+        public Fighter[] Field=Array.Empty<Fighter>();
+        public Func<Vector3,Vector3,bool> Clear;
+        public bool Visible(Fighter b)=>Clear==null || Clear(Point,b.Point);
+        public bool Enemy(Fighter b)=>b!=null && b.Team!=Team && b.Active && b.Alive;
+        public event Action<Fighter,float,bool> Damage;
+        public event Action<Fighter> Hurt;
+        public event Action<Fighter> Fired;
+        public int Ammo,Streak,Attempts,Contacts,Kills;
+        public float Reload,Delay,Tempo,PassiveCD,TotalDealt,EffectiveHeal,Controlled;
+        public string Reason;
+        public float Notice;
+        public bool Ultimate=>Clock[3].Active;
+        public float Rate=>6*(1+(Ultimate?.2f:0)+(Tempo>0?(Ultimate?TrialRules.NovaExtra:.10f):0));
+        public float Speed(bool sprint)=> (sprint?Def.Sprint:Def.Run)*SpeedFactor;
+        public float SpeedFactor=>Id==Hero.Nova && Clock[0].Active?1.24f:1;
+        public Fighter(Hero hero,int team=0,AbilityController clock=null,float hp=0,float armor=-1)
+        {
+            Team=team;Def=ClassDefinition.Get((int)hero);
+            Clock=clock??new AbilityController();Clock.Configure(hero);
+            MaxHP=hp>0?hp:Def.HP;MaxArmor=armor>=0?armor:Def.Armor;
+            Reset();
+        }
+        public void Reset(bool newRound=true)
+        {
+            float pending=Clock[3].Remaining;
+            Clock.Reset();
+            if(!newRound)Clock[3].Remaining=pending;
+            else {Clock.ClearUses();Attempts=Contacts=Kills=0;TotalDealt=EffectiveHeal=Controlled=0;}
+            HP=MaxHP;Armor=MaxArmor;Shield=Temporary=Tempo=PassiveCD=Delay=Reload=Notice=0;
+            Target=null;Stamina=100;Streak=0;Ammo=30;
+        }
+        public static float Down(float value,float dt)=>value<=dt+.000025f?0:value-dt;
+        public void Tick(float dt)
+        {
+            if(!Alive || dt<=0)return;
+            Clock.Tick(dt);Notice=Down(Notice,dt);
+            Delay=Mathf.Max(-dt,Delay-dt);
+            PassiveCD=Down(PassiveCD,dt);Tempo=Down(Tempo,dt);
+            if(Reload>0 && (Reload=Down(Reload,dt))==0)Ammo=30;
+            if(!Clock[1].Active)Shield=0;
+        }
+        public bool Reject(string why)
+        {
+            Reason=why;Notice=.8f;return false;
+        }
+        public bool Cast(int slot,bool grounded=true)
+        {
+            if(!Alive || !Active || (uint)slot>3)return false;
+            if(!Clock.Request((Ability)slot,slot!=2 || grounded))return Reject("Đang hồi chiêu");
+            Notice=0;
+            if(Id==Hero.Nova) {
+                if(slot==0)Stamina=100;
+                if(slot==1)Shield=60;
+                if(slot==3)Reload=0;
+            }
+            return true;
+        }
+        public float Receive(float amount,Vector3 from,Fighter owner=null)
+        {
+            if(!Alive || !Active || amount<=0)return 0;
+            float before=HP+Armor+Shield+Temporary;
+            if(Shield>0) {
+                Clock.Protect(from);
+                float take=Mathf.Min(amount,Shield);
+                Shield-=take;amount-=take;
+                if(Shield<=0)Clock.End(Ability.Barrier);
+            }
+            float temp=Mathf.Min(Temporary,amount);
+            Temporary-=temp;amount-=temp;
+            float plate=Mathf.Min(Armor,amount);
+            Armor-=plate;amount-=plate;
+            HP=Mathf.Max(0,HP-amount);
+            if(!Alive) {
+                float pending=Clock[3].Remaining;
+                Clock.Reset(false);Clock[3].Remaining=pending;
+                Reload=Tempo=0;
+            }
+            Hurt?.Invoke(owner);
+            return before-HP-Armor-Shield-Temporary;
+        }
+        public void Deal(Fighter victim,float power)
+        {
+            if(!Alive || !Enemy(victim))return;
+            float actual=victim.Receive(power,Point,this);
+            TotalDealt+=actual;
+            if(!victim.Alive)Kills++;
+            Damage?.Invoke(victim,actual,!victim.Alive);
+        }
+        void Release(Fighter b,float damage)
+        {
+            Attempts++;
+            if(Enemy(b))Contacts++;
+            Fired?.Invoke(b);
+            Deal(b,damage);
+        }
+        public void Attack(bool held,bool aim,bool cancel,float dt)
+        {
+            if(!Alive || !Active)return;
+            if(cancel && Ammo<30 && !Ultimate && Reload==0) {Reload=1.6f;return;}
+            if(!held || Reload>0 || Delay>.00002f)return;
+            if(!Ultimate && Ammo==0){Reject("Hết đạn   /   R nạp");return;}
+            if(!Ultimate)Ammo--;
+            Delay=(Delay<=-dt+.00001f?0:Delay)+1/Rate;
+            Streak=Enemy(Target)?Streak+1:0;
+            Release(Target,12);
+            if(Streak>=5 && PassiveCD==0) {Tempo=2;PassiveCD=5;Streak=0;}
+        }
+    }
+}

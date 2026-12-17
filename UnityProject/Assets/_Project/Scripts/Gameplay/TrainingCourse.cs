@@ -53,7 +53,7 @@ namespace StarRush
         public void Replay()
         {
             runner.Revive();
-            runner.Abilities.ClearUses();
+            runner.Unit.Reset();
             System.Array.Clear(taken,0,taken.Length);
             Collected=Guards=Misses=Next=0;
             started=Lap=Distance=Bearing=0;
@@ -124,10 +124,10 @@ namespace StarRush
             InZone=inside;
             if(InZone && (WaveIn-=Time.deltaTime)<=0) {
                 WaveIn=1.9f;
-                Protected=runner.Abilities[1].Active;
+                Protected=runner.Unit.Shield>0;
                 LastGuard=Time.time;
                 if(Protected)Guards++;else Misses++;
-                runner.React(.82f,p+Vector3.up*.92f-cameraRig.transform.forward+cameraRig.transform.right*.52f);
+                runner.React(TrialRules.Wave,p+Vector3.up*.92f-cameraRig.transform.forward+cameraRig.transform.right*.52f);
                 runner.Fx.Pool.Wave(Zone,2.45f,Protected?Aqua:Coral);
                 mix.Play(Cue.Wave,.42f);
             }
@@ -151,7 +151,7 @@ namespace StarRush
             }
             if(round!=null && !round.Free)return;
             if((Zone-transform.position).sqrMagnitude<640) {
-                var c=InZone && runner.Abilities[1].Active?Aqua:Coral;
+                var c=InZone && runner.Unit.Shield>0?Aqua:Coral;
                 pool.Floor(Zone,2.32f,.092f,c);
                 float r=InZone?Mathf.Lerp(.4f,2.31f,WaveIn/1.9f):1.1f+.9f*Mathf.Sin(t*2);
                 pool.Floor(Zone+Vector3.up*.045f,r,.06f,Fade(c,.85f));

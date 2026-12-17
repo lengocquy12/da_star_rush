@@ -146,10 +146,10 @@ namespace StarRush
             }
             Expect(clipped==0,$"Grip clearance sprint jump dodge min={minDistance:F3} maxArm={maxArm:F4} bad frames={clipped}");
             axis=Vector2.zero;sprint=false;yield return Frames(20);
-            runner.React(.84f);
+            runner.React(84);
             yield return Frames(5);
             Expect(runner.body.rig.GetLayerWeight(1)>.25f,"Hit overlay");
-            runner.React(2);
+            runner.React(200);
             yield return Frames(12);
             Expect(runner.IsDown && runner.body.State=="Knockout","Knockout");
             yield return Frames(90);

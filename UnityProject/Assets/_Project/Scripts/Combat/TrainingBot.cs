@@ -19,7 +19,8 @@ namespace StarRush
         public Vector3 Center=>art.position;
         public bool Visible=>art.gameObject.activeSelf;
         public bool Ready=>Visible && stun<=0 && size>.82f && Life>0;
-        public int Life {get;private set;}
+        public Fighter Unit {get;private set;}=new Fighter(Hero.Nova,1,null,24,12);
+        public int Life=>Mathf.CeilToInt((Unit.HP+Unit.Armor)*Capacity/(Unit.MaxHP+Unit.MaxArmor));
         public const int Capacity=6;
         float age,stun,blink,size,react;
         public TrainingBot(CombatArt kit,Transform view)
@@ -32,18 +33,25 @@ namespace StarRush
             camera=view;
             art.gameObject.SetActive(false);
         }
-        public void Spawn(Vector3 point,RobotKind role,float phase=0)
+        internal void Bind(Fighter f)=>Unit=f;
+        public void Spawn(Vector3 point,RobotKind role,float phase=0,Fighter unit=null)
         {
-            Home=point;Kind=role;Life=Capacity;stun=react=0;size=.01f;age=phase;
+            Home=point;Kind=role;
+            if(unit!=null)Unit=unit;
+            Unit.Point=point;Unit.Active=true;Unit.Reset();stun=react=0;size=.01f;age=phase;
             art.gameObject.SetActive(true);
             art.position=point;
             art.localScale=Vector3.one*.01f;
         }
-        public void Hide()=>art.gameObject.SetActive(false);
+        public void Hide(){Unit.Active=false;art.gameObject.SetActive(false);}
         public bool Hit(int amount,VFXPool pool)
         {
+            Unit.Receive(amount*6,Center);
+            return React(pool);
+        }
+        public bool React(VFXPool pool)
+        {
             react=.23f;
-            Life=Mathf.Max(0,Life-amount);
             if(Life>0)return false;
             stun=2.4f;
             pool.Wave(Center,.94f,Yellow,.42f);
@@ -55,7 +63,7 @@ namespace StarRush
             if(!Visible)return;
             age+=dt;
             if(stun>0 && (stun-=dt)<=0) {
-                Life=Capacity;
+                Unit.Reset(false);
                 pool.Wave(Home,.63f,Aqua,.32f);
             }
             bool hide=stun>0 || (Kind==RobotKind.Flicker && age%5>3.35f);
@@ -67,6 +75,7 @@ namespace StarRush
             float kick=Mathf.Sin(react/.23f*Mathf.PI);
             var rot=Quaternion.LookRotation(direction)*Quaternion.Euler(-13*kick,0,4*wave+kick*12);
             art.SetPositionAndRotation(pos-direction*(.124f*kick),rot);
+            Unit.Point=art.position;Unit.Active=Ready;
             art.localScale=new Vector3(1+.08f*kick,1-.13f*kick,1)*size;
             var desired=(camera.position-pos).sqrMagnitude>324?farMesh:nearMesh;
             if(filter.sharedMesh!=desired)filter.sharedMesh=desired;
@@ -89,7 +98,7 @@ namespace StarRush
             if(!Ready)return;
             var a=Center+Vector3.up*.78f-camera.right*.55f;
             pool.Stroke(a-camera.right*.03f,a+camera.right*1.13f,.077f,new Color(.012f,.029f,.122f));
-            pool.Stroke(a,a+camera.right*(1.1f*Life/Capacity),.044f,color);
+            pool.Stroke(a,a+camera.right*(1.1f*(Unit.HP+Unit.Armor)/(Unit.MaxHP+Unit.MaxArmor)),.044f,color);
             if((Center-camera.position).sqrMagnitude>324)return;
             pool.Floor(new Vector3(Center.x,.083f,Center.z),.56f,.038f,Fade(color,.7f),age, .79f);
             pool.Hoop(Center-Vector3.up*.54f,Vector3.right,Vector3.forward,.18f+.045f*Mathf.Sin(age*7),.024f,Fade(Aqua,.59f));

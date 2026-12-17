@@ -18,18 +18,18 @@ namespace StarRush
             Muzzle=muzzle;Tint=tint;Sound=sound;
         }
         public static readonly EquipmentDefinition[] Kit={
-            new("Pulse Blaster","Pulse",18,2,.155f,1.26f,58,new(0,.113f,.36f),Aqua,Cue.Pulse),
+            new("Pulse Blaster","Pulse",30,2,1f/6,1.6f,TrialRules.TraceLimit,new(0,.113f,.36f),Aqua,Cue.Pulse),
             new("Bubble Cannon","Bubble",8,3,.45f,1.52f,34,new(0,.123f,.34f),new Color(1,.13f,.67f),Cue.Bubble),
             new("Plasma Glove","Glove",12,3,.239f,1.05f,14,new(0,.025f,.202f),Yellow,Cue.Glove)
         };
     }
 
     [DefaultExecutionOrder(185)]
-    public sealed class EquipmentController : MonoBehaviour
+    public sealed partial class EquipmentController : MonoBehaviour
     {
         public EquipmentDefinition Spec=>EquipmentDefinition.Kit[Slot];
         public int Slot {get;private set;}
-        public int Energy=>ammo[Slot];
+        public int Energy=>Slot==0?runner.Unit.Ammo:ammo[Slot];
         public float Reload {get;private set;}
         public float Swap {get;private set;}
         public float Focus {get;private set;}
@@ -71,7 +71,7 @@ namespace StarRush
             var direction=center-source;
             if(direction.sqrMagnitude>25*25 || Physics.Raycast(source,direction,direction.magnitude-.45f,1,QueryTriggerInteraction.Ignore))return;
             shock=.34f;
-            runner.React(.14f,source);
+            runner.React(14,source);
             runner.Fx.Pool.Wave(center,.86f,Coral,.36f);
             GameAudioManager.Current.Play(Cue.Wave,.37f);
         }
@@ -86,6 +86,7 @@ namespace StarRush
             Bots=new TrainingBot[runner.Source?0:5];
             for(int i=0;i<Bots.Length;i++)Bots[i]=new TrainingBot(art,eye.transform);
             Round=new TrainingRound(runner,this);
+            BindLeague();
             Restart();
         }
         public void Restart()
@@ -100,6 +101,7 @@ namespace StarRush
             Trigger=Refill=Zoom=Locked=blocked=false;Select=-1;
             shock=0;beacon=null;
             foreach(var bot in Bots)bot.Hide();
+            ResetLeague();
             if(runner.Source || Round.Mode==Drill.Stars)return;
             bool moving=Round.Mode==Drill.Slide;
             Bots[0].Spawn(new Vector3(-13.3f,1.35f,Round.Free?-4.5f:-2.86f),moving?RobotKind.Slider:RobotKind.Anchor);
@@ -134,6 +136,7 @@ namespace StarRush
             if(Round.Ended)return;
             foreach(var bot in Bots)bot.Step(dt,runner.Fx.Pool);
             InputTick();
+            Synchronize();
             if(!Round.Running) {Trigger=Zoom=Refill=false;Select=-1;}
             var mix=GameAudioManager.Current;
             Focus=Mathf.MoveTowards(Focus,Zoom?1:0,dt*7);
@@ -141,7 +144,7 @@ namespace StarRush
             Empty=Mathf.Max(0,Empty-dt);cooldown=Mathf.Max(0,cooldown-dt);
             if(runner.IsDown) {Trigger=Refill=false;Select=-1;Reload=0;}
             if(Select>=0 && Select<models.Length && Select!=Slot && Swap<=0) {
-                pending=Select;Reload=0;Swap=.42f;mix.Play(Cue.Switch,.51f);
+                pending=Select;Reload=runner.Unit.Reload=0;Swap=.42f;mix.Play(Cue.Switch,.51f);
             }
             Select=-1;
             Swap=Mathf.Max(0,Swap-dt);
@@ -149,11 +152,12 @@ namespace StarRush
                 models[Slot].gameObject.SetActive(false);Slot=pending;
                 models[Slot].gameObject.SetActive(true);
             }
-            if(Refill && Reload<=0 && Swap<=0 && Energy<Spec.Capacity) {
+            if(Slot!=0 && Refill && Reload<=0 && Swap<=0 && Energy<Spec.Capacity) {
                 Reload=Spec.Recharge;mix.Play(Cue.Refill,.54f);
             }
+            bool reloadInput=Refill;
             Refill=false;
-            if(Reload>0 && (Reload=Mathf.Max(0,Reload-dt))==0) {
+            if(Slot!=0 && Reload>0 && (Reload=Mathf.Max(0,Reload-dt))==0) {
                 ammo[Slot]=Spec.Capacity;mix.Play(Cue.Ready,.36f);
             }
             var ray=eye.ViewportPointToRay(new Vector3(.5f,.5f));
@@ -171,6 +175,12 @@ namespace StarRush
             if(blocked) { end=wall; victim=close; }
             if(Vector3.Dot(path,ray.direction)<0) {victim=null;blocked=true;end=aimPoint;}
             Locked=victim!=null;
+            runner.Unit.Target=victim?.Unit;
+            runner.Unit.Aim=end;
+            if(Slot==0) {
+                FireLeague(start,end,dt,reloadInput);
+                return;
+            }
             if(!Trigger || Swap>0 || Reload>0 || cooldown>0 || runner.IsDown)return;
             if(Energy==0) {
                 if(Empty<=0) {Empty=.55f;mix.Play(Cue.Dry,.54f);}

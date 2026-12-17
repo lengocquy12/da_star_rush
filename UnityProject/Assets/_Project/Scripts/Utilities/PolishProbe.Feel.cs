@@ -121,7 +121,7 @@ namespace StarRush
                     && hud.HudPhase(1)==AbilityPhase.Cooldown && Mathf.Abs(Camera.main.fieldOfView-63)<.1f,$"Expired bubble={fx.BarrierVisible} particles={fx.Pool.Count} ribbonsClear={fx.TrailsClear} hud={hud.HudPhase(1)} FOV={Camera.main.fieldOfView}");
                 if(n==rate*10-27)Capture("Cooldown.png");
             }
-            Expect(Mathf.Abs(q-180)<=1 && Mathf.Abs(e-240)<=1 && Mathf.Abs(qr-840)<=1 && Mathf.Abs(er-600)<=1,
+            Expect(Mathf.Abs(q-180)<=1 && Mathf.Abs(e-240)<=1 && Mathf.Abs(qr-840)<=1 && Mathf.Abs(er-720)<=1,
                 $"60Hz expiration frames Q={q} E={e} ready Q={qr} E={er}");
             Expect(hud.HudPhase(0)==AbilityPhase.Ready && hud.HudPhase(1)==AbilityPhase.Ready && mix.Count(Cue.Ready)>=2,"Ready HUD and cues");
             course.Travel(1);yield return Frames(110);

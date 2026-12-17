@@ -72,7 +72,7 @@ namespace StarRush
         {
             if(!Running)return;
             Uses++;
-            if(Linked)return;
+            if(id==Ability.Ultimate || Linked)return;
             if(sync<=0) {LinkMask=0;sync=5;}
             LinkMask |= 1<<(int)id;
             if(LinkMask==7) {
